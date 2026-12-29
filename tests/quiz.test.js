@@ -32,7 +32,7 @@ test('import JSON: obiekty i tablice, mało błędnych odpowiedzi uzupełnia', (
 test('baza: 200 pytań z bazy, sekcje zgodne z JSON-em i wygenerowany plik aktualny', () => {
   const fs = require('fs'), j = JSON.parse(fs.readFileSync(__dirname + '/../dane/baza-pytan.json', 'utf8')), B = require('../dane/baza-pytan.js');
   assert.deepEqual(B, j); assert.equal(PYTANIA.filter(x => x.id).length, 200); assert.ok(PYTANIA.filter(x => x.id).every(x => x.sek > 0));
-  assert.equal(require('../gry/blef-fakty.js').length, 40); assert.equal(require('../gry/para-pytania.js').filter(x => j.zgodnoscPar.some(z => z.prompt === x)).length, 40);
+  assert.equal(require('../gry/para-pytania.js').filter(x => j.zgodnoscPar.some(z => z.prompt === x)).length, 40);
 });
 test('losowanie: mieszanka 40/40/20 i filtr trudności', () => {
   const l = n => Math.floor(Math.random() * n), u = [], w = Q.losuj(PYTANIA, ['Sylwester', 'Ciekawostki', 'Influencerzy', 'Polskie memy'], 10, u, l, true), t = d => w.filter(i => PYTANIA[i].t === d).length;

@@ -11,10 +11,10 @@ Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i
 - `js/tekst.js` (porównywanie odpowiedzi), `js/tablica.js` (tablica wieczoru i nagrody), `js/odliczanie.js` (północ, fajerwerki), `js/dzwiek.js`.
 - Nowsze gry: `gry/<gra>-logika.js` (czysta logika, testy w `tests/`) + `gry/<gra>.js` (ekran i telefon). Pytania: `gry/pytania.js` (Quiz, Teleturniej, Podłoga).
 - Zarezerwowane `faza` widoku: `menu`, `lobby`, `czekaj`, `odl`. Gra ma `bot(S,id)` dla trybu z botami.
-- `gry/impostor*.js`, `gry/kto.js`: gry. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
+- `gry/impostor*.js`: gra Impostor. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
 
 ## Nowa gra
-Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` (opcjonalnie `tik`, `naglowek`) i wpis w liście `PLIKI` w `js/start.js` (pliki z danymi oznacz `dane: true`, żeby telefon ich nie pobierał). Wzór: `gry/kto.js`. Kolory gry: `[data-gra=id]` i kafelek w `styl.css`. Runda ma `gracze` i `faza`, po zakończeniu `faza: 'koniec'`.
+Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` (opcjonalnie `tik`, `naglowek`) i wpis w liście `PLIKI` w `js/start.js` (pliki z danymi oznacz `dane: true`, żeby telefon ich nie pobierał). Wzór: `gry/pixel.js` + `gry/pixel-logika.js`. Kolory gry: `[data-gra=id]` i kafelek w `styl.css`. Runda ma `gracze` i `faza`, po zakończeniu `faza: 'koniec'`.
 
 ## Zasady, których nie wolno zepsuć
 - `widok(S, id)` zwraca tylko to, co dany gracz może wiedzieć. Hasło nie trafia do impostora ani na duży ekran przed końcem rundy.
@@ -24,4 +24,4 @@ Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia
 - Po zmianie plików podbij numer `PAMIEC` w `sw.js`.
 
 ## Wygląd
-Etykieta zapałczana: jedno pełne tło na grę (menu żółte, Impostor czerwony, Kto niebieski), czarna kreska 4 px, biały papier, bez zaokrągleń, cieni i gradientów. Nagłówki Dela Gothic One, tekst Onest. Bohaterami są stworki.
+Etykieta zapałczana: jedno pełne tło na grę (menu żółte, Impostor czerwony, Quiz zielony), czarna kreska 4 px, biały papier, bez zaokrągleń, cieni i gradientów. Nagłówki Dela Gothic One, tekst Onest. Bohaterami są stworki.
