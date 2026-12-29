@@ -13,13 +13,13 @@ Laptop lub telewizor pokazuje kod QR, telefony są kontrolerami. Łączycie się
 - **5 sekund**, **Teleturniej żyć**, **Podłoga**, **Zgodność par** (od 4): formaty z życiami, drużynami i parami.
 - **Odliczanie do północy** z fajerwerkami i **Tablica wieczoru** z nagrodami (w menu).
 
-Po zerwaniu połączenia wystarczy zeskanować kod i wpisać tę samą nazwę.
+Po zerwaniu połączenia wystarczy zeskanować kod i wpisać tę samą nazwę. Z innego telefonu przejęcie gracza wymaga zgody hosta na dużym ekranie.
 
 ## Hasła
 `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`. Własne hasła można też wpisać w ustawieniach gry.
 
 ## Nowa gra
-Dodaj plik w `gry/` z wpisem `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` i jedną linijkę w `index.html`. Najprostszy wzór to `gry/kto.js`. Do `widok` wpisuj tylko to, co dany gracz może wiedzieć.
+Dodaj plik w `gry/` z wpisem `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` i jeden wpis w liście `PLIKI` w `js/start.js`. Najprostszy wzór to `gry/kto.js`. Do `widok` wpisuj tylko to, co dany gracz może wiedzieć.
 
 ## Testy i tryb z botami
 `node --test tests/*.test.js` sprawdza logikę gier (bez przeglądarki). W menu na dużym ekranie są linki „Tryb testowy z botami: do 4/5/6”, które dodają udawanych graczy.

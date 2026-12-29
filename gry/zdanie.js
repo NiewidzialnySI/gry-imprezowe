@@ -32,14 +32,17 @@
       const b = { nr: S.nr, kol: r.kol }, s = Z.suma(r), q = r.faza === 'koniec' ? '' : ZDANIE_PYTANIA[r.pytania[r.kol]];
       if (r.faza === 'pisz') return { ...b, faza: 'pisz', pyt: q, zrobione: !!r.wpisane[id], moje: r.wpisane[id] || '', zostalo: Math.max(0, (czas(r) - Date.now()) / 1000) };
       if (r.faza === 'zgaduj') return { ...b, faza: 'zgaduj', pyt: q, zrobione: !!r.tipy[id], odp: r.odp.map((o, i) => [i, o.t, o.a === id]), kto: r.gracze.filter(x => x !== id).map(x => [x, S.gracze[x]?.imie || '?']).sort((x, y) => x[1].localeCompare(y[1], 'pl')), zostalo: Math.max(0, (czas(r) - Date.now()) / 1000) };
-      if (r.faza === 'wynik') return { ...b, faza: 'wynik', trafil: r.trafione?.[id] || 0, z: Object.keys(r.tipy[id] || {}).length, razem: s[id] || 0 };
+      if (r.faza === 'wynik') return { ...b, faza: 'wynik', pominiete: !!(r.pominiete || r.odp.length < 3), trafil: r.trafione?.[id] || 0, z: Object.keys(r.tipy[id] || {}).length, razem: s[id] || 0 };
       return { ...b, faza: 'koniec', razem: s[id] || 0 };
     },
     ekran(S, a) {
       A = a; const r = S.runda, lead = t => el('p', { class: 'lead' }, t), ekipa = () => a.ekipa(r.gracze, i => ({ dopisek: this.status(S, i) })), q = r.faza === 'koniec' ? '' : ZDANIE_PYTANIA[r.pytania[r.kol]];
       if (r.faza === 'pisz') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(czas(r))), el('div', {}, el('h1', { class: 'pyt' }, q), lead('Odpowiedz anonimowo na telefonie.'))), ekipa(), el('div', { class: 'dol' }, a.duzy('Dalej bez czekania', () => { if (Object.keys(r.wpisane).length) doZgad(S, a); else Z.nastepna(r, Date.now()); a.zmiana(); }))];
       if (r.faza === 'zgaduj') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(czas(r))), el('div', {}, el('h1', { class: 'pyt' }, q), lead('Kto to napisał? Wskaż autora każdej odpowiedzi na telefonie.'))), el('ol', { class: 'opcje' }, r.odp.map(o => el('li', {}, o.t))), ekipa(), el('div', { class: 'dol' }, a.link('Zakończ zgadywanie', () => { wynik(S, a); a.zmiana(); }))];
-      if (r.faza === 'wynik') return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, q)), el('ol', { class: 'opcje wynik-op' }, r.odp.map((o, i) => el('li', {}, el('b', {}, '„' + o.t + '”'), el('small', {}, `${a.im(o.a)} · trafili: ${Z.ktoTrafil(r, i).map(a.im).join(', ') || 'nikt'}`)))), ekipa(), el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.pytania.length ? 'Podsumowanie' : 'Następne pytanie', () => { Z.nastepna(r, Date.now()); a.zmiana(); }))];
+      if (r.faza === 'wynik') { const dalej = el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.pytania.length ? 'Podsumowanie' : 'Następne pytanie', () => { Z.nastepna(r, Date.now()); a.zmiana(); }));
+        // Mniej niż 3 odpowiedzi: nie pokazujemy ani odpowiedzi, ani autorów (także w rundzie zapisanej przed poprawką).
+        if (r.pominiete || r.odp.length < 3) return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, q), lead('Za mało odpowiedzi, więc pomijamy to pytanie. Autorzy zostają anonimowi.')), ekipa(), dalej];
+        return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, q)), el('ol', { class: 'opcje wynik-op' }, r.odp.map((o, i) => el('li', {}, el('b', {}, '„' + o.t + '”'), el('small', {}, `${a.im(o.a)} · trafili: ${Z.ktoTrafil(r, i).map(a.im).join(', ') || 'nikt'}`)))), ekipa(), dalej]; }
       const s = Z.suma(r), rank = [...r.gracze].sort((x, y) => (s[y] || 0) - (s[x] || 0)), max = Math.max(1, ...Object.values(s));
       return [el('div', { class: 'glowa' }, el('h1', {}, `Najlepszy detektyw: ${a.im(rank[0])}`)), el('div', { class: 'slupki' }, rank.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]?.kolor), el('span', { class: 'slup', style: `--h:${(s[i] || 0) / max}` }, s[i] || 0), el('b', { class: 'im' }, a.im(i))))), el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
     },
@@ -55,7 +58,8 @@
         const m = {}, g = el('button', { class: 'duzy', type: 'button', onclick: () => { g.disabled = true; g.textContent = 'Wysyłam…'; a.pewnie({ typ: 'zgaduj', m }, x => x.zrobione || x.faza !== 'zgaduj'); } }, 'Gotowe');
         return [zegar, el('h1', { class: 'mniejszy' }, 'Kto to napisał?'), ...v.odp.map(([i, t, moja]) => el('div', { class: 'zgad' }, el('p', { class: 'tekst-poprz' }, '„' + t + '”'), moja ? el('p', { class: 'mini' }, 'To Twoja odpowiedź') : el('select', { 'aria-label': 'Autor: ' + t, onchange: e => { if (e.target.value) m[i] = e.target.value; else delete m[i]; } }, el('option', { value: '' }, 'Wybierz autora'), v.kto.map(([id, n]) => el('option', { value: id }, n))))), g];
       }
-      if (v.faza === 'wynik') return [el('h1', {}, `Trafione: ${v.trafil}`), el('p', {}, `Razem w grze: ${v.razem}`), el('p', {}, 'Autorzy na telewizorze.')];
+      if (v.faza === 'wynik') return v.pominiete ? [el('h1', {}, 'Pytanie pominięte'), el('p', {}, 'Za mało odpowiedzi. Autorzy zostają anonimowi.'), el('p', {}, `Razem w grze: ${v.razem}`)]
+        : [el('h1', {}, `Trafione: ${v.trafil}`), el('p', {}, `Razem w grze: ${v.razem}`), el('p', {}, 'Autorzy na telewizorze.')];
       return [el('h1', {}, 'Koniec'), el('p', {}, `Trafione razem: ${v.razem}`), a.nastepna()];
     },
     bot(S, id) { const r = S.runda; if (!r.gracze.includes(id) || Math.random() < .5) return null;

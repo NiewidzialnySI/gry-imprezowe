@@ -14,12 +14,12 @@ Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i
 - `gry/impostor*.js`, `gry/kto.js`: gry. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
 
 ## Nowa gra
-Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` (opcjonalnie `tik`, `naglowek`) i linijka `<script>` w `index.html`. Wzór: `gry/kto.js`. Kolory gry: `[data-gra=id]` i kafelek w `styl.css`. Runda ma `gracze` i `faza`, po zakończeniu `faza: 'koniec'`.
+Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` (opcjonalnie `tik`, `naglowek`) i wpis w liście `PLIKI` w `js/start.js` (pliki z danymi oznacz `dane: true`, żeby telefon ich nie pobierał). Wzór: `gry/kto.js`. Kolory gry: `[data-gra=id]` i kafelek w `styl.css`. Runda ma `gracze` i `faza`, po zakończeniu `faza: 'koniec'`.
 
 ## Zasady, których nie wolno zepsuć
 - `widok(S, id)` zwraca tylko to, co dany gracz może wiedzieć. Hasło nie trafia do impostora ani na duży ekran przed końcem rundy.
 - Stan trzyma duży ekran (localStorage). Odświeżenie laptopa lub telefonu nie przerywa rundy.
-- Ta sama nazwa z nowego telefonu przejmuje gracza, gdy stary milczy 10 s.
+- Ta sama nazwa z tego samego telefonu wraca od razu. Inny telefon przejmuje gracza tylko po zgodzie hosta na dużym ekranie (baner „Zezwól / Odrzuć”).
 - Telefon nie przerysowuje się, gdy widok gracza się nie zmienił, bo ktoś może właśnie pisać.
 - Po zmianie plików podbij numer `PAMIEC` w `sw.js`.
 

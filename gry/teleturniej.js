@@ -17,9 +17,9 @@
       return [a.wybor(S, 'zycia', 'Życia na start', [[3, '3'], [5, '5']]), el('details', {}, el('summary', {}, 'Paczki pytań'), kat), el('p', { class: 'mini' }, 'Potrzeba minimum 4 graczy. Pytania łatwe, średnie i trudne są mieszane, po każdym jest krótkie wyjaśnienie.')]; },
     start(S, ids, a) {
       A = a || A; const b = PYTANIA, im_ = ids.map(i => S.gracze[i]?.imie || '?'), paczki = S.paczki.length ? S.paczki : PACZKI;
-      const n = Q.losuj(b, paczki, 40, S.uzyte, los, true), sp = Q.losuj(b, ['Ekipa'], 6, S.uzyteSpec, los);
-      const pyt = n.map(i => Q.przygotuj(b[i], los, im_)).sort((x, y) => x.t - y.t + (los(3) - 1)); // łagodne mieszanie: od łatwych do trudnych
-      S.nr++; const r = T.nowa(ids, S.zycia, pyt, sp.map(i => Q.przygotuj(b[i], los, im_)), Date.now()); S.runda = r; T.pytanie(r, ids, 'wsz', Date.now());
+      const paczka = () => Q.losuj(b, paczki, 40, S.uzyte, los, true).map(i => Q.przygotuj(b[i], los, im_)).sort((x, y) => x.t - y.t + (los(3) - 1)); // łagodne mieszanie: od łatwych do trudnych
+      const sp = Q.losuj(b, ['Ekipa'], 6, S.uzyteSpec, los);
+      S.nr++; const r = T.nowa(ids, S.zycia, paczka(), sp.map(i => Q.przygotuj(b[i], los, im_)), Date.now(), paczka); S.runda = r; T.pytanie(r, ids, 'wsz', Date.now());
     },
     odbierz(S, id, m, a) {
       A = a || A; const r = S.runda; if (m.kol !== r.licznik) return false;
