@@ -12,11 +12,21 @@ W repo zapisywane są pliki .mp3.b64 (base64 prawdziwego MP3, łamane co
 Opcjonalnie (--mp3-dir) zapisuje też prawdziwe pliki .mp3 poza repo.
 
 Nazwy plików zależą od kolejności puli w gry/piec-kategorie.js:
-  - indeksy 0-79:  NNN.mp3.b64            (sam tekst kategorii)
-  - indeksy 80-87: NNN-wspolpraca.mp3.b64 („Współpraca nie popłaca. …”)
-                   NNN-ryzyko.mp3.b64     („Podwójne ryzyko. …”)
-Po zmianie puli (dodanie/usunięcie/przestawienie kategorii) trzeba
-wygenerować nagrania od nowa, inaczej indeksy przestaną się zgadzać.
+  - zwykłe kategorie („Wymień 3 …”): NNN.mp3.b64 (sam tekst kategorii)
+  - karty „Sześć” („Wymień 6 …”, na końcu puli): NNN-wspolpraca.mp3.b64
+    („Współpraca nie popłaca. …”) i NNN-ryzyko.mp3.b64 („Podwójne ryzyko. …”)
+Aktualna pula: 73 zwykłe (indeksy 0-72) i 8 kart „Sześć” (73-80), razem
+89 nagrań. Po zmianie puli (dodanie/usunięcie/przestawienie kategorii)
+trzeba wygenerować nagrania od nowa i zaktualizować PIERWSZA_SZESC
+w gry/piec-logika.js, inaczej indeksy przestaną się zgadzać.
+
+Zabezpieczenia: pula jest walidowana (zwykłe przed „Sześć”, bez duplikatów
+i pustych tekstów), nagrania powstają najpierw w katalogu tymczasowym
+i dopiero po wygenerowaniu oraz sprawdzeniu całego kompletu zastępują
+pliki w gry/piec-glos/; błąd w połowie nie rusza istniejących nagrań.
+Przestarzałe pliki .mp3.b64 spoza aktualnej puli są usuwane dopiero po
+udanym wygenerowaniu kompletu. Skrypt pisze .mp3.b64 wyłącznie do własnego
+katalogu (gry/piec-glos/), --out-dir poza nim jest odrzucany.
 
 Użycie (szczegóły w README.md obok):
     python3 -m venv venv-piper
@@ -87,30 +97,48 @@ def wczytaj_pule(repo):
         ["node", "-e", kod, str(plik)],
         capture_output=True, text=True, check=True,
     )
-    return json.loads(wynik.stdout)
+    teksty = json.loads(wynik.stdout)
+    if not isinstance(teksty, list) or not teksty or not all(
+        isinstance(x, str) and x.strip() for x in teksty
+    ):
+        raise SystemExit(f"Pula z {plik} nie jest niepustą listą tekstów: {teksty!r:.200}")
+    return teksty
 
 
 def zbuduj_zadania(teksty):
-    """Buduje listę (nazwa_pliku_bez_b64, tekst_do_syntezy) dla całej puli."""
-    if len(teksty) != 88:
+    """Buduje listę (nazwa_pliku_bez_b64, tekst_do_syntezy) dla całej puli.
+
+    Podział wyprowadzany z puli: zwykłe kategorie zaczynają się od
+    „Wymień 3”, karty „Sześć” od „Wymień 6” i muszą być ciągłym końcem
+    puli, bo gra losuje je po kategorii, a nazwy plików niosą indeks.
+    """
+    if len(set(teksty)) != len(teksty):
+        raise SystemExit("Pula ma zduplikowane teksty kategorii — popraw pulę przed generowaniem.")
+    pierwsza_szesc = next(
+        (i for i, x in enumerate(teksty) if x.startswith("Wymień 6")), len(teksty)
+    )
+    for i, tekst in enumerate(teksty):
+        oczekiwany = "Wymień 6" if i >= pierwsza_szesc else "Wymień 3"
+        if not tekst.startswith(oczekiwany):
+            raise SystemExit(
+                f"Indeks {i} nie zaczyna się od „{oczekiwany}”: {tekst!r}. "
+                "Zwykłe kategorie muszą iść przed kartami „Sześć”."
+            )
+    if pierwsza_szesc == 0 or pierwsza_szesc == len(teksty):
         raise SystemExit(
-            f"Pula ma {len(teksty)} kategorii, a kontrakt nazw plików zakłada 88 "
-            "(80 zwykłych + 8 kart „Sześć”). Po zmianie puli zaktualizuj ten "
-            "skrypt i kod gry, a potem wygeneruj nagrania od nowa."
+            f"Pula ma {pierwsza_szesc} zwykłych i {len(teksty) - pierwsza_szesc} kart „Sześć” "
+            "— obie grupy muszą być niepuste."
         )
-    for i, tekst in enumerate(teksty[:80]):
-        if not tekst.startswith("Wymień 3"):
-            raise SystemExit(f"Indeks {i} nie zaczyna się od „Wymień 3”: {tekst!r}")
-    for i, tekst in enumerate(teksty[80:], start=80):
-        if not tekst.startswith("Wymień 6"):
-            raise SystemExit(f"Indeks {i} nie zaczyna się od „Wymień 6”: {tekst!r}")
 
     zadania = []
-    for i, tekst in enumerate(teksty[:80]):
+    for i, tekst in enumerate(teksty[:pierwsza_szesc]):
         zadania.append((f"{i:03d}.mp3", normalizuj(tekst)))
-    for i, tekst in enumerate(teksty[80:], start=80):
+    for i, tekst in enumerate(teksty[pierwsza_szesc:], start=pierwsza_szesc):
         for przyrostek, prefiks in PREFIKSY_SZESC:
             zadania.append((f"{i:03d}-{przyrostek}.mp3", normalizuj(prefiks + tekst)))
+    nazwy = [nazwa for nazwa, _ in zadania]
+    if len(set(nazwy)) != len(nazwy):
+        raise SystemExit("Zduplikowane nazwy plików nagrań — to błąd skryptu, nic nie zapisano.")
     return zadania
 
 
@@ -122,7 +150,20 @@ def zapewnij_model(sciezka):
         cel.parent.mkdir(parents=True, exist_ok=True)
         print(f"Pobieram {url} -> {cel}")
         tmp = cel.with_suffix(cel.suffix + ".tmp")
-        urllib.request.urlretrieve(url, tmp)
+        try:
+            with urllib.request.urlopen(url, timeout=120) as odpowiedz, open(tmp, "wb") as plik:
+                while True:
+                    porcja = odpowiedz.read(1 << 20)
+                    if not porcja:
+                        break
+                    plik.write(porcja)
+            if tmp.stat().st_size < 1024:
+                raise SystemExit(f"Pobrany plik {url} jest podejrzanie mały ({tmp.stat().st_size} B), nic nie zapisano.")
+            if cel.suffix == ".json":
+                json.loads(tmp.read_text(encoding="utf-8"))  # uszkodzony JSON = głośny błąd, nie cicha awaria Pipera
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
         tmp.replace(cel)
     return sciezka
 
@@ -183,33 +224,60 @@ def main():
 
     teksty = wczytaj_pule(repo)
     zadania = zbuduj_zadania(teksty)
-    if args.limit:
+    czesciowo = bool(args.limit)
+    if czesciowo:
+        if args.limit < 1:
+            raise SystemExit("--limit musi być dodatnie.")
         zadania = zadania[:args.limit]
+        print(f"UWAGA: --limit {args.limit} generuje tylko część kompletu; "
+              "przestarzałe pliki nie zostaną usunięte, a pula w repo będzie niespójna do pełnego przebiegu.")
+
+    out_dir = Path(args.out_dir).expanduser().resolve()
+    if out_dir != katalog_skryptu:
+        raise SystemExit(
+            f"--out-dir musi wskazywać katalog skryptu ({katalog_skryptu}), a nie {out_dir}. "
+            "Nagrania .mp3.b64 należą do gry/piec-glos/ i skrypt nie pisze ich nigdzie indziej."
+        )
+    mp3_dir = Path(args.mp3_dir).expanduser() if args.mp3_dir else None
+    if mp3_dir and mp3_dir.resolve().is_relative_to(repo):
+        raise SystemExit(f"--mp3-dir ({mp3_dir}) leży w repozytorium; prawdziwe MP3 trzymaj poza repo.")
 
     model = zapewnij_model(Path(args.model).expanduser())
     glos = PiperVoice.load(str(model))
-
-    out_dir = Path(args.out_dir).expanduser()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    mp3_dir = Path(args.mp3_dir).expanduser() if args.mp3_dir else None
     if mp3_dir:
         mp3_dir.mkdir(parents=True, exist_ok=True)
 
+    # Najpierw cały komplet do katalogu tymczasowego i walidacja; dopiero potem
+    # wymiana plików w gry/piec-glos/. Błąd syntezy/konwersji nie rusza dobrych nagrań.
     suma_mp3 = suma_b64 = 0
     with tempfile.TemporaryDirectory(prefix="piec-glos-") as katalog_tmp:
+        gotowe = []  # (nazwa, bajty_mp3)
         for nr, (nazwa, tekst) in enumerate(zadania, start=1):
             cel_mp3 = Path(katalog_tmp) / nazwa
             syntezuj_i_konwertuj(glos, tekst, cel_mp3, katalog_tmp)
             bajty = cel_mp3.read_bytes()
-            if not bajty:
-                raise SystemExit(f"Pusty plik MP3 dla {nazwa} ({tekst!r})")
+            if len(bajty) < 10000 or not (bajty[:3] == b"ID3" or (bajty[0] == 0xFF and bajty[1] & 0xE0 == 0xE0)):
+                raise SystemExit(f"Nagranie {nazwa} ({tekst!r}) nie wygląda na poprawny MP3 "
+                                 f"({len(bajty)} B) — nic nie zapisano, stare pliki bez zmian.")
+            gotowe.append((nazwa, bajty))
+            suma_mp3 += len(bajty)
+            print(f"[{nr}/{len(zadania)}] {nazwa}: {len(bajty)} B  „{tekst}”")
+
+        for nazwa, bajty in gotowe:
             cel_b64 = out_dir / (nazwa + ".b64")
-            zapisz_b64(bajty, cel_b64)
+            tymczasowy = out_dir / (nazwa + ".b64.tmp")
+            zapisz_b64(bajty, tymczasowy)
+            tymczasowy.replace(cel_b64)  # atomowa podmiana pojedynczego pliku
+            suma_b64 += cel_b64.stat().st_size
             if mp3_dir:
                 (mp3_dir / nazwa).write_bytes(bajty)
-            suma_mp3 += len(bajty)
-            suma_b64 += cel_b64.stat().st_size
-            print(f"[{nr}/{len(zadania)}] {nazwa}: {len(bajty)} B  „{tekst}”")
+
+        if not czesciowo:
+            oczekiwane = {nazwa + ".b64" for nazwa, _ in gotowe}
+            for stary in sorted(out_dir.glob("*.mp3.b64")):
+                if stary.name not in oczekiwane:
+                    stary.unlink()
+                    print(f"Usunięto przestarzałe nagranie spoza puli: {stary.name}")
 
     print(f"Gotowe: {len(zadania)} nagrań, MP3 razem {suma_mp3} B, "
           f".mp3.b64 razem {suma_b64} B.")

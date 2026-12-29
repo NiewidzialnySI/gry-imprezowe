@@ -1,16 +1,17 @@
 # Nagrania głosowe gry „5 sekund”
 
-Nagrania wszystkich poleceń z puli gry (`gry/piec-kategorie.js`, 88 kategorii),
+Nagrania wszystkich poleceń z puli gry (`gry/piec-kategorie.js`, 81 kategorii:
+73 zwykłe i 8 kart „Sześć”),
 czytane głosem Piper **pl_PL-darkman-medium**. Wygenerowano 2026-12-29 skryptem
 `generuj.py` z tego katalogu.
 
 ## Pliki
 
-Razem **96 nagrań**:
+Razem **89 nagrań**:
 
-- indeksy 0–79 (zwykłe kategorie, też karty zamiana/kradzież): `NNN.mp3.b64`
+- indeksy 0–72 (zwykłe kategorie, też karty zamiana/kradzież): `NNN.mp3.b64`
   z samym tekstem kategorii, np. `000.mp3.b64`, `042.mp3.b64`;
-- indeksy 80–87 (karty „Sześć”): dwa warianty z prefiksem karty —
+- indeksy 73–80 (karty „Sześć”): dwa warianty z prefiksem karty —
   `NNN-wspolpraca.mp3.b64` („Współpraca nie popłaca. Wymień sześć …”) oraz
   `NNN-ryzyko.mp3.b64` („Podwójne ryzyko. Wymień sześć …”).
 
@@ -53,13 +54,14 @@ MP3 mono, 22 050 Hz, 64 kb/s, normalizacja głośności ffmpeg `loudnorm`
 I=-16 LUFS (TP=-1.5, LRA=11).
 
 Stan wygenerowanej puli (zweryfikowano ffprobe i `volumedetect` na wszystkich
-96 plikach; każdy `.b64` dekoduje się bajt w bajt do odpowiadającego mu MP3):
+89 plikach; każdy `.b64` dekoduje się bajt w bajt do odpowiadającego mu MP3):
 
-- liczba nagrań: 96, żaden plik pusty ani cichy, żaden przesterowany;
-- łączny rozmiar MP3: 3 549 942 B (ok. 3,39 MiB);
-- łączny rozmiar plików `.mp3.b64`: 4 795 739 B (ok. 4,57 MiB);
-- długość pojedynczego nagrania: 3,04–6,15 s, razem ok. 437 s;
-- głośność średnia: −17,8…−15,6 dB, maksymalna: −2,0…−1,6 dB.
+- liczba nagrań: 89, żaden plik pusty ani cichy, żaden przesterowany;
+- łączny rozmiar MP3: 3 202 306 B (ok. 3,05 MiB);
+- łączny rozmiar plików `.mp3.b64`: 4 326 107 B (ok. 4,13 MiB);
+- długość pojedynczego nagrania: 2,62–6,24 s, razem ok. 394 s;
+- głośność średnia: −20,6…−15,3 dB (najcichsze krótkie „Wymień trzy
+  pierwiastki chemiczne”), maksymalna: −2,0…−1,6 dB.
 
 ## Normalizacja tekstu do syntezy
 
@@ -98,10 +100,21 @@ python3 -m venv ~/venv-piper
 ```
 
 Opcje skryptu: `--model` (ścieżka do modelu `.onnx`, można też ustawić
-zmienną `PIPER_MODEL`), `--out-dir` (katalog na `.mp3.b64`), `--mp3-dir`
-(katalog na prawdziwe MP3), `--limit N` (tylko pierwsze N nagrań, do testu).
+zmienną `PIPER_MODEL`), `--mp3-dir` (katalog na prawdziwe MP3, poza repo),
+`--limit N` (tylko pierwsze N nagrań, do testu; pula w repo zostaje wtedy
+niespójna do pełnego przebiegu).
 
-Skrypt celowo odmawia pracy, gdy pula nie ma 88 kategorii albo indeksy 0–79
-nie zaczynają się od „Wymień 3”, a 80–87 od „Wymień 6” — to zabezpieczenie
-kontraktu nazw plików opisanego wyżej. Po świadomej zmianie puli trzeba
-najpierw zaktualizować skrypt i kod gry.
+Zabezpieczenia skryptu: pula jest walidowana przed syntezą (zwykłe
+kategorie „Wymień 3” przed kartami „Sześć” „Wymień 6”, obie grupy
+niepuste, bez duplikatów i pustych tekstów), a podział na grupy jest
+wyprowadzany z puli, nie ze sztywnej liczby. Nagrania powstają najpierw
+w katalogu tymczasowym i dopiero po wygenerowaniu oraz sprawdzeniu
+całego kompletu (rozmiar i nagłówek MP3) zastępują pliki w tym katalogu,
+każdy atomową podmianą; błąd w połowie nie rusza istniejących nagrań.
+Przestarzałe pliki `.mp3.b64` spoza aktualnej puli są usuwane dopiero po
+udanym wygenerowaniu kompletu. Pliki `.mp3.b64` skrypt pisze wyłącznie
+do własnego katalogu (`gry/piec-glos/`) — `--out-dir` poza nim jest
+odrzucany, a `--mp3-dir` nie może leżeć w repozytorium. Po świadomej
+zmianie puli zaktualizuj też `PIERWSZA_SZESC` w `gry/piec-logika.js`;
+test kompletu nagrań wyprowadza oczekiwane pliki z puli i wyłapie
+niezgodność.

@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert'); const P = require('../gry/piec-logika.js'), K = require('../gry/piec-kategorie.js');
 const ids = ['a', 'b', 'c', 'd'], los = () => 0, baza = K;
 const gra = (z = 3) => { const r = P.nowa(ids, z, 0); P.tura(r, 'a', baza, los, 0, null); return r; };
-test('kategorie: co najmniej 80, pola i brak duplikatów', () => { assert.ok(K.filter(k => k.kategoria !== 'Sześć').length >= 80); assert.ok(K.every(k => k.tekst && k.kategoria && k.trudnosc >= 1 && k.trudnosc <= 3 && k.absurd >= 1 && k.absurd <= 5)); assert.equal(new Set(K.map(k => k.tekst)).size, K.length); });
+test('kategorie: co najmniej 70, pola i brak duplikatów', () => { assert.ok(K.filter(k => k.kategoria !== 'Sześć').length >= 70); assert.ok(K.every(k => k.tekst && k.kategoria && k.trudnosc >= 1 && k.trudnosc <= 3 && k.absurd >= 1 && k.absurd <= 5)); assert.equal(new Set(K.map(k => k.tekst)).size, K.length); });
 test('kategorie nie powtarzają się do wyczerpania puli', () => {
   const r = gra(), uz = new Set([r.kat]); let i = 0; const l = n => (i++ * 13 + 5) % n;
   for (let k = 0; k < 100; k++) { P.tura(r, 'a', baza, l, 0, null); if (r.karta !== 'ryzyko' && r.karta !== 'wspolpraca') { assert.ok(!uz.has(r.kat) || uz.size >= baza.filter(x => x.kategoria !== 'Sześć').length); uz.add(r.kat); } }
@@ -136,17 +136,19 @@ test('nowa tura czyści głosy, partnera, pauzę i wynik poprzedniej', () => {
 test('nagranie: zwykła kategoria ma jeden plik, numer trzycyfrowy', () => {
   assert.equal(P.plikNagrania(0, null), 'gry/piec-glos/000.mp3.b64');
   assert.equal(P.plikNagrania(5, null), 'gry/piec-glos/005.mp3.b64');
-  assert.equal(P.plikNagrania(79, null), 'gry/piec-glos/079.mp3.b64');
+  assert.equal(P.plikNagrania(72, null), 'gry/piec-glos/072.mp3.b64');
 });
 test('nagranie: „Sześć” ma osobny plik dla współpracy i ryzyka', () => {
-  assert.equal(P.plikNagrania(80, 'wspolpraca'), 'gry/piec-glos/080-wspolpraca.mp3.b64');
-  assert.equal(P.plikNagrania(80, 'ryzyko'), 'gry/piec-glos/080-ryzyko.mp3.b64');
-  assert.equal(P.plikNagrania(87, 'wspolpraca'), 'gry/piec-glos/087-wspolpraca.mp3.b64');
-  assert.equal(P.plikNagrania(87, 'ryzyko'), 'gry/piec-glos/087-ryzyko.mp3.b64');
+  const pierwsza = K.findIndex(k => k.kategoria === 'Sześć'), ostatnia = K.length - 1;
+  assert.equal(pierwsza, P.PIERWSZA_SZESC); // indeks w logice musi zgadzać się z pulą
+  assert.equal(P.plikNagrania(pierwsza, 'wspolpraca'), 'gry/piec-glos/073-wspolpraca.mp3.b64');
+  assert.equal(P.plikNagrania(pierwsza, 'ryzyko'), 'gry/piec-glos/073-ryzyko.mp3.b64');
+  assert.equal(P.plikNagrania(ostatnia, 'wspolpraca'), 'gry/piec-glos/080-wspolpraca.mp3.b64');
+  assert.equal(P.plikNagrania(ostatnia, 'ryzyko'), 'gry/piec-glos/080-ryzyko.mp3.b64');
 });
 test('nagranie: „Sześć” bez karty współpracy/ryzyka i zwykła kategoria z inną kartą mają zwykły plik', () => {
-  assert.equal(P.plikNagrania(83, null), 'gry/piec-glos/083.mp3.b64');
-  assert.equal(P.plikNagrania(83, undefined), 'gry/piec-glos/083.mp3.b64');
+  assert.equal(P.plikNagrania(76, null), 'gry/piec-glos/076.mp3.b64');
+  assert.equal(P.plikNagrania(76, undefined), 'gry/piec-glos/076.mp3.b64');
   assert.equal(P.plikNagrania(10, 'zamiana'), 'gry/piec-glos/010.mp3.b64');
   assert.equal(P.plikNagrania(10, 'kradziez'), 'gry/piec-glos/010.mp3.b64');
   assert.equal(P.plikNagrania(10, 'wspolpraca'), 'gry/piec-glos/010.mp3.b64'); // współpraca zawsze losuje „Sześć”, tu tylko kontrakt ścieżki
@@ -177,12 +179,17 @@ test('nagranie: spóźniony błąd poprzedniego czytania nie rusza bieżącego, 
   assert.ok(!P.cicheCzytaniePoBledzie(r, 6000, tekst, nr2)); assert.equal(r.czytanie.do, do_);
   assert.ok(P.zakonczCzytanie(r, do_, nr2)); assert.ok(!P.cicheCzytaniePoBledzie(r, do_ + 1, tekst, nr2)); // już faza mow
 });
-test('nagrania: komplet 96 plików .mp3.b64 dekoduje się do MP3', () => {
+test('nagrania: komplet plików .mp3.b64 dla całej puli dekoduje się do MP3, bez przestarzałych', () => {
   const fs = require('node:fs'), path = require('node:path');
-  const sciezki = [];
-  for (let i = 0; i < 80; i++) sciezki.push(P.plikNagrania(i, null));
-  for (let i = 80; i < 88; i++) sciezki.push(P.plikNagrania(i, 'wspolpraca'), P.plikNagrania(i, 'ryzyko'));
-  assert.equal(sciezki.length, 96); assert.equal(new Set(sciezki).size, 96);
+  // Oczekiwany komplet wyprowadzony z puli: zwykła kategoria = 1 plik, „Sześć” = 2 warianty z prefiksem.
+  const sciezki = K.flatMap((k, i) => k.kategoria === 'Sześć'
+    ? [P.plikNagrania(i, 'wspolpraca'), P.plikNagrania(i, 'ryzyko')]
+    : [P.plikNagrania(i, null)]);
+  const zwykle = K.filter(k => k.kategoria !== 'Sześć').length, szesc = K.length - zwykle;
+  assert.equal(zwykle, 73); assert.equal(szesc, 8);
+  assert.equal(sciezki.length, zwykle + 2 * szesc); assert.equal(new Set(sciezki).size, sciezki.length);
+  const naDysku = fs.readdirSync(path.join(__dirname, '..', 'gry/piec-glos')).filter(f => f.endsWith('.mp3.b64')).map(f => 'gry/piec-glos/' + f).sort();
+  assert.deepEqual(naDysku, [...sciezki].sort()); // żaden brakujący ani przestarzały plik po zmianie puli
   for (const s of sciezki) {
     const b = Buffer.from(fs.readFileSync(path.join(__dirname, '..', s), 'utf8'), 'base64');
     assert.ok(b.length > 10000, s);

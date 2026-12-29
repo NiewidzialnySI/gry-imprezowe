@@ -11,9 +11,11 @@ const PIEC = (() => {
   // a przy odtwarzaniu nagrania obowiązuje twardy limit, żeby gra nie wisiała, gdy nagranie nie zgłosi końca.
   const LIMIT_CZYTANIA = 12000;
   const czasCzytania = tekst => Math.min(6000, Math.max(3000, 1800 + String(tekst || '').length * 70));
-  // Nagranie polecenia (tylko duży ekran): kategorie 0–79 mają jeden plik, a karty „Sześć” (80–87)
-  // osobny dla współpracy i ryzyka, bo nagranie zaczyna się od nazwy karty. Pliki to base64 MP3.
-  const plikNagrania = (kat, karta) => `gry/piec-glos/${String(kat).padStart(3, '0')}${kat >= 80 && kat <= 87 && (karta === 'wspolpraca' || karta === 'ryzyko') ? '-' + karta : ''}.mp3.b64`;
+  // Nagranie polecenia (tylko duży ekran): zwykłe kategorie (0–72) mają jeden plik, a karty „Sześć”
+  // (73–80) osobny dla współpracy i ryzyka, bo nagranie zaczyna się od nazwy karty. Pliki to base64 MP3.
+  // Po zmianie puli wygeneruj nagrania od nowa (gry/piec-glos/generuj.py) i zaktualizuj PIERWSZA_SZESC.
+  const PIERWSZA_SZESC = 73;
+  const plikNagrania = (kat, karta) => `gry/piec-glos/${String(kat).padStart(3, '0')}${kat >= PIERWSZA_SZESC && (karta === 'wspolpraca' || karta === 'ryzyko') ? '-' + karta : ''}.mp3.b64`;
   const nowa = (ids, zycia, teraz, karty = true) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, karty: karty !== false, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [], czytanie: null, czytanieNr: 0, grupy: [] });
   const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
   const nastepnyPo = (r, id) => { const z = zywi(r); if (!z.length) return null; for (let k = 1; k <= r.n; k++) { const c = r.gracze[(r.gracze.indexOf(id) + k) % r.n]; if (r.zycia[c] > 0) return c; } return z[0]; };
@@ -90,6 +92,6 @@ const PIEC = (() => {
   const PKT = [10, 6, 4, 3, 2, 1];
   // Skład nowej rundy: bez rozłączonych „duchów”, o ile zostaje co najmniej min połączonych.
   const sklad = (ids, zywy, min) => { const pol = ids.filter(zywy); return pol.length >= min ? pol : ids; };
-  return { OPISY, T, GLOSOWANIE, SPOR, PKT, LIMIT_CZYTANIA, czasCzytania, plikNagrania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, cicheCzytaniePoBledzie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
+  return { OPISY, PIERWSZA_SZESC, T, GLOSOWANIE, SPOR, PKT, LIMIT_CZYTANIA, czasCzytania, plikNagrania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, cicheCzytaniePoBledzie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
 })();
 if (typeof module !== 'undefined') module.exports = PIEC;
