@@ -33,3 +33,40 @@ test('karta „Zamiana”: odpowiada wskazana osoba; „Kradzież życia” po z
   r = P.nowa(ids, 1, 0); P.tura(r, 'a', baza, los, 0, 'kradziez'); P.rozstrzygnij(r, true); assert.ok(P.wybierz(r, 'a', 'b', baza, los, 0, true)); assert.equal(r.zycia.b, 0); assert.deepEqual(r.odpadl, ['b']); assert.equal(r.aktywny, 'c');
 });
 test('karty losują się dopiero od 3. tury i tylko gdy graczy wystarczy', () => { const r = P.nowa(ids, 3, 0); assert.equal(P.kartaLosowa(r, () => 0), null); r.tura = 3; assert.ok(P.kartaLosowa(r, () => 0)); r.zycia.b = r.zycia.c = 0; assert.ok(['ryzyko', 'kradziez'].includes(P.kartaLosowa(r, () => 0))); });
+test('czytanie: czas na przeczytanie zależy od długości tekstu, granice 3–6 s', () => {
+  assert.equal(P.czasCzytania(''), 3000); assert.equal(P.czasCzytania('Wymień 3 kolory'), 3000);
+  assert.ok(P.czasCzytania('Wymień 3 rzeczy, które zabrałbyś na bezludną wyspę') > 3000);
+  assert.equal(P.czasCzytania('x'.repeat(500)), 6000);
+  assert.ok(P.czasCzytania('Wymień 3 miasta w Polsce') < P.czasCzytania('Wymień 3 rzeczy, które kojarzą się z wakacjami nad morzem'));
+});
+test('czytanie: odliczanie rusza dopiero po końcu mowy, bez podwójnego startu', () => {
+  const r = gra(); const nr = P.rozpocznijCzytanie(r, 1000, baza[r.kat].tekst, true);
+  assert.equal(r.faza, 'czyta'); assert.equal(r.czytanie.do, 1000 + P.LIMIT_CZYTANIA); assert.ok(!P.koniecCzytania(r, 5000));
+  assert.ok(P.zakonczCzytanie(r, 5000, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 5000 + 5000);
+  assert.ok(!P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.koniecCzasu, 10000); // spóźnione onend nic nie robi
+});
+test('czytanie: brak onend kończy się timeoutem, gra się nie zawiesza', () => {
+  const r = gra(); const nr = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
+  assert.ok(!P.koniecCzytania(r, P.LIMIT_CZYTANIA - 1)); assert.ok(P.koniecCzytania(r, P.LIMIT_CZYTANIA));
+  assert.ok(P.zakonczCzytanie(r, P.LIMIT_CZYTANIA, nr)); assert.equal(r.faza, 'mow');
+});
+test('czytanie wyłączone albo bez głosu: cichy czas na przeczytanie, potem 5 s', () => {
+  const r = gra(), tekst = baza[r.kat].tekst; const nr = P.rozpocznijCzytanie(r, 2000, tekst, false);
+  assert.equal(r.czytanie.do, 2000 + P.czasCzytania(tekst)); assert.ok(!P.koniecCzytania(r, r.czytanie.do - 1));
+  assert.ok(P.zakonczCzytanie(r, r.czytanie.do, nr)); assert.equal(r.koniecCzasu, r.start + 5000);
+});
+test('czytanie: „Czytaj jeszcze raz” resetuje czas i unieważnia poprzednie onend', () => {
+  const r = gra(); const nr1 = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
+  const nr2 = P.rozpocznijCzytanie(r, 4000, baza[r.kat].tekst, true);
+  assert.ok(nr2 > nr1); assert.equal(r.czytanie.do, 4000 + P.LIMIT_CZYTANIA);
+  assert.ok(!P.zakonczCzytanie(r, 5000, nr1)); assert.equal(r.faza, 'czyta');
+  assert.ok(P.zakonczCzytanie(r, 7000, nr2)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 12000);
+});
+test('czytanie: karta specjalna ma 10 s dopiero po przeczytaniu polecenia', () => {
+  const r = P.nowa(ids, 3, 0); P.tura(r, 'a', baza, los, 0, 'ryzyko'); assert.equal(r.T, 10);
+  const nr = P.rozpocznijCzytanie(r, 1000, 'Podwójne ryzyko. ' + baza[r.kat].tekst, true);
+  assert.ok(P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 6000 + 10000);
+  const r2 = P.nowa(ids, 3, 0); P.tura(r2, 'a', baza, los, 0, 'wspolpraca'); P.cel(r2, 'a', 'c');
+  const nr2 = P.rozpocznijCzytanie(r2, 0, baza[r2.kat].tekst, false);
+  assert.ok(P.zakonczCzytanie(r2, 3000, nr2)); assert.equal(r2.koniecCzasu, 3000 + 10000);
+});

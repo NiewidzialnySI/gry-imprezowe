@@ -7,7 +7,11 @@ const PIEC = (() => {
     kradziez: ['Kradzież życia', 'Po zaliczonej odpowiedzi możesz odebrać życie przeciwnikowi zamiast wyznaczać następnego gracza.'],
   };
   const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000;
-  const nowa = (ids, zycia, teraz, karty = true) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, karty: karty !== false, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [] });
+  // Faza czytania polecenia przed odliczaniem: czas na przeczytanie zależy od długości tekstu (3–6 s),
+  // a przy czytaniu na głos obowiązuje twardy limit, żeby gra nie wisiała, gdy mowa nie zgłosi końca.
+  const LIMIT_CZYTANIA = 12000;
+  const czasCzytania = tekst => Math.min(6000, Math.max(3000, 1800 + String(tekst || '').length * 70));
+  const nowa = (ids, zycia, teraz, karty = true) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, karty: karty !== false, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [], czytanie: null });
   const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
   const nastepnyPo = (r, id) => { const z = zywi(r); if (!z.length) return null; for (let k = 1; k <= r.n; k++) { const c = r.gracze[(r.gracze.indexOf(id) + k) % r.n]; if (r.zycia[c] > 0) return c; } return z[0]; };
   function kartaLosowa(r, los) {
@@ -16,7 +20,7 @@ const PIEC = (() => {
   }
   // Nowa tura dla danego gracza. Kategoria „Sześć” (6 odpowiedzi) tylko do kart na 10 sekund.
   function tura(r, id, baza, los, teraz, karta) {
-    r.aktywny = id; r.tura++; r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz;
+    r.aktywny = id; r.tura++; r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz; r.czytanie = null;
     r.karta = r.karty === false ? null : karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
     const w = baza.map((k, i) => i).filter(i => (baza[i].kategoria === 'Sześć') === dluga); let sw = w.filter(i => !r.uzyteKat.includes(i)); if (!sw.length) { r.uzyteKat = r.uzyteKat.filter(i => !w.includes(i)); sw = w; }
     const i = sw[los(sw.length)]; r.uzyteKat.push(i); r.kat = i; r.faza = r.karta === 'wspolpraca' || r.karta === 'zamiana' ? 'karta' : 'gotowy';
@@ -25,7 +29,23 @@ const PIEC = (() => {
     if (r.faza !== 'karta' || id !== r.aktywny || cel_ === id || !(r.zycia[cel_] > 0)) return false;
     if (r.karta === 'wspolpraca') r.partner = cel_; else r.aktywny = cel_; r.faza = 'gotowy'; return true;
   }
-  const mow = (r, teraz) => { r.faza = 'mow'; r.start = teraz; r.koniecCzasu = teraz + r.T * 1000; r.pauza = null; };
+  const mow = (r, teraz) => { r.faza = 'mow'; r.start = teraz; r.koniecCzasu = teraz + r.T * 1000; r.pauza = null; r.czytanie = null; };
+  // Start fazy czytania (też „Czytaj jeszcze raz” i powtórka kategorii). mowa=true: czekamy na koniec
+  // syntezy mowy, ale nie dłużej niż LIMIT_CZYTANIA; mowa=false: cichy czas na przeczytanie 3–6 s.
+  // Zwraca numer czytania; tylko zakończenie z bieżącym numerem startuje odliczanie, więc spóźnione
+  // onend po timeoutcie albo po ponownym czytaniu nie ruszy czasu drugi raz.
+  function rozpocznijCzytanie(r, teraz, tekst, mowa) {
+    if (!['gotowy', 'czyta', 'mow', 'glos'].includes(r.faza)) return null;
+    const nr = (r.czytanie?.nr || 0) + 1;
+    r.faza = 'czyta'; r.pauza = null;
+    r.czytanie = { nr, od: teraz, do: teraz + (mowa ? LIMIT_CZYTANIA : czasCzytania(tekst)) };
+    return nr;
+  }
+  const koniecCzytania = (r, teraz) => r.faza === 'czyta' && r.czytanie != null && teraz >= r.czytanie.do;
+  function zakonczCzytanie(r, teraz, nr) {
+    if (r.faza !== 'czyta' || !r.czytanie || r.czytanie.nr !== nr) return false;
+    mow(r, teraz); return true;
+  }
   const glosujacy = r => r.gracze.filter(i => i !== r.aktywny && i !== r.partner);
   function glosuj(r, id, tak) { if (r.faza !== 'glos' || !glosujacy(r).includes(id) || r.glosy[id] != null) return false; r.glosy[id] = !!tak; return true; }
   const policz = r => { const v = Object.values(r.glosy); return { tak: v.filter(x => x).length, nie: v.filter(x => !x).length }; };
@@ -52,6 +72,6 @@ const PIEC = (() => {
   }
   const pomin = (r, baza, los, teraz) => { tura(r, nastepnyPo(r, r.aktywny), baza, los, teraz); };
   const PKT = [10, 6, 4, 3, 2, 1];
-  return { OPISY, T, GLOSOWANIE, PKT, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin };
+  return { OPISY, T, GLOSOWANIE, PKT, LIMIT_CZYTANIA, czasCzytania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin };
 })();
 if (typeof module !== 'undefined') module.exports = PIEC;

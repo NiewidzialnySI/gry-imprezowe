@@ -162,7 +162,8 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 /* 5 sekund */
 [data-gra=piec]{--tlo:#17130f;--grunt:#e8352b;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
 #zegar5{font:400 min(clamp(100px,18vw,300px),36vh)/.9 Dela;color:var(--akc);font-variant-numeric:tabular-nums}
-.telefon .mow{font:400 22vw/1 Dela;color:var(--akc);text-align:center}.telefon .start5{min-height:34dvh;font-size:11vw;overflow-wrap:normal}.telefon .serca{font-size:26px;color:var(--akc);text-align:center}
+.ekran .zegar.czyta{font-size:min(clamp(40px,6vw,96px),14vh);color:var(--akc)}
+.telefon .mow{font:400 22vw/1 Dela;color:var(--akc);text-align:center}.telefon .mow.czyta{font-size:13vw}.telefon .start5{min-height:34dvh;font-size:11vw;overflow-wrap:normal}.telefon .serca{font-size:26px;color:var(--akc);text-align:center}
 [data-gra=teleturniej]{--tlo:#8f1d6b;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}[data-gra=teleturniej] .podloga{color:var(--tusz)}
 [data-gra=teleturniej] .pyt{font-size:clamp(24px,3.6vw,44px)}
 [data-gra=para]{--tlo:#0f8f7a;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}[data-gra=para] .podloga{color:var(--tusz)}
