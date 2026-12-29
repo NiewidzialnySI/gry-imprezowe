@@ -13,7 +13,8 @@
   const polecenie = r => (r.karta === 'wspolpraca' || r.karta === 'ryzyko' ? P.OPISY[r.karta][0] + '. ' : '') + KAT[r.kat].tekst;
   const nagrania = new Map(); // ścieżka -> Promise z adresem zdekodowanego nagrania (Blob URL), żeby „Czytaj jeszcze raz” grało od razu
   let odtwarzane = null; // { nr, audio } bieżącego czytania na tym ekranie; null po odświeżeniu hosta w trakcie czytania
-  const zatrzymajNagranie = () => { const o = odtwarzane; odtwarzane = null; if (o?.audio) { o.audio.onended = o.audio.onerror = null; try { o.audio.pause(); } catch {} } };
+  const zatrzymajMowe = () => { const o = odtwarzane; odtwarzane = null; if (o?.audio) { o.audio.onended = o.audio.onerror = null; try { o.audio.pause(); } catch {} } };
+  const glosPolski = () => {}, synteza = () => null; // nagrania MP3 zamiast głosu przeglądarki
   function adresNagrania(sciezka) {
     if (!nagrania.has(sciezka)) {
       const pobieranie = (async () => {
@@ -30,7 +31,7 @@
   // Start fazy czytania; odliczanie rusza dopiero po końcu nagrania albo po czasie na przeczytanie (tik).
   function rozpocznij(S) {
     const r = S.runda, tekst = polecenie(r);
-    zatrzymajNagranie();
+    zatrzymajMowe();
     if (S.czyta === false) return P.rozpocznijCzytanie(r, Date.now(), tekst, false) != null;
     const nr = P.rozpocznijCzytanie(r, Date.now(), tekst, true); if (nr == null) return false;
     const o = { nr, audio: null }; odtwarzane = o;
@@ -53,7 +54,7 @@
     rycina: () => [stworek(5), stworek(2, 'out'), stworek(8)],
     nowy: () => ({ nr: 0, runda: null, zycia: 3, karty: true, dzwiek: true, czyta: true }),
     ustawienia: (S, a) => (A = a, [a.wybor(S, 'zycia', 'Życia na start', [[1, '1'], [3, '3'], [5, '5']]), a.wybor(S, 'karty', 'Karty specjalne', [[true, 'tak'], [false, 'nie']]), a.wybor(S, 'czyta', 'Czytanie polecenia na głos', [[true, 'tak'], [false, 'nie']]), a.wybor(S, 'dzwiek', 'Dźwięk odliczania', [[true, 'tak'], [false, 'nie']]), el('p', { class: 'mini' }, `Minimum 4 graczy, najlepiej 4–6.`)]),
-    start(S, ids, a) { A = a || A; DZWIEK.wl = S.dzwiek; DZWIEK.wlacz(); zatrzymajNagranie(); S.nr++; const g = tasuj(P.sklad(ids, i => a.zywy(i), 4)); S.runda = P.nowa(g, S.zycia, Date.now(), S.karty); nowaTura(S, g[0]); },
+    start(S, ids, a) { A = a || A; DZWIEK.wl = S.dzwiek; DZWIEK.wlacz(); zatrzymajMowe(); glosPolski(); try { synteza()?.addEventListener?.('voiceschanged', glosPolski); } catch {} S.nr++; const g = tasuj(P.sklad(ids, i => a.zywy(i), 4)); S.runda = P.nowa(g, S.zycia, Date.now(), S.karty); nowaTura(S, g[0]); },
     odbierz(S, id, m, a) {
       A = a || A; const r = S.runda; if (m.kol !== r.tura) return false;
       if (m.typ === 'start' && r.faza === 'gotowy' && id === r.aktywny) { rozpocznij(S); return true; }
@@ -72,7 +73,7 @@
         // czytanie po 2 s, żeby gra nie wisiała do twardego limitu.
         const graNagranie = odtwarzane?.nr === r.czytanie?.nr && (!odtwarzane.audio || !odtwarzane.audio.ended);
         const brakNagrania = r.czytanie?.mowa && t - r.czytanie.od > 2000 && !graNagranie;
-        if (P.koniecCzytania(r, t) || brakNagrania) { zatrzymajNagranie(); P.zakonczCzytanie(r, t, r.czytanie.nr); return true; }
+        if (P.koniecCzytania(r, t) || brakNagrania) { zatrzymajMowe(); P.zakonczCzytanie(r, t, r.czytanie.nr); return true; }
       } else if (r.faza === 'mow') {
         const z = document.getElementById('zegar5'), s = zegar5(r); if (z) { z.textContent = s; z.classList.toggle('malo', s <= 2 && r.pauza == null); if (r.ost !== s && r.pauza == null) { r.ost = s; if (s > 0) DZWIEK.tik(s); } }
         if (r.pauza == null && t >= r.koniecCzasu) { DZWIEK.koniec(); r.faza = 'glos'; r.start = t; r.fz = 'glos'; r.fs = t; return true; }
@@ -109,12 +110,12 @@
       const ekipa = () => a.ekipa(r.gracze, i => ({ dopisek: this.status(S, i), stan: zy(r, i) ? '' : 'out' }));
       const karta = r.karta && r.faza !== 'koniec' ? el('p', { class: 'info' }, el('b', {}, 'Karta: ' + P.OPISY[r.karta][0]), ['czyta', 'mow'].includes(r.faza) ? '' : ': ' + P.OPISY[r.karta][1]) : null;
       const hostWybor = (f, etykieta, pominEtykieta) => el('div', { class: 'dol' }, el('span', {}, etykieta), P.mozliwi(r).map(i => a.link(im(i), () => { f(i); a.zmiana(); })), a.link(pominEtykieta, () => { pomin(); a.zmiana(); }));
-      const pomin = () => { zatrzymajNagranie(); P.pomin(r, KAT, los, Date.now()); r.fs = Date.now(); };
+      const pomin = () => { zatrzymajMowe(); P.pomin(r, KAT, los, Date.now()); r.fs = Date.now(); };
       const gdzie = r.partner ? `${im(r.aktywny)} i ${im(r.partner)}` : im(r.aktywny);
       if (r.faza === 'karta') return [el('div', { class: 'glowa' }, el('h1', {}, P.OPISY[r.karta][0]), lead(P.OPISY[r.karta][1]), lead(`${im(r.aktywny)} wybiera osobę na telefonie.`)), ekipa(), hostWybor(i => { P.cel(r, r.aktywny, i); r.fs = Date.now(); }, 'Awaryjnie host wskazuje:', 'Pomiń gracza (bez odpowiedzi)')];
       if (r.faza === 'gotowy') return [el('div', { class: 'glowa' }, el('h1', {}, `Teraz: ${gdzie}`), lead(S.gracze[r.aktywny]?.dev?.startsWith('bot') ? 'Bot zaczyna sam za chwilę. Czas ruszy po przeczytaniu polecenia.' : 'Kategoria pojawi się po starcie. Czas ruszy po przeczytaniu polecenia. Naciśnij START na telefonie albo tutaj.'), karta), ekipa(), el('div', { class: 'dol' }, a.duzy('Pokaż kategorię i start', () => { DZWIEK.wlacz(); rozpocznij(S); a.zmiana(); }), a.link('Pomiń gracza (bez odpowiedzi)', () => { pomin(); a.zmiana(); }))];
       if (r.faza === 'czyta') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar czyta' }, 'Czytam…'), el('div', {}, el('h1', { class: 'pyt' }, k.tekst), lead(r.czytanie?.mowa ? `${gdzie}: słuchaj polecenia. Czas ruszy po przeczytaniu.` : `${gdzie}: przeczytaj polecenie. Czas ruszy za chwilę.`), karta)), ekipa(),
-        el('div', { class: 'dol' }, S.czyta !== false && a.link('Czytaj jeszcze raz', () => { rozpocznij(S); a.zmiana(); }), a.link('MÓW! Start teraz', () => { zatrzymajNagranie(); P.zakonczCzytanie(r, Date.now(), r.czytanie.nr); a.zmiana(); }), a.link('Pomiń gracza (bez odpowiedzi)', () => { pomin(); a.zmiana(); }))];
+        el('div', { class: 'dol' }, S.czyta !== false && a.link('Czytaj jeszcze raz', () => { rozpocznij(S); a.zmiana(); }), a.link('MÓW! Start teraz', () => { zatrzymajMowe(); P.zakonczCzytanie(r, Date.now(), r.czytanie.nr); a.zmiana(); }), a.link('Pomiń gracza (bez odpowiedzi)', () => { pomin(); a.zmiana(); }))];
       if (r.faza === 'mow') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar5' }, zegar5(r)), el('div', {}, el('h1', { class: 'pyt' }, k.tekst), lead(r.pauza != null ? 'PAUZA — czas zatrzymany' : `${gdzie}: MÓW!`), karta)), ekipa(),
         el('div', { class: 'dol' }, a.link(r.pauza != null ? 'Wznów czas' : 'Zatrzymaj czas', () => { if (r.pauza != null) { r.koniecCzasu = Date.now() + r.pauza; r.pauza = null; } else r.pauza = Math.max(0, r.koniecCzasu - Date.now()); a.zmiana(); }), a.link('Od nowa: czytaj i licz czas', () => { rozpocznij(S); a.zmiana(); }), a.link('Koniec czasu', () => { r.faza = 'glos'; r.start = Date.now(); a.zmiana(); }), a.link('Pomiń gracza (bez odpowiedzi)', () => { pomin(); a.zmiana(); }))];
       if (r.faza === 'glos' || r.faza === 'spor') { const c = P.policz(r), v = P.glosujacy(r).filter(i => a.zywy(i) || r.glosy[i] != null).length;
