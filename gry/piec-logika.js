@@ -6,7 +6,7 @@ const PIEC = (() => {
     zamiana: ['Zamiana', 'Aktywny gracz zamienia się miejscami z wybraną osobą i to ona odpowiada na kategorię oraz ponosi konsekwencje.'],
     kradziez: ['Kradzież życia', 'Po zaliczonej odpowiedzi możesz odebrać życie przeciwnikowi zamiast wyznaczać następnego gracza. Następny gra okradziony, a jeśli odpadł — kolejny po nim.'],
   };
-  const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000;
+  const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000, SPOR = 30000;
   // Faza czytania polecenia przed odliczaniem: czas na przeczytanie zależy od długości tekstu (3–6 s),
   // a przy czytaniu na głos obowiązuje twardy limit, żeby gra nie wisiała, gdy mowa nie zgłosi końca.
   const LIMIT_CZYTANIA = 12000;
@@ -19,8 +19,8 @@ const PIEC = (() => {
     if (z >= 3) o.push('wspolpraca', 'zamiana'); if (z >= 2) o.push('ryzyko', 'kradziez'); return o.length ? o[los(o.length)] : null;
   }
   // Nowa tura dla danego gracza. Kategoria „Sześć” (6 odpowiedzi) tylko do kart na 10 sekund.
-  function tura(r, id, baza, los, teraz, karta) {
-    r.aktywny = id; r.tura++; r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz; r.czytanie = null;
+  function tura(r, id, baza, los, teraz, karta, licz = true) {
+    r.aktywny = id; if (licz) r.tura++; // pominięcie gracza nie jest rozegraną turą r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz; r.czytanie = null;
     r.karta = r.karty === false ? null : karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
     const w = baza.map((k, i) => i).filter(i => (baza[i].kategoria === 'Sześć') === dluga); let sw = w.filter(i => !r.uzyteKat.includes(i)); if (!sw.length) { r.uzyteKat = r.uzyteKat.filter(i => !w.includes(i)); sw = w.length > 1 ? w.filter(i => i !== r.kat) : w; }
     const i = sw[los(sw.length)]; r.uzyteKat.push(i); r.kat = i; r.faza = r.karta === 'wspolpraca' || r.karta === 'zamiana' ? 'karta' : 'gotowy';
@@ -76,10 +76,10 @@ const PIEC = (() => {
     if (r.faza !== 'cel' || kto !== r.aktywny || cel_ === r.aktywny || !(r.zycia[cel_] > 0)) return false; strata(r, cel_); if (r.faza === 'koniec') return true;
     tura(r, r.zycia[cel_] > 0 ? cel_ : nastepnyPo(r, r.aktywny), baza, los, teraz); return true;
   }
-  const pomin = (r, baza, los, teraz) => { tura(r, nastepnyPo(r, r.aktywny), baza, los, teraz); };
+  const pomin = (r, baza, los, teraz) => { tura(r, nastepnyPo(r, r.aktywny), baza, los, teraz, undefined, false); };
   const PKT = [10, 6, 4, 3, 2, 1];
   // Skład nowej rundy: bez rozłączonych „duchów”, o ile zostaje co najmniej min połączonych.
   const sklad = (ids, zywy, min) => { const pol = ids.filter(zywy); return pol.length >= min ? pol : ids; };
-  return { OPISY, T, GLOSOWANIE, PKT, LIMIT_CZYTANIA, czasCzytania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
+  return { OPISY, T, GLOSOWANIE, SPOR, PKT, LIMIT_CZYTANIA, czasCzytania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
 })();
 if (typeof module !== 'undefined') module.exports = PIEC;

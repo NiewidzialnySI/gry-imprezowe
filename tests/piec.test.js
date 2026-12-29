@@ -103,7 +103,7 @@ test('skład rundy: bez rozłączonych duchów, gdy zostaje minimum graczy', () 
 });
 test('pełne gry dla 4, 5 i 6 graczy kończą się jednym zwycięzcą i kompletem miejsc', () => {
   for (const n of [4, 5, 6]) for (let g = 0; g < 60; g++) {
-    let seed = 1000 * n + g * 77 + 13; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    let seed = 1000 * n + g * 77 + 13; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     const l = m => Math.floor(rnd() * m), gracze = Array.from({ length: n }, (_, i) => 'g' + i);
     const r = P.nowa(gracze, 3, 0, true); P.tura(r, gracze[0], baza, l, 0);
     let kroki = 0;
@@ -120,4 +120,8 @@ test('pełne gry dla 4, 5 i 6 graczy kończą się jednym zwycięzcą i komplete
     assert.equal(r.miejsca.length, n); assert.equal(new Set(r.miejsca).size, n); assert.equal(r.miejsca[0], P.zywi(r)[0]);
     const pkt = P.punkty(r); assert.equal(Object.keys(pkt).length, n); assert.ok(Object.values(pkt).every(x => x > 0));
   }
+});
+test('pominięcie gracza nie liczy się jako rozegrana tura', () => {
+  const r = gra(); assert.equal(r.tura, 1); P.pomin(r, baza, los, 1000);
+  assert.equal(r.tura, 1); assert.equal(r.aktywny, 'b'); assert.equal(r.faza, 'gotowy');
 });
