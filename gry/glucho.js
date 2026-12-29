@@ -31,7 +31,7 @@
     jak: ['Gra na 4–6 osób. Każdy zaczyna własny łańcuch, nikt nie czeka na swoją kolej.', 'Dostajesz hasło i je rysujesz (60 s). Następny widzi tylko Twój rysunek i go podpisuje (30 s).', 'Na koniec telewizor pokazuje, co z tego wyszło, a Wy głosujecie.'],
     rycina: () => [stworek(2), stworek(9), stworek(5)],
     nowy: () => ({ nr: 0, uzyte: [], runda: null, zrodlo: 'paczka', pauza: [] }),
-    ustawienia(S, a) { A = a; return [a.wybor(S, 'zrodlo', 'Hasła', [['paczka', 'losowe z paczki'], ['wlasne', 'wpisują gracze']]), el('p', { class: 'mini' }, `Potrzeba minimum ${L.MIN} graczy. Przy ${L.MAX + 1} i więcej reszta zostaje widzami do następnej gry.`)]; },
+    ustawienia(S, a) { A = a; return [a.wybor(S, 'zrodlo', 'Hasła', [['paczka', 'losowe z paczki'], ['wlasne', 'wpisują gracze']]), el('p', { class: 'mini' }, `Minimum ${L.MIN} graczy. Nadmiar widzi do następnej gry.`)]; },
     start(S, ids, a) {
       A = a || A; const ok = A ? ids.filter(A.zywy) : ids, baza = ok.length >= L.MIN ? ok : ids;
       const siedzieli = tasuj(baza.filter(i => S.pauza.includes(i))), reszta = tasuj(baza.filter(i => !S.pauza.includes(i)));

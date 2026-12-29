@@ -307,7 +307,7 @@
     ustawienia: (S, a) => (A = a, [
       a.wybor(S, 'doWygranych', 'Wygrane rundy do zwycięstwa', [[2, '2'], [3, '3'], [5, '5']]),
       a.wybor(S, 'przeszkadzanie', 'Zamrażanie po odpadnięciu', [[true, 'Tak'], [false, 'Nie']]),
-      el('p', { class: 'mini' }, 'Gra dla 3–8 graczy. Przy większej ekipie gra pierwszych 8 połączonych, reszta kibicuje i wchodzi w następnej grze.'),
+      el('p', { class: 'mini' }, '3–8 graczy. Reszta kibicuje do następnej gry.'),
     ]),
     start(S, ids, a) {
       A = a || A;

@@ -13,7 +13,7 @@
     jak: ['Losujemy pary, a każdy dostaje to samo pytanie i pisze odpowiedź sam.', 'Jeśli obie odpowiedzi są takie same (bez różnicy w wielkości liter, polskich znakach i kropkach), para dostaje punkt.', 'Za każdym razem pary są inne. Host może zaliczyć odpowiedzi, które znaczą to samo.'],
     rycina: () => [stworek(5), stworek(5), stworek(9)],
     nowy: () => ({ nr: 0, runda: null, ile: 8, uzyte: [] }),
-    ustawienia: (S, a) => (A = a, [a.wybor(S, 'ile', 'Liczba rund', [[5, '5'], [8, '8'], [12, '12']]), el('p', { class: 'mini' }, 'Przy nieparzystej liczbie graczy jedna osoba jest sędzią w rundzie. Sędziowie zmieniają się po kolei.')]),
+    ustawienia: (S, a) => (A = a, [a.wybor(S, 'ile', 'Liczba rund', [[5, '5'], [8, '8'], [12, '12']]), el('p', { class: 'mini' }, 'Przy nieparzystej liczbie jedna osoba jest sędzią, po kolei.')]),
     start(S, ids, a) { A = a || A; const i = P.losuj(PARA_PYTANIA, S.ile, S.uzyte, los); S.nr++; S.runda = P.nowa(ids, S.ile, i.map(k => PARA_PYTANIA[k]), Date.now(), los); },
     odbierz(S, id, m, a) { A = a || A; const r = S.runda; if (m.kol !== r.kol || m.typ !== 'pisz') return false; const ok = P.odp(r, id, m.d); if (ok && P.gotowa(r)) zamknij(S, A); return ok; },
     tik(S, a) {

@@ -239,9 +239,9 @@
     nowy: () => ({ nr: 0, runda: null }),
     ustawienia(S, a) {
       A = a;
-      return [el('p', { class: 'mini' }, 'Arena kurczy się etapami — czerwony przerywany okrąg pokazuje, dokąd. Kto wypadnie za krawędź, odpada z rundy. Na arenie mieści się 8 stworków, reszta ogląda i kibicuje.'),
+      return [el('p', { class: 'mini' }, 'Arena się kurczy. Kto wypadnie, odpada. Na arenie jest miejsce dla 8, reszta kibicuje.'),
         el('p', { class: 'mini' }, `Telefon w pionie: drążek pod jednym kciukiem, „Szarża” pod drugim. Szarża leci tam, gdzie drążek, mocniej odpycha i ładuje się ${(Z.LADOWANIE / 1000).toLocaleString('pl')} s po użyciu.`),
-        el('p', { class: 'mini' }, `Punkty wieczoru: +1 za każdą eliminację, gdy jeszcze stoisz na arenie, +3 za wygraną rundę. Gramy do ${Z.CEL} wygranych rund.`)];
+        el('p', { class: 'mini' }, `Punkty: +1 za eliminację, +3 za wygraną rundę. Gramy do ${Z.CEL} wygranych.`)];
     },
     start(S, ids, a) {
       A = a || A; generacja++; ostatniKrok = 0; komunikat = null; wynikOdMod = 0; startOdKol = -1; migawkaKol = -1;

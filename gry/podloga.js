@@ -18,7 +18,7 @@
     nowy: () => ({ nr: 0, runda: null, tryb: 'druzyny', pa: null, pb: null, uzyte: [] }),
     ustawienia(S, a) {
       A = a; const ids = Object.keys(S.gracze), wyb = (k, t) => el('label', { class: 'ust' }, el('span', {}, t), el('select', { onchange: e => { S[k] = e.target.value || null; a.zapisz(); } }, el('option', { value: '' }, 'Losowo'), ids.map(i => el('option', { value: i, selected: S[k] === i }, S.gracze[i].imie))));
-      return [a.wybor(S, 'tryb', 'Kto gra', [['druzyny', 'Drużyny'], ['pojedynek', 'Pojedynek']]), S.tryb === 'pojedynek' ? [wyb('pa', 'Gracz czerwony'), wyb('pb', 'Gracz niebieski')] : el('p', { class: 'mini' }, 'Wszyscy są dzielenie losowo na dwie drużyny.'), el('p', { class: 'mini' }, 'W pojedynku reszta ogląda. Kto dołączy w trakcie, ogląda do następnej gry.')];
+      return [a.wybor(S, 'tryb', 'Kto gra', [['druzyny', 'Drużyny'], ['pojedynek', 'Pojedynek']]), S.tryb === 'pojedynek' ? [wyb('pa', 'Gracz czerwony'), wyb('pb', 'Gracz niebieski')] : el('p', { class: 'mini' }, 'Dwie drużyny losują się same.'), el('p', { class: 'mini' }, 'W pojedynku reszta ogląda. Kto dołączy w trakcie, ogląda do następnej gry.')];
     },
     start(S, ids, a) {
       A = a || A; let g = ids.slice().sort(() => los(3) - 1).sort(() => los(3) - 1), druz;
