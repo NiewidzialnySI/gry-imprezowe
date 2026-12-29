@@ -20,7 +20,8 @@ const PIEC = (() => {
   }
   // Nowa tura dla danego gracza. Kategoria „Sześć” (6 odpowiedzi) tylko do kart na 10 sekund.
   function tura(r, id, baza, los, teraz, karta, licz = true) {
-    r.aktywny = id; if (licz) r.tura++; // pominięcie gracza nie jest rozegraną turą r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz; r.czytanie = null;
+    r.aktywny = id; if (licz) r.tura++; // pominięcie gracza nie jest rozegraną turą
+    r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz; r.czytanie = null;
     r.karta = r.karty === false ? null : karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
     const w = baza.map((k, i) => i).filter(i => (baza[i].kategoria === 'Sześć') === dluga); let sw = w.filter(i => !r.uzyteKat.includes(i)); if (!sw.length) { r.uzyteKat = r.uzyteKat.filter(i => !w.includes(i)); sw = w.length > 1 ? w.filter(i => i !== r.kat) : w; }
     const i = sw[los(sw.length)]; r.uzyteKat.push(i); r.kat = i; r.faza = r.karta === 'wspolpraca' || r.karta === 'zamiana' ? 'karta' : 'gotowy';
