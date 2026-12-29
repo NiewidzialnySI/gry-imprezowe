@@ -5,7 +5,7 @@ Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i
 
 ## Pliki
 - `js/rdzen.js`: losowanie, `GRY`, kolory, logowanie nazwą (`zaloguj`).
-- `js/stworki.js`: papierowe stworki graczy, stany: `''`, `spi`, `out`, `imp`.
+- `js/stworki.js`: papierowe stworki graczy i kreator postaci (`POSTAC`, `walidujPostac`, `domyslnaPostac`), stany: `''`, `spi`, `out`, `imp`. Postać gracza to `{ ksztalt, kolor, oczy, dodatek }` ze stabilnymi id opcji; telefon wybiera ją przy dołączaniu i w lobby, host waliduje id i trzyma postać przy graczu. `stworek(gracz, stan)` rysuje postać wszędzie, te same pola posłużą Kolorom 3D.
 - `js/lacze.js`: MQTT przez trzy publiczne brokery naraz, AES-GCM kluczem z kodu QR, `el()`, `pamiec`.
 - `js/ekran.js`: pokój, menu, ustawienia, wysyłanie widoków. `js/telefon.js`: telefon. `js/start.js`: PWA i wybór roli.
 - `js/tekst.js` (porównywanie odpowiedzi), `js/tablica.js` (tablica wieczoru i nagrody), `js/odliczanie.js` (północ, fajerwerki), `js/dzwiek.js`.

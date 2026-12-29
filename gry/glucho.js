@@ -81,7 +81,7 @@
       if (r.faza === 'haslo') return { ...baza, faza: 'haslo', zrobione: !!r.zrobione[id], moje: r.zrobione[id]?.d || '', zostalo: Math.max(0, (r.koniecCzasu - Date.now()) / 1000) };
       if (r.faza === 'etap') return { ...baza, faza: 'etap', zrobione: !!r.zrobione[id], ...L.widokEtapu(r, id), zostalo: Math.max(0, (r.koniecCzasu - Date.now()) / 1000) };
       if (r.faza === 'pokaz') return { ...baza, faza: 'pokaz' };
-      const wyn = L.wyniki(r), opis = c => [c, '„' + r.lancuchy[c].etapy[0].d + '”', r.lancuchy[c].etapy[0].a ? 'zaczął(a): ' + (S.gracze[r.lancuchy[c].wlasc]?.imie || '?') : '', '', S.gracze[r.lancuchy[c].wlasc]?.kolor];
+      const wyn = L.wyniki(r), opis = c => [c, '„' + r.lancuchy[c].etapy[0].d + '”', r.lancuchy[c].etapy[0].a ? 'zaczął(a): ' + (S.gracze[r.lancuchy[c].wlasc]?.imie || '?') : '', '', S.gracze[r.lancuchy[c].wlasc]?.postac];
       if (r.faza === 'glos') return { ...baza, faza: 'glos', kat: L.KATEGORIE, moje: r.glosy[id] || [null, null, null], opcje: r.gracze.map((_, c) => c).filter(c => c !== i).map(opis) };
       return { ...baza, faza: 'koniec', wygrali: wyn.map(w => ({ nazwa: w.nazwa, kto: w.top.map(c => r.lancuchy[c].etapy[0].d).join(' | ') })) };
     },
@@ -107,7 +107,7 @@
       if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Głosujcie na telefonach'), lead('Trzy kategorie, głos na łańcuch. Na własny łańcuch głosować nie można.'), el('ol', { class: 'jak' }, L.KATEGORIE.map(k => el('li', {}, k)))), ekipa(), el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { koniecGlosow(S, a); a.zmiana(); }))];
       const w = L.wyniki(r), final = c => { const e = r.lancuchy[c].etapy; return e[e.length - 1]; };
       return [el('div', { class: 'glowa' }, el('h1', {}, 'Wyniki')), el('div', { class: 'wyniki' }, w.map(x => el('section', { class: 'wynik' }, el('h2', {}, x.nazwa),
-        x.top.length ? x.top.map(c => el('div', { class: 'zwyciezca' }, stworek(S.gracze[r.lancuchy[c].wlasc]?.kolor), el('div', {}, el('b', {}, '„' + r.lancuchy[c].etapy[0].d + '”'), el('small', {}, glosow(x.max) + (x.top.length > 1 ? ' (remis)' : ''))), zawartosc(final(c), 'maly'))) : el('p', {}, 'Nikt nie zagłosował')))),
+        x.top.length ? x.top.map(c => el('div', { class: 'zwyciezca' }, stworek(S.gracze[r.lancuchy[c].wlasc]?.postac), el('div', {}, el('b', {}, '„' + r.lancuchy[c].etapy[0].d + '”'), el('small', {}, glosow(x.max) + (x.top.length > 1 ? ' (remis)' : ''))), zawartosc(final(c), 'maly'))) : el('p', {}, 'Nikt nie zagłosował')))),
         el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Obejrzyj jeszcze raz', () => { r.faza = 'pokaz'; r.pc = 0; r.ps = 0; a.zmiana(); }), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
     },
 

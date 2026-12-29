@@ -59,7 +59,7 @@
           el('ol', { class: 'ranking maly' }, rank.slice(0, 5).map((id, j) => { const z = Q.zmiana(r, id); return el('li', {}, el('b', {}, `${j + 1}. ${a.im(id)}`), el('span', {}, r.suma[id]), el('small', {}, (r.wyn[id].ok ? `+${r.wyn[id].pkt}` : '0') + (z > 0 ? ` ↑${z}` : z < 0 ? ` ↓${-z}` : '') + (r.seria[id] > 1 ? ` · seria ${r.seria[id]}` : ''))); })),
           el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.pyt.length ? 'Podium' : 'Następne pytanie', () => { dalej(S, a); a.zmiana(); }))]; }
       const max = Math.max(1, r.suma[rank[0]]), podium = [rank[1], rank[0], rank[2]].filter(Boolean);
-      return [el('div', { class: 'glowa' }, el('h1', {}, `Wygrywa ${a.im(rank[0])}`)), el('div', { class: 'slupki podium' }, podium.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]?.kolor), el('span', { class: 'slup', style: `--h:${r.suma[i] / max}` }, rank.indexOf(i) + 1), el('b', { class: 'im' }, a.im(i)), el('small', {}, r.suma[i] + ' pkt')))),
+      return [el('div', { class: 'glowa' }, el('h1', {}, `Wygrywa ${a.im(rank[0])}`)), el('div', { class: 'slupki podium' }, podium.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]), el('span', { class: 'slup', style: `--h:${r.suma[i] / max}` }, rank.indexOf(i) + 1), el('b', { class: 'im' }, a.im(i)), el('small', {}, r.suma[i] + ' pkt')))),
         rank.length > 3 ? el('p', { class: 'lead' }, rank.slice(3).map((i, j) => `${j + 4}. ${a.im(i)} (${r.suma[i]})`).join('   ')) : null, el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
     },
     telefon(v, a) {
