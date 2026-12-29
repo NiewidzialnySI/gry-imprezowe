@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 global.TEKST = require('../js/tekst.js'); const B = require('../gry/blef-logika.js'), F = require('../gry/blef-fakty.js');
 const fakt = ['Ośmiornice mają ____ serca.', 'trzy', ['3']], ids = ['a', 'b', 'c', 'd'], los = () => 0;
-test('co najmniej 30 faktów, każdy z luką i odpowiedzią', () => { assert.ok(F.length >= 30); assert.ok(F.every(f => f[0].includes('____') && f[1])); });
+test('co najmniej 30 faktów, każdy z luką i odpowiedzią', () => { assert.ok(F.length >= 40); assert.ok(F.every(f => f[0].includes('____') && f[1])); });
 test('odpowiedzi są znormalizowane (wielkie litery), duplikaty łączą autorów', () => {
   const r = B.nowa(ids, [fakt], 0); B.pisz(r, 'a', ' pięć ', fakt); B.pisz(r, 'b', 'PIĘĆ', fakt); B.pisz(r, 'c', 'dwa', fakt);
   B.doGlosowania(r, fakt, los); const piec = r.opcje.find(o => o.t === 'PIĘĆ'); assert.deepEqual(piec.autorzy.sort(), ['a', 'b']); assert.equal(r.opcje.length, 3); // prawda, pięć, dwa

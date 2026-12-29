@@ -1,5 +1,7 @@
 // Pytania do „Zgodności par”: odpowiedź jedno–dwa słowa, własne, bez cudzych list.
-const PARA_PYTANIA = [
+if (typeof require !== 'undefined' && typeof BAZA === 'undefined') globalThis.BAZA = require('../dane/baza-pytan.js');
+// 40 pytań z dane/baza-pytan.js (BAZA.zgodnoscPar) i własne dodatkowe.
+const PARA_PYTANIA = [...BAZA.zgodnoscPar.map(x => x.prompt),
   'Co kupujemy na ostatnią chwilę przed Sylwestrem?', 'Jakie zwierzę najlepiej pasuje do tej ekipy?', 'Najgorszy dodatek do pizzy?', 'Co zawsze znika z lodówki po imprezie?',
   'Pierwsze skojarzenie z Bydgoszczą?', 'Najbardziej irytujący dźwięk telefonu?', 'Co zabierasz na bezludną wyspę?', 'Najlepsza pora dnia?', 'Kolor, który najbardziej lubisz?',
   'Co robisz, kiedy nie możesz zasnąć?', 'Najgorszy prezent świąteczny?', 'Jaka potrawa musi być na stole w Sylwestra?', 'Co mówisz, gdy ktoś pyta „co słychać?”',

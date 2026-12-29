@@ -14,18 +14,20 @@
     nazwa: 'Quiz błyskawiczny', opis: 'Pytanie, cztery kolory, liczy się szybkość', min: MIN,
     jak: ['Pytanie jest na telewizorze, a na telefonie cztery duże przyciski z kolorami i kształtami.', 'Im szybciej odpowiesz poprawnie, tym więcej punktów. Seria poprawnych daje bonus.', 'Na końcu jest podium, a punkty trafiają do tablicy wieczoru.'],
     rycina: () => [stworek(3), stworek(7), stworek(1)],
-    nowy: () => ({ nr: 0, uzyte: [], runda: null, ile: 10, czas: 15, tresc: true, paczki: [...PACZKI], wlasne: [], info: '' }),
+    nowy: () => ({ nr: 0, uzyte: [], runda: null, ile: 10, czas: 0, trud: 0, tresc: true, paczki: [...PACZKI], wlasne: [], info: '' }),
     ustawienia(S, a) {
       A = a; const tytul = el('summary', {}), opis = () => { tytul.textContent = `Paczki pytań i własne pytania (w grze: ${baza(S).filter(q => S.paczki.includes(q.p)).length})`; }; opis();
       const pole = el('textarea', { id: 'wlasne-pyt', rows: 5, placeholder: 'CSV: pytanie;poprawna;zła1;zła2;zła3;wyjaśnienie;paczka\nalbo JSON: [{"q":"…","ok":"…","zle":["…","…","…"]}]' }), info = el('p', { class: 'mini' }, S.info);
       const kat = el('div', { class: 'kat' }); const rys = () => kat.replaceChildren(...paczki(S).map(k => el('button', { 'aria-pressed': String(S.paczki.includes(k)), onclick: e => { const w = S.paczki.includes(k); if (w && S.paczki.length <= 1) return; S.paczki = w ? S.paczki.filter(x => x !== k) : [...S.paczki, k]; e.currentTarget.setAttribute('aria-pressed', String(!w)); a.zapisz(); opis(); } }, k))); rys();
-      return [a.wybor(S, 'ile', 'Liczba pytań', [[6, '6'], [10, '10'], [16, '16']]), a.wybor(S, 'czas', 'Czas na odpowiedź', [[10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']]), a.wybor(S, 'tresc', 'Treść odpowiedzi na telefonie', [[true, 'widać'], [false, 'tylko kolory']]),
+      return [a.wybor(S, 'ile', 'Liczba pytań', [[6, '6'], [10, '10'], [16, '16']]), a.wybor(S, 'trud', 'Trudność', [[0, 'mieszanka'], [1, 'łatwe'], [2, 'średnie'], [3, 'trudne']]), a.wybor(S, 'czas', 'Czas na odpowiedź', [[0, 'z bazy'], [10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s']]), a.wybor(S, 'tresc', 'Treść odpowiedzi na telefonie', [[true, 'widać'], [false, 'tylko kolory']]),
         el('details', {}, tytul, kat, el('label', { for: 'wlasne-pyt' }, 'Własne pytania (CSV lub JSON). „Ekipa” to pytania, w których host wskazuje poprawną osobę.'), pole,
-          el('button', { class: 'duzy sredni', onclick: () => { const w = Q.importuj(pole.value); S.wlasne = [...S.wlasne.filter(x => !w.pytania.length), ...w.pytania]; if (w.pytania.length) { S.uzyte = []; w.pytania.forEach(q => { if (!S.paczki.includes(q.p)) S.paczki.push(q.p); }); } S.info = `Wczytano ${w.pytania.length} pytań${w.bledy.length ? ', pominięto ' + w.bledy.length + ': ' + w.bledy.slice(0, 2).join('; ') : ''}.`; a.zapisz(); a.rysuj(); } }, 'Wczytaj pytania'), info)];
+          el('button', { class: 'duzy sredni', onclick: () => { const w = Q.importuj(pole.value, 'Własne'); S.wlasne = [...S.wlasne.filter(x => x.p === 'Wasza ekipa' || !w.pytania.length), ...w.pytania]; if (w.pytania.length) { S.uzyte = []; w.pytania.forEach(q => { if (!S.paczki.includes(q.p)) S.paczki.push(q.p); }); } S.info = `Wczytano ${w.pytania.length} pytań${w.bledy.length ? ', pominięto ' + w.bledy.length + ': ' + w.bledy.slice(0, 2).join('; ') : ''}.`; a.zapisz(); a.rysuj(); } }, 'Wczytaj pytania'),
+                    el('button', { class: 'link', onclick: () => { const w = Q.importuj(pole.value, 'Wasza ekipa'); w.pytania.forEach(q => { q.p = 'Wasza ekipa'; }); S.wlasne = [...S.wlasne.filter(x => !(w.pytania.length && x.p === 'Wasza ekipa')), ...w.pytania]; if (w.pytania.length) { S.uzyte = []; w.pytania.forEach(q => { if (!S.paczki.includes(q.p)) S.paczki.push(q.p); }); } S.info = `Wczytano ${w.pytania.length} pytań${w.bledy.length ? ', pominięto ' + w.bledy.length + ': ' + w.bledy.slice(0, 2).join('; ') : ''}.`; a.zapisz(); a.rysuj(); } }, 'Zapisz jako „Wasza ekipa”'),
+          el('button', { class: 'link', onclick: () => { pole.value = 'Question,Answer 1,Answer 2,Answer 3,Answer 4,Time limit,Correct answer(s)\nPytanie o Waszą ekipę?,Odpowiedź A,Odpowiedź B,Odpowiedź C,Odpowiedź D,20,1'; } }, 'Wstaw szablon (układ Kahoota)'), info)];
     },
     start(S, ids, a) {
-      A = a || A; const b = baza(S), im = ids.map(i => S.gracze[i]?.imie || '?'); let idx = Q.losuj(b, S.paczki, S.ile, S.uzyte, los); if (!idx.length) idx = Q.losuj(b, PACZKI, S.ile, S.uzyte, los);
-      S.nr++; S.runda = Q.nowa(ids, idx.map(i => Q.przygotuj(b[i], los, im)), S.czas * 1000, Date.now());
+      A = a || A; const b = baza(S), im = ids.map(i => S.gracze[i]?.imie || '?'); let idx = Q.losuj(b, S.paczki, S.ile, S.uzyte, los, false, S.trud || 0); if (!idx.length) idx = Q.losuj(b, PACZKI, S.ile, S.uzyte, los);
+      S.nr++; S.runda = Q.nowa(ids, idx.map(i => Q.przygotuj(b[i], los, im)), (S.czas || 0) * 1000, Date.now());
     },
     odbierz(S, id, m, a) {
       A = a || A; const r = S.runda; if (m.kol !== r.kol) return false;

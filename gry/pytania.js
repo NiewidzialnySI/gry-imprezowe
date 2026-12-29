@@ -1,54 +1,11 @@
 // Wspólna baza pytań (Quiz, Teleturniej żyć, Podłoga). Własne sformułowania, fakty sprawdzone, bez pytań o bieżące liczby i plotki.
+// Kategorie Sylwester, Ciekawostki, Influencerzy i Polskie memy pochodzą z dane/baza-pytan.js (BAZA.quiz). Reszta: własne.
 // Zapis: P(paczka, pytanie, poprawna, [trzy błędne], trudność 1–3, wyjaśnienie).
 const PYTANIA = [];
+if (typeof require !== 'undefined' && typeof BAZA === 'undefined') globalThis.BAZA = require('../dane/baza-pytan.js');
 const PACZKI = ['Sylwester', 'Ciekawostki', 'Influencerzy', 'Polskie memy', 'Bydgoszcz', 'Muzyka', 'Sport', 'Geografia', 'Film i seriale', 'Internet', 'Wiedza ogólna'];
 (() => {
   const P = (p, q, ok, zle, t, w) => PYTANIA.push({ p, q, ok, zle, t, w });
-  P('Sylwester', 'Ile winogron zjada się w Hiszpanii o północy w Sylwestra?', '12', ['7', '10', '24'], 2, 'Jedno winogrono na każde z dwunastu uderzeń zegara.');
-  P('Sylwester', 'Z którego kraju pochodzi szampan?', 'Z Francji', ['Z Włoch', 'Z Hiszpanii', 'Z Niemiec'], 1, 'Nazwa pochodzi od regionu Szampania we Francji.');
-  P('Sylwester', 'Który dzień kalendarza nazywamy Sylwestrem?', '31 grudnia', ['24 grudnia', '1 stycznia', '6 stycznia'], 1, 'Ostatni dzień roku.');
-  P('Sylwester', 'Kim był święty Sylwester, od którego pochodzi nazwa 31 grudnia?', 'Papieżem', ['Królem', 'Żeglarzem', 'Piekarzem'], 2, 'Papież Sylwester I zmarł 31 grudnia 335 roku.');
-  P('Sylwester', 'Z którego kraju pochodzi zwyczaj puszczania fajerwerków?', 'Z Chin', ['Z Włoch', 'Z Egiptu', 'Z Peru'], 2, 'Proch i pierwsze fajerwerki wymyślono w Chinach.');
-  P('Sylwester', 'Na którym placu w Nowym Jorku opada sylwestrowa kula?', 'Times Square', ['Union Square', 'Washington Square', 'Madison Square'], 2, 'Kula na Times Square opada o północy od ponad stu lat.');
-  P('Sylwester', 'Jaki kolor bielizny ma według włoskiej tradycji przynosić szczęście w nowym roku?', 'Czerwony', ['Zielony', 'Czarny', 'Niebieski'], 3, 'Czerwona bielizna na Sylwestra to włoski zwyczaj.');
-  P('Sylwester', 'Z którego kraju pochodzi piosenka „Auld Lang Syne”, śpiewana na przywitanie nowego roku?', 'Ze Szkocji', ['Z Irlandii', 'Z Walii', 'Z Norwegii'], 3, 'Słowa napisał szkocki poeta Robert Burns.');
-  P('Sylwester', 'Która sałatka jest w Polsce niemal obowiązkowa na sylwestrowym stole?', 'Jarzynowa', ['Grecka', 'Cezar', 'Caprese'], 1, 'Warzywa, majonez i dużo cierpliwości przy krojeniu.');
-  P('Sylwester', 'Jak nazywa się wyspa, która jako jedna z pierwszych na świecie wita nowy rok?', 'Kiritimati (Kiribati)', ['Madera', 'Kreta', 'Teneryfa'], 3, 'Kiritimati leży na Pacyfiku i nowy rok zaczyna się tam bardzo wcześnie.');
-  P('Sylwester', 'Co zwykle wystrzeliwuje się z butelki szampana?', 'Korek', ['Konfetti', 'Pierścionek', 'Wstążkę'], 1, 'Dlatego korek trzyma się pod kątem, z dala od ludzi.');
-  P('Ciekawostki', 'Ile serc ma ośmiornica?', 'Trzy', ['Jedno', 'Dwa', 'Osiem'], 2, 'Dwa pompują krew przez skrzela, trzecie do reszty ciała.');
-  P('Ciekawostki', 'Ile kości ma dorosły człowiek?', '206', ['106', '306', '412'], 2, 'Noworodek ma ich około 300, część z czasem zrasta się.');
-  P('Ciekawostki', 'Jaki gaz stanowi największą część powietrza?', 'Azot', ['Tlen', 'Dwutlenek węgla', 'Wodór'], 2, 'Azotu jest około 78 procent.');
-  P('Ciekawostki', 'Który metal jest płynny w temperaturze pokojowej?', 'Rtęć', ['Ołów', 'Cyna', 'Miedź'], 2, 'Rtęć topi się już w minus 39 stopniach Celsjusza.');
-  P('Ciekawostki', 'Które zwierzę jest największym ssakiem na świecie?', 'Płetwal błękitny', ['Słoń afrykański', 'Kaszalot', 'Żyrafa'], 1, 'Płetwal błękitny to największe zwierzę, jakie kiedykolwiek żyło.');
-  P('Ciekawostki', 'Jak nazywa się zjawisko świetlne na niebie w pobliżu biegunów?', 'Zorza polarna', ['Tęcza', 'Halo', 'Błyskawica kulista'], 1, 'Wywołują je cząstki słoneczne uderzające w atmosferę.');
-  P('Ciekawostki', 'Z czego robione jest nori, czyli „papier” do sushi?', 'Z wodorostów', ['Z ryżu', 'Z ryby', 'Z soi'], 2, 'To suszone, sprasowane wodorosty.');
-  P('Ciekawostki', 'Mniej więcej ile minut biegnie światło ze Słońca do Ziemi?', 'Około 8', ['Około 1', 'Około 30', 'Około 120'], 3, 'Około 8 minut i 20 sekund.');
-  P('Ciekawostki', 'Który narząd zużywa w spoczynku najwięcej energii z całego ciała?', 'Mózg', ['Serce', 'Żołądek', 'Płuca'], 3, 'Mózg to około 2 procent masy ciała i około 20 procent zużywanej energii.');
-  P('Ciekawostki', 'Dlaczego flamingi mają różowe pióra?', 'Przez to, co jedzą', ['Przez słońce', 'Przez wodę, w której stoją', 'Rodzą się różowe'], 3, 'Barwnik pochodzi z krewetek i alg.');
-  P('Ciekawostki', 'Które z tych zwierząt śpi, trzymając się za łapki z innymi, żeby nie odpłynąć?', 'Wydra', ['Foka', 'Delfin', 'Bóbr'], 2, 'Wydry morskie tworzą takie „tratwy”.');
-  P('Ciekawostki', 'Co jest botanicznie jagodą?', 'Banan', ['Truskawka', 'Malina', 'Jeżyna'], 3, 'Truskawka, malina i jeżyna to owoce zbiorowe, banan jest jagodą.');
-  P('Influencerzy', 'Jak nazywa się platforma z krótkimi filmami i tanecznymi wyzwaniami, należąca do ByteDance?', 'TikTok', ['Vimeo', 'Twitch', 'Pinterest'], 1, 'Krótkie, pionowe filmy to jej znak rozpoznawczy.');
-  P('Influencerzy', 'Co to jest vlog?', 'Blog w formie wideo', ['Gra komputerowa', 'Rodzaj mikrofonu', 'Aplikacja do zdjęć'], 1, 'Vlog to skrót od „video blog”.');
-  P('Influencerzy', 'Jaki kolor ma przycisk YouTube dla kanału z milionem subskrypcji?', 'Złoty', ['Srebrny', 'Czerwony', 'Brązowy'], 2, 'Srebrny dostaje się za 100 tysięcy, złoty za milion.');
-  P('Influencerzy', 'Na jakiej platformie najczęściej streamuje się gry na żywo (fioletowe logo)?', 'Twitch', ['Spotify', 'Snapchat', 'LinkedIn'], 1, 'Twitch to serwis do transmisji na żywo.');
-  P('Influencerzy', 'Jak nazywa się format krótkich filmów na Instagramie?', 'Reels', ['Stories', 'Shorts', 'Snaps'], 2, 'Odpowiednik TikToka w aplikacji Instagram.');
-  P('Influencerzy', 'Co to jest unboxing?', 'Rozpakowywanie produktu na wideo', ['Zapisywanie plików', 'Taniec do muzyki', 'Gotowanie na żywo'], 1, 'Twórca pokazuje, co jest w paczce.');
-  P('Influencerzy', 'W którą grę o klockowym świecie często grają youtuberzy?', 'Minecraft', ['Tetris', 'Pac-Man', 'Pong'], 1, 'Minecraft to jedna z najlepiej sprzedających się gier w historii.');
-  P('Influencerzy', 'Jak nazywa się płatne wyróżnienie wiadomości na czacie podczas transmisji na YouTube?', 'Super Chat', ['Hot Mail', 'Big Talk', 'Mega Text'], 3, 'Widz płaci, żeby jego wiadomość była widoczna.');
-  P('Influencerzy', 'Co oznacza skrót FOMO?', 'Strach przed przegapieniem', ['Fajna oferta, miła obsługa', 'Film o mojej osobie', 'Fotka ostatniej minuty'], 2, 'Fear Of Missing Out.');
-  P('Influencerzy', 'Jak nazywają się relacje znikające po 24 godzinach?', 'Stories', ['Posty', 'Rolki', 'Fale'], 1, 'Zwane też InstaStories.');
-  P('Influencerzy', 'Do której firmy należy Instagram?', 'Meta', ['Google', 'Microsoft', 'Amazon'], 2, 'Wcześniej Facebook, dziś Meta.');
-  P('Polskie memy', 'Jak w memach nazywa się typowy polski mężczyzna z sandałami i skarpetami, kojarzony z grillem?', 'Janusz', ['Mirek', 'Staszek', 'Jarek'], 1, 'Janusz to bohater żartów o „typowym Polaku”.');
-  P('Polskie memy', 'Jak w memach nazywa się stereotypowa partnerka Sebixa?', 'Karyna', ['Jolanta', 'Beata', 'Zofia'], 1, 'Para Sebix i Karyna to klasyka polskich żartów.');
-  P('Polskie memy', 'Z którego filmu pochodzi kultowy cytat o „płaszczu”: „Nie mamy pańskiego płaszcza…”?', 'Miś', ['Sami swoi', 'Rejs', 'Seksmisja'], 3, 'Film Stanisława Barei z 1980 roku.');
-  P('Polskie memy', 'Jak ma na imię główny bohater serialu „Świat według Kiepskich”?', 'Ferdynand', ['Zenon', 'Józef', 'Marian'], 2, 'Ferdynand Kiepski, czyli Ferdek.');
-  P('Polskie memy', 'Jakiej rasy jest pies z memu „Doge”?', 'Shiba inu', ['Husky', 'Corgi', 'Pudel'], 2, 'Shiba inu to japońska rasa.');
-  P('Polskie memy', 'Jakie zwierzę siedzi w płonącym pokoju w memie „This is fine”?', 'Pies', ['Kot', 'Żaba', 'Królik'], 1, 'Pies z kapeluszem, który mówi, że wszystko jest w porządku.');
-  P('Polskie memy', 'Na czym polega „rickrolling”?', 'Podsunięcie linku do piosenki Ricka Astleya', ['Wysłanie zdjęcia kota', 'Zmiana tapety kolegi', 'Odpisywanie samymi emotkami'], 3, 'Chodzi o piosenkę „Never Gonna Give You Up”.');
-  P('Polskie memy', 'Czym jest „copypasta”?', 'Skopiowanym i rozsyłanym tekstem', ['Rodzajem makaronu', 'Zdjęciem z filtrem', 'Aplikacją do wklejania'], 3, 'Tekst kopiowany i wklejany w kółko w internecie.');
-  P('Polskie memy', 'Co oznacza skrót ROTFL?', 'Tarzam się po podłodze ze śmiechu', ['Robię to, ale później', 'Rano ogarniam, potem leżę', 'Ręcznie robione, trochę fajne'], 2, 'Rolling On The Floor Laughing.');
-  P('Polskie memy', 'W którym polskim filmie występują zwaśnieni sąsiedzi Kargul i Pawlak?', 'Sami swoi', ['Miś', 'Rejs', 'Vabank'], 2, 'Komedia z 1967 roku.');
-  P('Polskie memy', 'Jak nazywa się zdjęcie lub obrazek z żartobliwym podpisem rozsyłany w sieci?', 'Mem', ['Gif', 'Banner', 'Awatar'], 1, 'Mem to treść, która szybko się powiela.');
   P('Bydgoszcz', 'Jaka rzeka płynie przez Bydgoszcz?', 'Brda', ['Warta', 'Wisła', 'Narew'], 1, 'Wisła jest tuż obok, ale przez centrum płynie Brda.');
   P('Bydgoszcz', 'Jak nazywa się rzeźba Igora Mitoraja nad Brdą w Bydgoszczy?', 'Przechodzący przez rzekę', ['Pływak', 'Brodzący w nurcie', 'Most życia'], 3, 'Rzeźba przedstawia postać idącą po linie nad rzeką.');
   P('Bydgoszcz', 'Jak nazywa się wyspa w centrum Bydgoszczy z dawnymi młynami i spichlerzami?', 'Wyspa Młyńska', ['Wyspa Solna', 'Wyspa Zamkowa', 'Wyspa Rybacka'], 1, 'Dziś to miejsce spacerów i wydarzeń.');
@@ -122,6 +79,9 @@ const PACZKI = ['Sylwester', 'Ciekawostki', 'Influencerzy', 'Polskie memy', 'Byd
   P('Wiedza ogólna', 'Kto w 1492 roku dotarł do Ameryki, płynąc na zachód z Hiszpanii?', 'Krzysztof Kolumb', ['Vasco da Gama', 'Ferdynand Magellan', 'James Cook'], 1, 'Sądził, że dopłynął do Indii.');
   P('Wiedza ogólna', 'Ile boków ma sześciokąt?', 'Sześć', ['Pięć', 'Siedem', 'Osiem'], 1, 'Podobnie jak plaster miodu.');
   P('Wiedza ogólna', 'Ile wynosi 7 razy 8?', '56', ['54', '48', '63'], 1, 'Siedem razy osiem to pięćdziesiąt sześć.');
+  // Baza treści od właściciela: trudność łatwe/średnie/trudne = 1/2/3, sek = czas z bazy, al = aliasy.
+  const TR = { 'łatwe': 1, 'średnie': 2, 'trudne': 3 };
+  if (typeof BAZA !== 'undefined') BAZA.quiz.forEach(x => PYTANIA.push({ p: x.category, q: x.question, ok: x.answers[x.correctIndex], zle: x.answers.filter((_, i) => i !== x.correctIndex), t: TR[x.difficulty] || 2, w: x.explanation || '', sek: x.timeSec, al: x.aliases || [], id: x.id }));
   // Pytania o ekipę: host rozstrzyga, kto jest poprawną odpowiedzią (opcje to imiona graczy).
   ['Kto z ekipy najczęściej się spóźnia?', 'Kto zasnąłby pierwszy na tej imprezie?', 'Kto najgłośniej śpiewa pod prysznicem?', 'Kto pierwszy złamie noworoczne postanowienie?', 'Kto najwięcej gada na imprezie?', 'Kto zje ostatni kawałek bez pytania?', 'Kto wyjdzie z imprezy ostatni?', 'Kto najbardziej boi się fajerwerków?', 'Kto najgorzej gotuje?', 'Kto najszybciej obrazi się o planszówkę?'].forEach(q => PYTANIA.push({ p: 'Ekipa', q, ekipa: true, t: 1, w: 'Rozstrzyga host.' }));
 })();

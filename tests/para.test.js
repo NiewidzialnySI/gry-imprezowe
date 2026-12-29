@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 global.TEKST = require('../js/tekst.js'); const P = require('../gry/para-logika.js'), Q = require('../gry/para-pytania.js');
 const ids = ['a', 'b', 'c', 'd'], pyt = Array.from({ length: 5 }, (_, i) => 'p' + i);
-test('są co najmniej 60 pytań', () => assert.ok(new Set(Q).size >= 60));
+test('są co najmniej 60 pytań', () => assert.ok(new Set(Q).size >= 100));
 test('pary zmieniają się co rundę, a przy 4 osobach przez 3 rundy nie powtarzają', () => {
   const r = P.nowa(ids, 3, pyt, 0); const k = [r.pary.map(p => p.slice().sort().join()).sort().join()];
   for (let i = 0; i < 2; i++) { P.zamknij(r); P.dalej(r, 0); k.push(r.pary.map(p => p.slice().sort().join()).sort().join()); }
