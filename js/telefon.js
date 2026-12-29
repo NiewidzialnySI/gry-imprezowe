@@ -75,8 +75,9 @@ async function telefon() {
   function rysuj(stan) {
     if (edycja && !stan && v && ['menu', 'lobby'].includes(v.faza)) return; // nie przerysowuj kreatora spod palca
     if (edycja && v && !['menu', 'lobby'].includes(v.faza)) edycja = false;
-    document.body.dataset.gra = v?.faza === 'odl' ? 'odl' : v?.gra || ''; let t;
-    const wyloguj = el('button', { class: 'link', onclick: () => { siec.wyslij('ekran', { typ: 'pa', dev }); info = ''; wyjdz(); } }, 'Zmień nazwę');
+    document.body.dataset.gra = v?.faza === 'odl' ? 'odl' : v?.gra || ''; if (v?.gra !== 'kolory' || !['fala', 'spad'].includes(v?.faza)) DZWIEK.muzyka(false); let t;
+    // Przycisku „Zmień nazwę” nie ma w grze; jedyne wyjście to zajęta nazwa (stan „zajete”), bo bez niego gracz by utknął.
+    const inna = el('button', { class: 'link', onclick: () => { siec.wyslij('ekran', { typ: 'pa', dev }); info = ''; wyjdz(); } }, 'Wpisz inną nazwę');
     if (!wszedl) {
       const pole = el('input', { id: 'imie', maxlength: 14, autocomplete: 'nickname', required: true, value: imie, enterkeyhint: 'go', oninput: () => { imie = pole.value; } });
       const [podglad, ...opcje] = kreator(), pomoce = opcje.pop();
@@ -85,15 +86,15 @@ async function telefon() {
           el('div', { class: 'kreator-gora' }, podglad, el('div', { class: 'kreator-nazwa' }, el('label', { for: 'imie' }, 'Nazwa'), pole,
             el('p', { class: 'kreator-podpowiedz' }, 'Wracasz? Ta sama nazwa co wcześniej.'))),
           opcje, el('div', { class: 'kreator-dol' }, pomoce, el('button', { class: 'duzy' }, 'Wchodzę')))];
-    } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie i poczekaj kilka sekund.'), wyloguj];
-    else if (stan === 'prosba') t = [el('h1', {}, 'Czekam na zgodę ekranu'), el('p', {}, `Nazwa „${imie}” grała już na innym telefonie. Host musi kliknąć „Zezwól” na dużym ekranie, żeby przejęcie doszło do skutku.`), wyloguj];
-    else if (!v) t = [el('h1', {}, 'Łączę z ekranem…'), el('p', {}, 'Sprawdź, czy strona jest otwarta na laptopie.'), wyloguj];
-    else if (v.faza === 'menu') t = [stworek(v.ja), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), wyloguj, przyciskInstaluj()];
+    } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie i poczekaj kilka sekund.'), inna];
+    else if (stan === 'prosba') t = [el('h1', {}, 'Czekam na zgodę ekranu'), el('p', {}, `Nazwa „${imie}” grała już na innym telefonie. Host musi kliknąć „Zezwól” na dużym ekranie, żeby przejęcie doszło do skutku.`)];
+    else if (!v) t = [...ladowanie('Łączę z ekranem…', 'Czekaj, sprawdź, czy strona jest otwarta na laptopie.')];
+    else if (v.faza === 'menu') t = [stworek(v.ja), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), przyciskInstaluj()];
     else if (v.faza === 'odl') t = ODL.telefon(v, api);
-    else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.'), wyloguj];
+    else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.')];
     else if (v.faza === 'czekaj') t = [el('h1', {}, 'Runda już trwa'), el('p', {}, 'Wchodzisz do gry w następnej.')];
     else t = GRY[v.gra].telefon(v, api);
-    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0))), el('section', { class: !wszedl || edycja ? 'kreator' : v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
+    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0)), el('button', { class: 'dzw', type: 'button', 'aria-pressed': String(DZWIEK.tel), 'aria-label': 'Dźwięk i muzyka', onclick: e => { const w = DZWIEK.przelacz(); e.currentTarget.setAttribute('aria-pressed', String(w)); e.currentTarget.textContent = w ? '♪ wł.' : '♪ wył.'; } }, DZWIEK.tel ? '♪ wł.' : '♪ wył.')), el('section', { class: !wszedl || edycja ? 'kreator' : v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
   }
   rysuj(); hej();
   setTimeout(() => { if (wszedl) transport.wznow(); }, 1000); // reload telefonu: poproś o nową ofertę

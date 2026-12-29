@@ -72,7 +72,7 @@
     g.fillText(imie, 128, 34, 230);
     const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4;
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
-    s.scale.set(1.15, 0.29, 1); s.renderOrder = 5;
+    s.scale.set(0.82, 0.205, 1); s.renderOrder = 5;
     return s;
   }
 
@@ -177,16 +177,16 @@
     wczytajThree().then(() => {
       if (!pudelko.isConnected || scena?.pudelko === pudelko) return;
       const r = S.runda;
-      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setClearColor(0x000000, 0);
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
       renderer.domElement.className = 'kol-canvas3d';
       renderer.domElement.setAttribute('role', 'img');
       renderer.domElement.setAttribute('aria-label', 'Podłoga z kolorowych kafli w 3D');
       pudelko.replaceChildren(renderer.domElement);
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x17130f);
-      scene.add(new THREE.HemisphereLight(0xfffdf5, 0x3a2f22, 1.15));
-      const slonce = new THREE.DirectionalLight(0xffffff, 1.6);
+            scene.add(new THREE.HemisphereLight(0xfffdf5, 0x7a6a58, 1.5));
+      const slonce = new THREE.DirectionalLight(0xffffff, 1.35);
       slonce.position.set(4, 10, 6); scene.add(slonce);
       const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 100);
       // Podłoga pod kafami: ciemna płyta z czarną kreską, dziury po zapadniętych kaflach widać na jej tle.
@@ -194,12 +194,13 @@
       plyta.position.set(r.kolumny / 2, -0.32, r.wiersze / 2); scene.add(plyta);
       const geoKaf = new THREE.BoxGeometry(0.92, 0.2, 0.92);
       const geoKraw = new THREE.EdgesGeometry(geoKaf);
+      const geoRamka = new THREE.BoxGeometry(1.0, 0.17, 1.0), matRamka = new THREE.MeshBasicMaterial({ color: PAPIER });
       const matKraw = new THREE.LineBasicMaterial({ color: TUSZ });
       const kafle = [], matKafli = new Map();
       for (let i = 0; i < r.kolumny * r.wiersze; i++) {
         const mesh = new THREE.Mesh(geoKaf, material(0x888888));
         mesh.position.set(i % r.kolumny + 0.5, 0, Math.floor(i / r.kolumny) + 0.5);
-        mesh.add(new THREE.LineSegments(geoKraw, matKraw));
+        const ramka = new THREE.Mesh(geoRamka, matRamka); ramka.position.y = -0.012; mesh.add(ramka, new THREE.LineSegments(geoKraw, matKraw));
         scene.add(mesh);
         kafle.push({ mesh, y: -1.4, cel: 0, opoznienie: (i % r.kolumny + Math.floor(i / r.kolumny)) * 35 });
       }
@@ -222,8 +223,8 @@
       scena.szer = szer; scena.wys = wys;
       renderer.setSize(szer, wys, false);
       camera.aspect = szer / wys;
-      const roz = Math.max(r.kolumny / camera.aspect, r.wiersze) ;
-      camera.position.set(r.kolumny / 2, roz * 1.28, r.wiersze / 2 + roz * 0.92);
+      const roz = Math.max(r.kolumny / camera.aspect, r.wiersze) * 1.12;
+      camera.position.set(r.kolumny / 2, roz * 1.12, r.wiersze / 2 + roz * 0.98);
       camera.lookAt(r.kolumny / 2, 0, r.wiersze / 2 - 0.2);
       camera.updateProjectionMatrix();
     }
@@ -258,7 +259,8 @@
       let wpis = scena.postacie.get(id);
       if (!wpis || wpis.podpis !== model.podpis || wpis.imie !== (A?.im(id) || '?')) {
         if (wpis) scene.remove(wpis.grupa);
-        const grupa = zbudujPostac(model);
+        const korpus = zbudujPostac(model); korpus.rotation.x = -0.62;
+        const grupa = new THREE.Group(); grupa.add(korpus);
         const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20),
           new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
         cien.rotation.x = -Math.PI / 2; cien.position.y = 0.115;
@@ -269,7 +271,7 @@
           new THREE.MeshBasicMaterial({ color: PAPIER, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
         pierscien.rotation.x = -Math.PI / 2; pierscien.position.y = 0.13;
         const nazwa = etykieta(A?.im(id) || '?');
-        nazwa.position.y = model.wysokosc + 0.55;
+        nazwa.position.y = model.wysokosc + 0.38;
         grupa.add(cien, lod, pierscien, nazwa);
         scene.add(grupa);
         wpis = { grupa, cien, lod, pierscien, podpis: model.podpis, imie: A?.im(id) || '?' };
@@ -295,6 +297,23 @@
 
   const probka = (hex, nazwa, duza) => el('div', { class: 'kol-probka' + (duza ? ' duza' : ''), role: 'img', 'aria-label': 'Kolor docelowy' + (nazwa ? ': ' + nazwa : '') },
     el('span', { class: 'kol-kwadrat', style: `background:${hex}` }), el('b', {}, nazwa || 'Ten kolor!'));
+
+  // Muzyka podczas fali i efekty przy zdarzeniach (tylko telefon, Web Audio w js/dzwiek.js).
+  const sl = { fala: '', zywy: true, zamrozony: false, wynik: '' };
+  function dzwiekiTelefonu(v) {
+    const gra = v.faza === 'fala' || v.faza === 'spad';
+    DZWIEK.muzyka(gra);
+    if (v.faza === 'fala') { const k = v.kol + '/' + v.fala; if (k !== sl.fala) { sl.fala = k; DZWIEK.efekt('fala'); } }
+    if (gra) {
+      if (sl.zywy && v.zywy === false) { DZWIEK.efekt('spadek'); navigator.vibrate?.([60, 40, 90]); }
+      if (!sl.zamrozony && v.zamrozony) DZWIEK.efekt('mroz');
+      sl.zywy = v.zywy !== false; sl.zamrozony = !!v.zamrozony;
+    } else if (v.faza === 'runda' || v.faza === 'koniec') {
+      const k = v.faza + '/' + v.kol;
+      if (k !== sl.wynik) { sl.wynik = k; DZWIEK.efekt(v.zwyciezca || v.mistrz ? 'wygrana' : 'koniec'); }
+      sl.zywy = true; sl.fala = '';
+    }
+  }
 
   GRY.kolory = {
     nazwa: 'Kolory', opis: 'Stań na dobrym kaflu, zanim reszta się zapadnie!', min: MIN,
@@ -381,6 +400,7 @@
           el('p', { class: 'mini' }, 'Stań na kaflu w kolorze próbki. Inne kafle się zapadną!')))];
     },
     telefon(v, a) {
+      dzwiekiTelefonu(v);
       if (v.faza === 'koniec') return [el('h1', {}, v.mistrz ? 'Wygrywasz grę!' : 'Koniec gry'), el('p', {}, `Twoje wygrane rundy: ${v.wygrane} z ${v.doWygranych}.`), a.nastepna()];
       if (v.faza === 'runda') return [el('h1', {}, v.remis ? 'Remis!' : v.zwyciezca ? 'Wygrywasz rundę!' : 'Runda skończona'),
         el('p', {}, `Twoje wygrane rundy: ${v.wygrane} z ${v.doWygranych}. Następna runda za chwilę.`)];
@@ -406,52 +426,53 @@
         });
         return [...naglowek, el('h1', { class: 'mniejszy' }, 'Spadłeś!'), el('p', {}, 'Kibicuj i przeszkadzaj: raz na rundę możesz zamrozić losowego gracza na chwilę. Nie działa w ostatniej sekundzie fali.'), b];
       }
-      // Drążek: wysyłka przy zmianie (ograniczona do co 70 ms) i podtrzymanie co 200 ms podczas trzymania,
-      // żeby host wiedział, że kierunek jest aktualny, a zgubione puszczenie nie zostawiło ruchu na zawsze.
-      const pad = el('div', { class: 'kol-pad', role: 'application', 'aria-label': 'Drążek ruchu' }, el('div', { class: 'kol-galka' }));
-      const galka = pad.firstChild;
-      let wektor = { x: 0, y: 0 }, aktywny = null, ostatniaWysylka = 0, podtrzymanie = 0;
+      // Drążek pływający: baza pojawia się pod palcem, pełna prędkość po przesunięciu o ok. 30% krótszego boku.
+      // Wysyłka przy zmianie (najwyżej co 40 ms) i podtrzymanie co 200 ms, żeby zgubione puszczenie nie zostawiło ruchu.
+      const galka = el('div', { class: 'kol-galka' }), baza = el('div', { class: 'kol-baza' }, galka);
+      const pad = el('div', { class: 'kol-pad', role: 'application', 'aria-label': 'Drążek ruchu' }, baza, el('span', { class: 'kol-podp' }, 'Przeciągnij palcem'));
+      let wektor = { x: 0, y: 0 }, aktywny = null, ostatniaWysylka = 0, podtrzymanie = 0, ox = 0, oy = 0, R = 90;
       const wyslij = sila => {
         const t = Date.now();
-        if (!sila && t - ostatniaWysylka < 70) return;
+        if (!sila && t - ostatniaWysylka < 40) return;
         ostatniaWysylka = t;
         a.wyslij({ typ: 'ruch', x: +wektor.x.toFixed(2), y: +wektor.y.toFixed(2), gra: v.gra, nr: v.nr, kol: v.kol });
       };
       const ustaw = e => {
-        const prost = pad.getBoundingClientRect(), cx = prost.left + prost.width / 2, cy = prost.top + prost.height / 2;
-        let dx = (e.clientX - cx) / (prost.width / 2), dy = (e.clientY - cy) / (prost.height / 2);
+        const prost = pad.getBoundingClientRect();
+        let dx = (e.clientX - prost.left - ox) / R, dy = (e.clientY - prost.top - oy) / R;
         const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; }
-        if (d < 0.12) { dx = 0; dy = 0; }
+        const m = Math.min(1, d * 1.12);
+        if (d < 0.08) { dx = 0; dy = 0; } else { dx = dx / d * m; dy = dy / d * m; }
         wektor = { x: dx, y: dy };
-        galka.style.transform = `translate(calc(-50% + ${dx * prost.width * 0.32}px), calc(-50% + ${dy * prost.height * 0.32}px))`;
+        galka.style.transform = `translate(calc(-50% + ${dx * R}px), calc(-50% + ${dy * R}px))`;
         wyslij(false);
+      };
+      const pokazBaze = (e, w) => {
+        const prost = pad.getBoundingClientRect();
+        if (w) { R = Math.max(60, Math.min(prost.width, prost.height) * 0.3); ox = Math.max(R * .6, Math.min(prost.width - R * .6, e.clientX - prost.left)); oy = Math.max(R * .6, Math.min(prost.height - R * .6, e.clientY - prost.top)); baza.style.left = ox + 'px'; baza.style.top = oy + 'px'; baza.style.setProperty('--r', R * 2 + 'px'); }
+        baza.classList.toggle('on', w); pad.classList.toggle('trzyma', w);
       };
       const pusc = () => {
         aktywny = null; wektor = { x: 0, y: 0 };
-        galka.style.transform = 'translate(-50%,-50%)';
+        galka.style.transform = 'translate(-50%,-50%)'; pokazBaze(null, false);
         clearInterval(podtrzymanie); wyslij(true);
       };
-      pad.addEventListener('pointerdown', e => {
-        e.preventDefault(); aktywny = e.pointerId;
-        try { pad.setPointerCapture(e.pointerId); } catch {}
-        ustaw(e); wyslij(true);
-        clearInterval(podtrzymanie); podtrzymanie = setInterval(() => { if (aktywny != null && pad.isConnected) wyslij(true); else clearInterval(podtrzymanie); }, 200);
-      });
+      const zacznij = e => { aktywny = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch {} pokazBaze(e, true); ustaw(e);
+        clearInterval(podtrzymanie); podtrzymanie = setInterval(() => { if (aktywny != null && pad.isConnected) wyslij(true); else clearInterval(podtrzymanie); }, 200); };
+      pad.addEventListener('pointerdown', e => { e.preventDefault(); zacznij(e); wyslij(true); });
       pad.addEventListener('pointermove', e => {
-        // Telefon przerysowuje się co falę i gubi przechwycenie wskaźnika; palec trzymany dalej
-        // na nowym drążku przejmujemy bez ponownego dotknięcia, inaczej ruch by się urywał.
-        if (aktywny == null && e.buttons > 0) { aktywny = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch {}
-          clearInterval(podtrzymanie); podtrzymanie = setInterval(() => { if (aktywny != null && pad.isConnected) wyslij(true); else clearInterval(podtrzymanie); }, 200); }
+        // Telefon przerysowuje się co falę i może zgubić przechwycenie wskaźnika; palec trzymany dalej przejmujemy bez ponownego dotknięcia.
+        if (aktywny == null && e.buttons > 0) zacznij(e);
         if (e.pointerId === aktywny) { e.preventDefault(); ustaw(e); }
       });
-      pad.addEventListener('pointerup', pusc); pad.addEventListener('pointercancel', pusc);
+      pad.addEventListener('pointerup', pusc); pad.addEventListener('pointercancel', pusc); pad.addEventListener('lostpointercapture', pusc);
       const pchnij = el('button', { class: 'kol-pchnij', type: 'button' }, 'Pchnij');
       let ladowanieDo = ladowaniePchniecia;
       pchnij.addEventListener('pointerdown', e => {
         e.preventDefault();
         const t = Date.now(); if (t < ladowanieDo) return;
         ladowanieDo = ladowaniePchniecia = t + K.LADOWANIE_PCHNIECIA;
-        navigator.vibrate?.(40);
+        navigator.vibrate?.(40); DZWIEK.efekt('pchnij');
         a.wyslij({ typ: 'pchnij', gra: v.gra, nr: v.nr, kol: v.kol });
         pchnij.disabled = true;
         const odlicz = () => {

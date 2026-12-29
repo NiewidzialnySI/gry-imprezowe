@@ -62,3 +62,10 @@ const el = (t, a = {}, ...d) => { const e = document.createElement(t); for (cons
 async function nieGas() { try { await navigator.wakeLock.request('screen'); } catch {} }
 const minuty = koniec => { const s = Math.max(0, Math.ceil((koniec - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 if (typeof module !== 'undefined') module.exports = { statusLacza };
+
+// Ekran „czekaj” ze stworkami, po 12 s z przyciskiem odświeżenia (telefon czeka na ekran gry).
+function ladowanie(tytul, tekst) {
+  const wiecej = el('div', { class: 'laduj-dluzej', hidden: true }, el('p', {}, 'Trwa dłużej niż zwykle. Sprawdź internet i otwarty duży ekran.'), el('button', { class: 'duzy', type: 'button', onclick: () => location.reload() }, 'Odśwież'));
+  setTimeout(() => { wiecej.hidden = false; }, 12000);
+  return [el('div', { class: 'laduj-ryc', 'aria-hidden': 'true' }, stworek(0), stworek(1), stworek(2)), el('h1', {}, tytul), el('p', {}, tekst), wiecej];
+}

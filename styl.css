@@ -68,7 +68,7 @@ dialog{border:var(--k);background:#fff;color:#17130f;padding:20px;text-align:cen
 
 /* telefon */
 .telefon main{min-height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom))}
-.telefon header{display:flex;align-items:center;gap:10px;font-weight:700}.telefon header .stworek{width:40px;height:44px}.telefon header>span:last-child{margin-left:auto;font-weight:600}
+.telefon header{display:flex;align-items:center;gap:10px;font-weight:700}.telefon header .stworek{width:40px;height:44px}.telefon header>span{margin-left:auto;font-weight:600}
 .telefon section{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-top:14px}
 .telefon section>.stworek{height:min(30dvh,230px);align-self:flex-start;aspect-ratio:9/10}
 .telefon h1{font-size:36px}.telefon h1.mniejszy{font-size:27px}.telefon p{font-size:19px}
@@ -448,7 +448,7 @@ dialog{max-height:92dvh;overflow-y:auto}
 [data-gra=kolory]{--tlo:#08a6c9;--grunt:#17130f;--napis:#17130f;--akc:#ffc700;--na:#17130f}[data-gra=kolory] .podloga{color:var(--papier)}
 .kol-ryc{display:inline-block;width:34px;height:44px;border:4px solid var(--tusz);align-self:center}
 .kol-uklad{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,340px);gap:clamp(14px,2.4vw,36px);align-items:start;min-height:0}
-.kol-scena{position:relative;width:100%;height:calc(100dvh - 190px);min-height:300px;background:#17130f;border:var(--k);overflow:hidden}
+.kol-scena{position:relative;width:100%;height:calc(100dvh - 118px);min-height:300px;background:rgba(23,19,15,.28);border:var(--k);overflow:hidden}
 .kol-canvas3d{display:block;width:100%;height:100%}
 .kol-ladowanie,.kol-blad{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:var(--papier);color:var(--tusz);padding:24px}
 .kol-blad h2{font:400 clamp(24px,3vw,40px)/1.1 Dela,Onest,sans-serif}
@@ -525,3 +525,29 @@ dialog{max-height:92dvh;overflow-y:auto}
 .zep-ja small{display:none}
 .pl-plansza{grid-template-columns:repeat(4,minmax(0,1fr))}.pl-pole{min-width:0;aspect-ratio:auto}
 .kol-probka b{overflow-wrap:normal;font-size:clamp(17px,1.6vw,28px)}
+
+/* Kolory na telefonie: duży drążek pływający, bez przewijania; przełącznik dźwięku */
+.telefon header .dzw{font:700 14px/1 Onest,sans-serif;border:3px solid currentColor;padding:6px 8px;min-height:36px;flex:none}
+.telefon header .dzw[aria-pressed=false]{opacity:.6}
+body[data-gra=kolory]{overscroll-behavior:none}
+.telefon section.fala,.telefon section.spad{overflow:hidden;touch-action:none}
+.telefon section.fala .mini,.telefon section.spad .mini{display:none}
+.kol-ster{grid-template-columns:minmax(0,1fr) clamp(96px,28vw,130px);gap:10px}
+.kol-pad{background:color-mix(in srgb,var(--papier) 92%,transparent);min-height:min(52dvh,460px)}
+.kol-pad::before,.kol-pad::after{display:none}
+.kol-podp{position:absolute;inset:0;display:grid;place-content:center;font:400 20px/1.2 Dela,Onest,sans-serif;color:#17130f66;text-align:center;pointer-events:none}
+.kol-pad.trzyma .kol-podp{display:none}
+.kol-baza{position:absolute;left:50%;top:50%;width:var(--r,180px);height:var(--r,180px);margin:calc(var(--r,180px)/-2) 0 0 calc(var(--r,180px)/-2);border:4px dashed #17130f55;border-radius:50%;pointer-events:none;opacity:0}
+.kol-baza.on{opacity:1;background:#17130f12}
+.kol-galka{position:absolute;left:50%;top:50%;width:84px;height:84px;border-radius:50%;background:var(--akc);border:var(--k);transform:translate(-50%,-50%);pointer-events:none}
+.kol-pchnij{width:auto;min-height:100%;font-size:26px}
+
+/* ekran ładowania: widoczny od razu (HTML w index.html), znika po pierwszym rysowaniu aplikacji */
+.laduj{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+.laduj-ryc{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,3vw,28px);height:clamp(80px,16vh,130px)}
+.laduj-ryc svg,.laduj-ryc .stworek{height:100%;width:auto;aspect-ratio:9/10;flex:none;animation:skok 1s ease-in-out infinite}
+.laduj-ryc>:nth-child(2){animation-delay:.18s}.laduj-ryc>:nth-child(3){animation-delay:.36s}
+@keyframes skok{0%,100%{transform:translateY(0)}40%{transform:translateY(-22%) rotate(-4deg)}70%{transform:translateY(0) scaleY(.94)}}
+.laduj h1{font-size:clamp(30px,6vw,56px)}.laduj p{font-size:clamp(17px,2.2vw,22px)}
+.laduj-dluzej{display:grid;justify-items:center;gap:12px}
+@media(prefers-reduced-motion:reduce){.laduj-ryc svg,.laduj-ryc .stworek{animation:none}}
