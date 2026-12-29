@@ -551,3 +551,30 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .laduj h1{font-size:clamp(30px,6vw,56px)}.laduj p{font-size:clamp(17px,2.2vw,22px)}
 .laduj-dluzej{display:grid;justify-items:center;gap:12px}
 @media(prefers-reduced-motion:reduce){.laduj-ryc svg,.laduj-ryc .stworek{animation:none}}
+
+/* Kolory na telefonie: jeden układ, dwie orientacje; drążek pod lewym, „Pchnij” pod prawym kciukiem */
+.kol-tel{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,34%,170px);grid-template-areas:"gora gora" "pad push";grid-template-rows:auto minmax(0,1fr);gap:10px;flex:1;min-height:0;width:100%}
+.kol-gora{grid-area:gora;display:grid;gap:8px}
+.kol-ster{display:contents}
+.kol-pad{grid-area:pad;min-height:0}
+.kol-pchnij{grid-area:push;min-height:0;font-size:clamp(22px,6vw,30px)}
+.kol-muzyka{justify-self:start}
+@media(orientation:landscape) and (max-height:560px){
+  .telefon section.fala,.telefon section.spad{padding-top:0}
+  .kol-tel{grid-template-columns:minmax(0,1fr) minmax(170px,30%) minmax(0,.62fr);grid-template-areas:"pad gora push";grid-template-rows:minmax(0,1fr);gap:8px}
+  .kol-gora{align-content:start;gap:6px}
+  .kol-gora .kol-probka{padding:6px 10px;gap:10px}
+  .telefon .kol-gora .kol-kwadrat{width:48px;height:48px}.telefon .kol-gora .kol-probka b{font-size:20px}
+  .kol-gora .kol-pasek-tlo{height:14px}.kol-gora .kol-info{font-size:14px}
+  .telefon main{max-width:none}
+}
+
+/* „Menu gier” i „Reset pokoju”: zawsze przyciski w stałym miejscu (lewy górny róg), czytelne na każdej grze */
+.gra header{gap:10px;padding:8px clamp(18px,3vw,52px);align-items:center}
+.gra header .link,.stopka .link{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:3px solid currentColor;text-decoration:none;font-weight:800;font-size:clamp(15px,1.15vw,19px);line-height:1.1;background:transparent;text-align:center}
+.gra header .link:hover,.stopka .link:hover{background:var(--papier);color:var(--tusz)}
+.gra header>.link:first-child,.lewa>.stopka>.link:first-child{background:var(--papier);color:var(--tusz)}
+.gra header>.link:first-child::before,.lewa>.stopka>.link:first-child::before{content:"‹";margin-right:8px;font-size:1.3em;line-height:.8}
+.gra header>b{font-size:clamp(15px,1.2vw,20px);padding-left:6px}
+.kol-scena{height:calc(100dvh - 140px)}
+@media(max-height:700px){.kol-scena{height:calc(100dvh - 130px)}}

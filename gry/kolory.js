@@ -7,6 +7,7 @@
 (() => {
   const K = KOLORY_GRA;
   let A = null, raf = 0, ostatni = 0, akumulator = 0, biezacy = null, ladowaniePchniecia = 0;
+  let dzwFala = '', dzwZywi = {}; // dźwięki z ekranu hosta: poprzednie wartości do wykrywania zdarzeń
   const botAkcja = {}; // id -> czas ostatniej próby pchnięcia/zamrożenia bota
   const pchniecia = {}; // id -> czas pchnięcia (animacja pierścienia na TV)
   let THREE = null, ladowanieThree = null, scena = null, pudelkoSceny = null;
@@ -14,8 +15,8 @@
   function zdarzenia(S, lista) {
     const r = S.runda;
     for (const z of lista) {
-      if (z.typ === 'runda') { r.rundaOd = Date.now(); if (z.id) A?.punkty(z.id, 'kolory', 5); }
-      if (z.typ === 'koniec') { A?.punkty(z.id, 'kolory', 10); }
+      if (z.typ === 'runda') { r.rundaOd = Date.now(); if (z.id) A?.punkty(z.id, 'kolory', 5); DZWIEK.efekt(z.id ? 'wygrana' : 'koniec'); }
+      if (z.typ === 'koniec') { A?.punkty(z.id, 'kolory', 10); DZWIEK.efekt('wygrana'); }
     }
     if (lista.length) A?.zmiana();
   }
@@ -24,6 +25,7 @@
   function petla(teraz) {
     raf = requestAnimationFrame(petla);
     const S = biezacy, r = S?.runda;
+    DZWIEK.muzyka(!!r && (r.faza === 'fala' || r.faza === 'spad') && !!scena);
     if (!r || (r.faza !== 'fala' && r.faza !== 'spad')) { ostatni = teraz; return; }
     if (scena && !scena.pudelko.isConnected && !document.getElementById('kol-scena')) { sprzatajScene(); biezacy = null; ostatni = teraz; return; }
     akumulator += Math.min(100, teraz - (ostatni || teraz)); ostatni = teraz;
@@ -36,8 +38,8 @@
         const w = K.botWejscie(r, id, t); K.wejscie(r, id, w.x, w.y, t);
         if (t - (botAkcja[id] || 0) > 700) {
           botAkcja[id] = t;
-          if (K.botPchnij(r, id, t)) { K.pchnij(r, id, t); pchniecia[id] = t; }
-          if (!r.stan[id].zywy && !r.stan[id].mrozUzyte) { const cel = K.zamroz(r, id, null, t); if (cel) A?.zmiana(); }
+          if (K.botPchnij(r, id, t)) { K.pchnij(r, id, t); pchniecia[id] = t; DZWIEK.efekt('pchnij'); }
+          if (!r.stan[id].zywy && !r.stan[id].mrozUzyte) { const cel = K.zamroz(r, id, null, t); if (cel) { DZWIEK.efekt('mroz'); A?.zmiana(); } }
         }
       }
       zdarzenia(S, K.krok(r, krokMs, t));
@@ -56,6 +58,7 @@
     return ladowanieThree;
   }
   function sprzatajScene() {
+    DZWIEK.muzyka(false);
     if (!scena) return;
     scena.renderer.dispose();
     scena.renderer.forceContextLoss?.();
@@ -171,12 +174,22 @@
     return grupa;
   }
 
+  // Trzy wyglądy sceny do wyboru (?styl=a|b|c w adresie albo localStorage „gry-kolory-styl”).
+  // a: papierowa makieta, b: neonowa arena, c: płaski widok z góry z grubym obrysem.
+  const STYLE = {
+    a: { kamY: 1.12, kamZ: .98, tilt: -.62, kafel: .92, rim: 1.0, rimKol: PAPIER, plyta: 0x241d16, tlo: 'rgba(23,19,15,.28)', basic: false, hemi: [0xfffdf5, 0x7a6a58, 1.5], slonce: 1.35 },
+    b: { kamY: 1.35, kamZ: .78, tilt: -.85, kafel: .84, rim: .86, rimKol: 0x000000, plyta: 0x07041a, tlo: '#150b3a', basic: true, hemi: [0xffffff, 0x8888ff, 1.4], slonce: 1.0 },
+    c: { kamY: 1.7, kamZ: .22, tilt: -1.28, kafel: .94, rim: 1.04, rimKol: TUSZ, plyta: 0xfffdf5, tlo: '#fffdf5', basic: false, hemi: [0xffffff, 0xcfc6b4, 1.9], slonce: .5 },
+  };
+  const stylSceny = () => { let k = 'a'; try { k = new URLSearchParams(location.search).get('styl') || localStorage.getItem('gry-kolory-styl') || 'a'; } catch {} return STYLE[k] || STYLE.a; };
+
   function initSceny(pudelko, S) {
     if (scena?.pudelko === pudelko && scena.kolumny === S.runda.kolumny && scena.wiersze === S.runda.wiersze) return;
     sprzatajScene();
     wczytajThree().then(() => {
       if (!pudelko.isConnected || scena?.pudelko === pudelko) return;
       const r = S.runda;
+      const stl = stylSceny(); pudelko.style.background = stl.tlo;
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setClearColor(0x000000, 0);
       renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.25));
@@ -185,16 +198,16 @@
       renderer.domElement.setAttribute('aria-label', 'Podłoga z kolorowych kafli w 3D');
       pudelko.replaceChildren(renderer.domElement);
       const scene = new THREE.Scene();
-            scene.add(new THREE.HemisphereLight(0xfffdf5, 0x7a6a58, 1.5));
-      const slonce = new THREE.DirectionalLight(0xffffff, 1.35);
+            scene.add(new THREE.HemisphereLight(...stl.hemi));
+      const slonce = new THREE.DirectionalLight(0xffffff, stl.slonce);
       slonce.position.set(4, 10, 6); scene.add(slonce);
       const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 100);
       // Podłoga pod kafami: ciemna płyta z czarną kreską, dziury po zapadniętych kaflach widać na jej tle.
-      const plyta = new THREE.Mesh(new THREE.BoxGeometry(r.kolumny + 0.7, 0.24, r.wiersze + 0.7), material(0x241d16));
+      const plyta = new THREE.Mesh(new THREE.BoxGeometry(r.kolumny + 0.7, 0.24, r.wiersze + 0.7), material(stl.plyta));
       plyta.position.set(r.kolumny / 2, -0.32, r.wiersze / 2); scene.add(plyta);
-      const geoKaf = new THREE.BoxGeometry(0.92, 0.2, 0.92);
+      const geoKaf = new THREE.BoxGeometry(stl.kafel, 0.2, stl.kafel);
       const geoKraw = new THREE.EdgesGeometry(geoKaf);
-      const geoRamka = new THREE.BoxGeometry(1.0, 0.17, 1.0), matRamka = new THREE.MeshBasicMaterial({ color: PAPIER });
+      const geoRamka = new THREE.BoxGeometry(stl.rim, 0.17, stl.rim), matRamka = new THREE.MeshBasicMaterial({ color: stl.rimKol });
       const matKraw = new THREE.LineBasicMaterial({ color: TUSZ });
       const kafle = [], matKafli = new Map();
       for (let i = 0; i < r.kolumny * r.wiersze; i++) {
@@ -204,7 +217,7 @@
         scene.add(mesh);
         kafle.push({ mesh, y: -1.4, cel: 0, opoznienie: (i % r.kolumny + Math.floor(i / r.kolumny)) * 35 });
       }
-      scena = { pudelko, renderer, scene, camera, kafle, matKafli, postacie: new Map(), falaKlucz: '', ostatniRender: 0, szer: 0, wys: 0, kolumny: r.kolumny, wiersze: r.wiersze, jakosc: Math.min(devicePixelRatio || 1, 1.25), klatki: 0, sumaKlatek: 0 };
+      scena = { stl, pudelko, renderer, scene, camera, kafle, matKafli, postacie: new Map(), falaKlucz: '', ostatniRender: 0, szer: 0, wys: 0, kolumny: r.kolumny, wiersze: r.wiersze, jakosc: Math.min(devicePixelRatio || 1, 1.25), klatki: 0, sumaKlatek: 0 };
       window.__kolory3d = scena; // pomiar FPS i wywołań rysowania w teście przeglądarkowym
     }).catch(() => {
       if (!pudelko.isConnected) return;
@@ -224,7 +237,7 @@
       renderer.setSize(szer, wys, false);
       camera.aspect = szer / wys;
       const roz = Math.max(r.kolumny / camera.aspect, r.wiersze) * 1.12;
-      camera.position.set(r.kolumny / 2, roz * 1.12, r.wiersze / 2 + roz * 0.98);
+      camera.position.set(r.kolumny / 2, roz * scena.stl.kamY, r.wiersze / 2 + roz * scena.stl.kamZ);
       camera.lookAt(r.kolumny / 2, 0, r.wiersze / 2 - 0.2);
       camera.updateProjectionMatrix();
     }
@@ -237,11 +250,11 @@
     }
     const klucz = r.runda + '/' + r.fala;
     const nowaFala = klucz !== scena.falaKlucz;
-    if (nowaFala) { scena.falaKlucz = klucz; scena.falaOd = teraz; }
+    if (nowaFala) { scena.falaKlucz = klucz; scena.falaOd = teraz; if (r.faza === 'fala') DZWIEK.efekt('fala'); }
     // Kafle: kolor z logiki, złe zapadają się w fazie spad, po tasowaniu wracają z opóźnieniem.
     r.kafle.forEach((hex, i) => {
       const k = scena.kafle[i]; if (!k) return;
-      if (!scena.matKafli.has(hex)) scena.matKafli.set(hex, material(hex));
+      if (!scena.matKafli.has(hex)) scena.matKafli.set(hex, scena.stl.basic ? new THREE.MeshBasicMaterial({ color: hex }) : material(hex));
       k.mesh.material = scena.matKafli.get(hex);
       const dobry = hex === r.cel.hex;
       k.cel = r.faza === 'spad' && !dobry ? -3.2 : 0;
@@ -259,7 +272,7 @@
       let wpis = scena.postacie.get(id);
       if (!wpis || wpis.podpis !== model.podpis || wpis.imie !== (A?.im(id) || '?')) {
         if (wpis) scene.remove(wpis.grupa);
-        const korpus = zbudujPostac(model); korpus.rotation.x = -0.62;
+        const korpus = zbudujPostac(model); korpus.rotation.x = scena.stl.tilt;
         const grupa = new THREE.Group(); grupa.add(korpus);
         const cien = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20),
           new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }));
@@ -278,6 +291,8 @@
         scena.postacie.set(id, wpis);
       }
       const s = r.stan[id];
+      if (dzwZywi[id] && !s.zywy) DZWIEK.efekt('spadek');
+      dzwZywi[id] = s.zywy;
       wpis.grupa.visible = s.zywy || s.spada < 1;
       wpis.grupa.position.set(s.x, s.zywy ? 0.1 : 0.1 - s.spada * 3.4, s.y);
       wpis.grupa.rotation.set(s.zywy ? s.vy * 0.07 : s.spada * 1.3, 0, s.zywy ? -s.vx * 0.07 : 0);
@@ -298,22 +313,48 @@
   const probka = (hex, nazwa, duza) => el('div', { class: 'kol-probka' + (duza ? ' duza' : ''), role: 'img', 'aria-label': 'Kolor docelowy' + (nazwa ? ': ' + nazwa : '') },
     el('span', { class: 'kol-kwadrat', style: `background:${hex}` }), el('b', {}, nazwa || 'Ten kolor!'));
 
-  // Muzyka podczas fali i efekty przy zdarzeniach (tylko telefon, Web Audio w js/dzwiek.js).
-  const sl = { fala: '', zywy: true, zamrozony: false, wynik: '' };
-  function dzwiekiTelefonu(v) {
-    const gra = v.faza === 'fala' || v.faza === 'spad';
-    DZWIEK.muzyka(gra);
-    if (v.faza === 'fala') { const k = v.kol + '/' + v.fala; if (k !== sl.fala) { sl.fala = k; DZWIEK.efekt('fala'); } }
-    if (gra) {
-      if (sl.zywy && v.zywy === false) { DZWIEK.efekt('spadek'); navigator.vibrate?.([60, 40, 90]); }
-      if (!sl.zamrozony && v.zamrozony) DZWIEK.efekt('mroz');
-      sl.zywy = v.zywy !== false; sl.zamrozony = !!v.zamrozony;
-    } else if (v.faza === 'runda' || v.faza === 'koniec') {
-      const k = v.faza + '/' + v.kol;
-      if (k !== sl.wynik) { sl.wynik = k; DZWIEK.efekt(v.zwyciezca || v.mistrz ? 'wygrana' : 'koniec'); }
-      sl.zywy = true; sl.fala = '';
-    }
+  // Telefon tylko wibruje; muzyka i efekty lecą z ekranu hosta (Web Audio w js/dzwiek.js).
+  const sl = { zywy: true };
+  function wibracje(v) {
+    if (v.faza === 'fala' || v.faza === 'spad') { if (sl.zywy && v.zywy === false) navigator.vibrate?.([60, 40, 90]); sl.zywy = v.zywy !== false; }
+    else sl.zywy = true;
   }
+
+  // Dotyk drążka żyje poza ekranem gry: telefon przerysowuje się co falę i podmienia element, a palec
+  // trzymany na starym przestałby sterować. Stan i nasłuch na oknie przeżywają przerysowanie.
+  const ster = { id: null, ox: 0, oy: 0, R: 90, x: 0, y: 0, pad: null, galka: null, baza: null, a: null, meta: null, ostatnia: 0, timer: 0 };
+  const wyslijRuch = sila => {
+    const t = Date.now();
+    if (!sila && t - ster.ostatnia < 40) return;
+    ster.ostatnia = t;
+    if (ster.a && ster.meta) ster.a.wyslij({ typ: 'ruch', x: +ster.x.toFixed(2), y: +ster.y.toFixed(2), ...ster.meta });
+  };
+  const rysujDrazek = () => {
+    const { pad, baza, galka } = ster; if (!pad || !baza) return;
+    const trzyma = ster.id != null;
+    baza.classList.toggle('on', trzyma); pad.classList.toggle('trzyma', trzyma);
+    if (trzyma) { baza.style.left = ster.ox + 'px'; baza.style.top = ster.oy + 'px'; baza.style.setProperty('--r', ster.R * 2 + 'px'); }
+    galka.style.transform = `translate(calc(-50% + ${ster.x * ster.R}px), calc(-50% + ${ster.y * ster.R}px))`;
+  };
+  const ustawDrazek = e => {
+    const prost = ster.pad.getBoundingClientRect();
+    let dx = (e.clientX - prost.left - ster.ox) / ster.R, dy = (e.clientY - prost.top - ster.oy) / ster.R;
+    const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; }
+    const m = Math.min(1, d * 1.12);
+    if (d < 0.08) { dx = 0; dy = 0; } else { dx = dx / d * m; dy = dy / d * m; }
+    ster.x = dx; ster.y = dy; rysujDrazek(); wyslijRuch(false);
+  };
+  const koniecDrazka = () => { ster.id = null; ster.x = 0; ster.y = 0; clearInterval(ster.timer); rysujDrazek(); wyslijRuch(true); };
+  const startDrazka = e => {
+    const prost = ster.pad.getBoundingClientRect();
+    ster.id = e.pointerId; ster.R = Math.max(60, Math.min(prost.width, prost.height) * 0.3);
+    ster.ox = Math.max(ster.R * .6, Math.min(prost.width - ster.R * .6, e.clientX - prost.left)); ster.oy = Math.max(ster.R * .6, Math.min(prost.height - ster.R * .6, e.clientY - prost.top));
+    ustawDrazek(e); wyslijRuch(true);
+    clearInterval(ster.timer); ster.timer = setInterval(() => { if (ster.id != null) wyslijRuch(true); else clearInterval(ster.timer); }, 200);
+  };
+  addEventListener('pointermove', e => { if (e.pointerId === ster.id && ster.pad) { e.preventDefault(); ustawDrazek(e); } }, { passive: false });
+  addEventListener('pointerup', e => { if (e.pointerId === ster.id) koniecDrazka(); });
+  addEventListener('pointercancel', e => { if (e.pointerId === ster.id) koniecDrazka(); });
 
   GRY.kolory = {
     nazwa: 'Kolory', opis: 'Stań na dobrym kaflu, zanim reszta się zapadnie!', min: MIN,
@@ -339,8 +380,8 @@
       if (!r.gracze.includes(id)) return false;
       // Ruch i pchnięcie nie zmieniają widoków, więc nie wywołują rozsyłania do telefonów.
       if (m.typ === 'ruch') { K.wejscie(r, id, Number(m.x) || 0, Number(m.y) || 0, t); return false; }
-      if (m.typ === 'pchnij') { if (K.pchnij(r, id, t)) pchniecia[id] = t; return false; }
-      if (m.typ === 'mroz') return !!K.zamroz(r, id, null, t);
+      if (m.typ === 'pchnij') { if (K.pchnij(r, id, t)) { pchniecia[id] = t; DZWIEK.efekt('pchnij'); } return false; }
+      if (m.typ === 'mroz') { const ok = !!K.zamroz(r, id, null, t); if (ok) DZWIEK.efekt('mroz'); return ok; }
       return false;
     },
     tik(S, a) {
@@ -397,10 +438,11 @@
           el('p', { class: 'kol-info' }, `Poziom ${r.poziom + 1} · fala ${r.fala + 1} · na podłodze: ${zywi.length}`),
           el('ul', { class: 'kol-wyniki' }, K.ranking(r).map(i => el('li', { class: r.stan[i].zywy ? '' : 'out' },
             stworek(S.gracze[i], r.stan[i].zywy ? '' : 'out'), el('b', {}, im(i)), el('span', {}, '★'.repeat(r.wygrane[i]) || '—')))),
+          el('button', { class: 'link kol-muzyka', type: 'button', 'aria-pressed': String(DZWIEK.muz), onclick: e => { const w = DZWIEK.przelacz(); e.currentTarget.setAttribute('aria-pressed', String(w)); e.currentTarget.textContent = w ? '♪ Muzyka: wł.' : '♪ Muzyka: wył.'; } }, DZWIEK.muz ? '♪ Muzyka: wł.' : '♪ Muzyka: wył.'),
           el('p', { class: 'mini' }, 'Stań na kaflu w kolorze próbki. Inne kafle się zapadną!')))];
     },
     telefon(v, a) {
-      dzwiekiTelefonu(v);
+      wibracje(v);
       if (v.faza === 'koniec') return [el('h1', {}, v.mistrz ? 'Wygrywasz grę!' : 'Koniec gry'), el('p', {}, `Twoje wygrane rundy: ${v.wygrane} z ${v.doWygranych}.`), a.nastepna()];
       if (v.faza === 'runda') return [el('h1', {}, v.remis ? 'Remis!' : v.zwyciezca ? 'Wygrywasz rundę!' : 'Runda skończona'),
         el('p', {}, `Twoje wygrane rundy: ${v.wygrane} z ${v.doWygranych}. Następna runda za chwilę.`)];
@@ -426,53 +468,19 @@
         });
         return [...naglowek, el('h1', { class: 'mniejszy' }, 'Spadłeś!'), el('p', {}, 'Kibicuj i przeszkadzaj: raz na rundę możesz zamrozić losowego gracza na chwilę. Nie działa w ostatniej sekundzie fali.'), b];
       }
-      // Drążek pływający: baza pojawia się pod palcem, pełna prędkość po przesunięciu o ok. 30% krótszego boku.
-      // Wysyłka przy zmianie (najwyżej co 40 ms) i podtrzymanie co 200 ms, żeby zgubione puszczenie nie zostawiło ruchu.
+      // Drążek pływający: baza pojawia się pod kciukiem, pełna prędkość po przesunięciu o ok. 30% krótszego boku.
       const galka = el('div', { class: 'kol-galka' }), baza = el('div', { class: 'kol-baza' }, galka);
-      const pad = el('div', { class: 'kol-pad', role: 'application', 'aria-label': 'Drążek ruchu' }, baza, el('span', { class: 'kol-podp' }, 'Przeciągnij palcem'));
-      let wektor = { x: 0, y: 0 }, aktywny = null, ostatniaWysylka = 0, podtrzymanie = 0, ox = 0, oy = 0, R = 90;
-      const wyslij = sila => {
-        const t = Date.now();
-        if (!sila && t - ostatniaWysylka < 40) return;
-        ostatniaWysylka = t;
-        a.wyslij({ typ: 'ruch', x: +wektor.x.toFixed(2), y: +wektor.y.toFixed(2), gra: v.gra, nr: v.nr, kol: v.kol });
-      };
-      const ustaw = e => {
-        const prost = pad.getBoundingClientRect();
-        let dx = (e.clientX - prost.left - ox) / R, dy = (e.clientY - prost.top - oy) / R;
-        const d = Math.hypot(dx, dy); if (d > 1) { dx /= d; dy /= d; }
-        const m = Math.min(1, d * 1.12);
-        if (d < 0.08) { dx = 0; dy = 0; } else { dx = dx / d * m; dy = dy / d * m; }
-        wektor = { x: dx, y: dy };
-        galka.style.transform = `translate(calc(-50% + ${dx * R}px), calc(-50% + ${dy * R}px))`;
-        wyslij(false);
-      };
-      const pokazBaze = (e, w) => {
-        const prost = pad.getBoundingClientRect();
-        if (w) { R = Math.max(60, Math.min(prost.width, prost.height) * 0.3); ox = Math.max(R * .6, Math.min(prost.width - R * .6, e.clientX - prost.left)); oy = Math.max(R * .6, Math.min(prost.height - R * .6, e.clientY - prost.top)); baza.style.left = ox + 'px'; baza.style.top = oy + 'px'; baza.style.setProperty('--r', R * 2 + 'px'); }
-        baza.classList.toggle('on', w); pad.classList.toggle('trzyma', w);
-      };
-      const pusc = () => {
-        aktywny = null; wektor = { x: 0, y: 0 };
-        galka.style.transform = 'translate(-50%,-50%)'; pokazBaze(null, false);
-        clearInterval(podtrzymanie); wyslij(true);
-      };
-      const zacznij = e => { aktywny = e.pointerId; try { pad.setPointerCapture(e.pointerId); } catch {} pokazBaze(e, true); ustaw(e);
-        clearInterval(podtrzymanie); podtrzymanie = setInterval(() => { if (aktywny != null && pad.isConnected) wyslij(true); else clearInterval(podtrzymanie); }, 200); };
-      pad.addEventListener('pointerdown', e => { e.preventDefault(); zacznij(e); wyslij(true); });
-      pad.addEventListener('pointermove', e => {
-        // Telefon przerysowuje się co falę i może zgubić przechwycenie wskaźnika; palec trzymany dalej przejmujemy bez ponownego dotknięcia.
-        if (aktywny == null && e.buttons > 0) zacznij(e);
-        if (e.pointerId === aktywny) { e.preventDefault(); ustaw(e); }
-      });
-      pad.addEventListener('pointerup', pusc); pad.addEventListener('pointercancel', pusc); pad.addEventListener('lostpointercapture', pusc);
+      const pad = el('div', { class: 'kol-pad', role: 'application', 'aria-label': 'Drążek ruchu' }, baza, el('span', { class: 'kol-podp' }, 'Przeciągnij kciukiem'));
+      ster.pad = pad; ster.baza = baza; ster.galka = galka; ster.a = a; ster.meta = { gra: v.gra, nr: v.nr, kol: v.kol };
+      pad.addEventListener('pointerdown', e => { e.preventDefault(); if (ster.id == null) startDrazka(e); });
+      rysujDrazek();
       const pchnij = el('button', { class: 'kol-pchnij', type: 'button' }, 'Pchnij');
       let ladowanieDo = ladowaniePchniecia;
       pchnij.addEventListener('pointerdown', e => {
         e.preventDefault();
         const t = Date.now(); if (t < ladowanieDo) return;
         ladowanieDo = ladowaniePchniecia = t + K.LADOWANIE_PCHNIECIA;
-        navigator.vibrate?.(40); DZWIEK.efekt('pchnij');
+        navigator.vibrate?.(40);
         a.wyslij({ typ: 'pchnij', gra: v.gra, nr: v.nr, kol: v.kol });
         pchnij.disabled = true;
         const odlicz = () => {
@@ -483,8 +491,7 @@
         };
         odlicz();
       });
-      return [...naglowek, el('div', { class: 'kol-ster' }, pad, pchnij),
-        el('p', { class: 'mini' }, 'Drążek porusza stworkiem. „Pchnij” odpycha sąsiadów, ładuje się 4 s.')];
+      return [el('div', { class: 'kol-tel' }, el('div', { class: 'kol-gora' }, ...naglowek), el('div', { class: 'kol-ster' }, pad, pchnij))];
     },
     bot(S, id) {
       const r = S.runda;

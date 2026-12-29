@@ -75,7 +75,7 @@ async function telefon() {
   function rysuj(stan) {
     if (edycja && !stan && v && ['menu', 'lobby'].includes(v.faza)) return; // nie przerysowuj kreatora spod palca
     if (edycja && v && !['menu', 'lobby'].includes(v.faza)) edycja = false;
-    document.body.dataset.gra = v?.faza === 'odl' ? 'odl' : v?.gra || ''; if (v?.gra !== 'kolory' || !['fala', 'spad'].includes(v?.faza)) DZWIEK.muzyka(false); let t;
+    document.body.dataset.gra = v?.faza === 'odl' ? 'odl' : v?.gra || ''; let t;
     // Przycisku „Zmień nazwę” nie ma w grze; jedyne wyjście to zajęta nazwa (stan „zajete”), bo bez niego gracz by utknął.
     const inna = el('button', { class: 'link', onclick: () => { siec.wyslij('ekran', { typ: 'pa', dev }); info = ''; wyjdz(); } }, 'Wpisz inną nazwę');
     if (!wszedl) {
@@ -94,7 +94,7 @@ async function telefon() {
     else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.')];
     else if (v.faza === 'czekaj') t = [el('h1', {}, 'Runda już trwa'), el('p', {}, 'Wchodzisz do gry w następnej.')];
     else t = GRY[v.gra].telefon(v, api);
-    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0)), el('button', { class: 'dzw', type: 'button', 'aria-pressed': String(DZWIEK.tel), 'aria-label': 'Dźwięk i muzyka', onclick: e => { const w = DZWIEK.przelacz(); e.currentTarget.setAttribute('aria-pressed', String(w)); e.currentTarget.textContent = w ? '♪ wł.' : '♪ wył.'; } }, DZWIEK.tel ? '♪ wł.' : '♪ wył.')), el('section', { class: !wszedl || edycja ? 'kreator' : v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
+    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0))), el('section', { class: !wszedl || edycja ? 'kreator' : v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
   }
   rysuj(); hej();
   setTimeout(() => { if (wszedl) transport.wznow(); }, 1000); // reload telefonu: poproś o nową ofertę
