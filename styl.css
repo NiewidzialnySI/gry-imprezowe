@@ -87,3 +87,22 @@ form{display:grid;gap:10px}label{font-weight:700}input{font:600 24px Onest;color
 .blad{font-weight:700}.blad:empty{display:none}.telefon .wygr{font:400 26px/1.1 Dela;color:var(--akc)}
 @media(prefers-reduced-motion:no-preference){.gracze li:last-child:not(:only-child) .stworek,.telefon section.menu>.stworek{animation:hop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes hop{from{transform:translateY(60%) scale(.6)}}}
 .kafel .ryc{gap:6%}.kafel .ryc .stworek{flex:0 1 26%;height:auto;aspect-ratio:9/10;margin:0}.kafel .ryc .stworek:nth-child(2){flex-basis:34%;height:auto}
+
+/* Rysunkowy głuchy telefon */
+[data-gra=glucho]{--tlo:#0b7a46;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+[data-gra=glucho] .podloga{color:var(--tusz)}
+.rys{display:block;aspect-ratio:1;background:var(--papier);border:var(--k);color:var(--tusz)}.rys svg{display:block;width:100%;height:100%}.rys.pusty{display:grid;place-items:center;font-weight:700}
+.napis{display:grid;place-items:center;text-align:center;background:var(--papier);color:var(--tusz);border:var(--k);padding:12px 18px;font:400 clamp(18px,2vw,32px)/1.15 Dela,Onest,sans-serif}
+.galeria{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,19vw);gap:clamp(14px,2vw,32px);min-height:0;align-items:start}
+.galeria .duza{display:grid;gap:8px;justify-items:start}.galeria .podpis{font-size:clamp(18px,1.8vw,30px)}
+.galeria .rys.duzy{height:min(50vh,40vw);width:auto}.galeria .napis.duzy{min-height:min(30vh,22vw);width:min(100%,60vw);font-size:clamp(28px,3.8vw,68px)}
+.miniatury{display:flex;flex-wrap:wrap;gap:10px}.mini-etap{display:grid;gap:3px;width:clamp(84px,8vw,130px)}.mini-etap small{font-weight:700;font-size:clamp(12px,1vw,16px)}.mini-etap .rys{width:100%}.mini-etap .napis{font-size:clamp(11px,.9vw,15px);padding:5px;min-height:clamp(60px,5vw,90px)}
+.wyniki{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(12px,1.6vw,26px);align-items:start}.wynik{display:grid;gap:10px}.wynik h2{font:400 clamp(18px,1.8vw,30px)/1.1 Dela}
+.zwyciezca{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center}.zwyciezca .stworek{height:64px;aspect-ratio:9/10}.zwyciezca .rys,.zwyciezca .napis{grid-column:1/-1;width:min(100%,24vh)}.zwyciezca .napis{width:100%}.zwyciezca small{display:block}
+.telefon .etap{justify-content:flex-start;gap:8px}.telefon .etap .zegar,.telefon .haslo .zegar{font-size:44px;line-height:1}
+.telefon .tekst-poprz{font:400 22px/1.15 Dela,Onest,sans-serif}.telefon .tekst-poprz small{font:600 15px Onest;display:block}
+.telefon .telefon-rys{width:min(100%,calc(100dvh - 360px));min-width:200px;margin:0 auto}
+.rysowanie{display:grid;gap:8px}.plotno{width:min(100%,calc(100dvh - 340px));min-width:240px;aspect-ratio:1;margin:0 auto;background:var(--papier);border:var(--k);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:crosshair}
+.narzedzia{display:grid;grid-template-columns:repeat(3,44px) repeat(3,1fr);gap:6px}.narz{min-height:48px;border:var(--k);background:var(--papier);color:var(--tusz);font-weight:700;font-size:14px;padding:0}.narz[aria-pressed=true]{outline:4px solid var(--akc);outline-offset:1px;background:var(--akc)}.narz.kolor{background:var(--c)}.narz.kolor[aria-pressed=true]{outline:4px solid var(--papier)}
+.telefon .etap .duzy,.telefon .haslo .duzy{min-height:56px}
+.telefon .glos h2{font:400 19px/1.1 Dela;margin-top:6px}

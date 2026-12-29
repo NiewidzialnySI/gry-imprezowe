@@ -15,7 +15,7 @@ async function ekran() {
   const wyslij = id => { const g = stan.gracze[id]; if (g?.dev) siec.wyslij('t/' + g.dev, { wer: stan.wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
-  const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start,
+  const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start, zywy: id => jest(id), rozeslij,
     // Gracze jako stworki. opis(id) zwraca { stan, slowa, dopisek, znak }.
     ekipa: (ids, opis = () => ({})) => el('ul', { class: 'ekipa' + (ids.length > 8 ? ' tlum' : '') }, ids.map(i => { const g = stan.gracze[i], o = opis(i) || {}; return el('li', { class: o.stan || '' },
       o.slowa?.length ? el('div', { class: 'dymek' }, o.slowa.map(s => el('span', {}, s))) : null,
@@ -40,9 +40,9 @@ async function ekran() {
     if (!id || !S()?.runda || m.gra !== stan.ktora || m.nr !== S().nr) return;
     slad[m.dev] = Date.now();
     if (m.typ === 'nastepna') { if (S().runda.faza === 'koniec') start(); }
-    else if (G().odbierz(S(), id, m)) zmiana();
+    else if (G().odbierz(S(), id, m, api)) zmiana();
   }
-  function start() { const ids = Object.keys(stan.gracze); if (ids.length < G().min) return; G().start(S(), ids); zmiana(); }
+  function start() { const ids = Object.keys(stan.gracze); if (ids.length < G().min) return; G().start(S(), ids, api); zmiana(); }
   function usun(id) {
     const r = S()?.runda, wGrze = r && r.faza !== 'koniec' && r.gracze.includes(id);
     if (!confirm(`Usunąć gracza ${stan.gracze[id].imie}?` + (wGrze ? ' Ta runda zostanie przerwana.' : ''))) return;
@@ -81,7 +81,7 @@ async function ekran() {
       el('section', { class: 'scena ' + S().runda.faza }, G().ekran(S(), api).flat().filter(Boolean))));
   }
   zapisz(); siec.start = () => Object.keys(stan.gracze).forEach(wyslij); siec.start(); rysuj(); nieGas();
-  setInterval(() => { if (S()?.runda && G().tik?.(S())) zmiana(); }, 250);
+  setInterval(() => { if (S()?.runda && G().tik?.(S(), api)) zmiana(); }, 250);
   let bylo = ''; setInterval(() => { const t = Object.keys(stan.gracze).map(jest).join(); if (t !== bylo) { bylo = t; gracze(); } }, 2000);
   document.addEventListener('visibilitychange', () => document.hidden || nieGas());
 }
