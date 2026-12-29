@@ -185,3 +185,21 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 @media(max-width:800px){.pl-uklad{grid-template-columns:1fr}}
 .pl-pyt{position:relative}.pl-pyt .zegar{font-size:40px;line-height:1;margin:0 0 6px}.pl-pyt h1{font-size:clamp(22px,2.6vw,34px);margin:4px 0 10px}.pl-plansza.tel .pl-pole{font-size:12px;min-height:64px;padding:2px;overflow-wrap:normal;word-break:normal;hyphens:none}
 .pl-bok .ka{min-height:0;padding:8px 12px}.pl-bok .ka b{font-size:17px;overflow-wrap:normal;word-break:normal}.pl-bok .kahoot{gap:8px}.pl-bok .lead{font-size:16px;margin:8px 0}.pl-bok .dol{margin-top:8px}.pl-pyt h1{font-size:clamp(20px,2.2vw,30px)}
+
+/* Węże */
+[data-gra=weze]{--tlo:#0e5a3c;--grunt:#17130f;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+.weze-pasek{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center}
+.weze-chip{display:flex;align-items:center;gap:8px;background:var(--papier);color:var(--tusz);border:var(--k);padding:4px 14px 4px 8px;font-weight:700;font-size:clamp(15px,1.4vw,22px)}
+.weze-chip.out{opacity:.45}.weze-chip.out b{text-decoration:line-through}
+.weze-kropka{display:inline-block;flex:none;width:22px;height:22px;border:3px solid var(--tusz)}
+.weze-ramka{min-height:0;display:grid;place-items:center;overflow:hidden}
+.weze-plansza{display:block;height:100%;width:auto;max-width:100%;aspect-ratio:10/7;border:var(--k);background:var(--papier)}
+[data-gra=weze] .scena{grid-template-rows:auto 1fr auto;min-height:0}[data-gra=weze] .gra{height:100vh}
+.telefon section.start,.telefon section.gra,.telefon section.wynik{justify-content:stretch}
+.weze-twoj{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.weze-ster{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:52dvh}
+.weze-przycisk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--papier);color:var(--tusz);border:var(--k);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.weze-przycisk .weze-strzalka{font-size:26vw;line-height:1}
+.weze-przycisk small{font:400 22px Dela,Onest,sans-serif}
+.weze-przycisk.wcisniety{background:var(--akc)}
+.weze-przycisk:disabled{opacity:.45}
