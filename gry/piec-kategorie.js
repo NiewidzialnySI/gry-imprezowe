@@ -1,4 +1,4 @@
-// Kategorie do gry „5 sekund”: 80 z dane/baza-pytan.js (BAZA.piecSekund) plus 8 własnych kart „Sześć” (6 odpowiedzi).
+// Kategorie do gry „5 sekund”: z dane/baza-pytan.js (BAZA.piecSekund) plus 8 własnych kart „Sześć” (6 odpowiedzi).
 // Pola: tekst, kategoria, trudność (1–3), absurd (1–5 w bazie, 1–3 w kartach „Sześć”).
 if (typeof require !== 'undefined' && typeof BAZA === 'undefined') globalThis.BAZA = require('../dane/baza-pytan.js');
 const PIEC_KATEGORIE = [];

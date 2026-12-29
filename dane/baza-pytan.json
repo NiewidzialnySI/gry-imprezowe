@@ -1,68 +1,25 @@
 {
   "meta": {
     "nazwa": "Baza treści do sylwestrowych Gier imprezowych",
-    "wersja": "1.0",
+    "wersja": "1.1",
     "data": "2026-12-29",
     "opis": "Oryginalne pytania i prompty inspirowane formatami Kahoot/Wayground/Blooket/Gimkit, polskich stron quizowych oraz Ekipy WK. Bez kopiowania pytań 1:1.",
     "liczby": {
-      "quiz": 200,
-      "piecSekund": 80,
+      "quiz": 171,
+      "piecSekund": 73,
       "blef": 40,
-      "zgodnoscPar": 40,
-      "razem": 360
+      "zgodnoscPar": 26,
+      "razem": 310
     },
     "kategorieQuiz": {
-      "Sylwester": 50,
-      "Ciekawostki": 50,
-      "Influencerzy": 50,
-      "Polskie memy": 50
+      "Sylwester": 36,
+      "Ciekawostki": 40,
+      "Influencerzy": 49,
+      "Polskie memy": 46
     },
     "zrodla": "Zobacz zrodla-i-formaty.md"
   },
   "quiz": [
-    {
-      "id": "quiz-01",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "question": "Ile winogron jedzą Hiszpanie o północy w Sylwestra, po jednym na każde uderzenie zegara?",
-      "answers": [
-        "10",
-        "12",
-        "20",
-        "31"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Po jednym winogronie na każde z 12 uderzeń zegara.",
-      "aliases": [
-        "12",
-        "dwanaście"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
-      "id": "quiz-02",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "question": "Jak Szkoci nazywają noc sylwestrową?",
-      "answers": [
-        "Hogmanay",
-        "Beltane",
-        "Samhain",
-        "Burns Night"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Hogmanay to szkockie obchody końca roku.",
-      "aliases": [
-        "hogmanay"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
     {
       "id": "quiz-03",
       "category": "Sylwester",
@@ -106,90 +63,6 @@
       ]
     },
     {
-      "id": "quiz-05",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Ile razy biją dzwony w japońskich świątyniach w noc sylwestrową?",
-      "answers": [
-        "12",
-        "50",
-        "108",
-        "365"
-      ],
-      "correctIndex": 2,
-      "timeSec": 20,
-      "explanation": "108 uderzeń ma oczyścić z tylu ludzkich pragnień i pokus.",
-      "aliases": [
-        "108"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
-      "id": "quiz-06",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "W Danii na szczęście tłucze się o drzwi znajomych głównie…",
-      "answers": [
-        "talerze",
-        "lustra",
-        "butelki po szampanie",
-        "gliniane garnki"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Stłuczone talerze pod drzwiami oznaczają przyjaźń i szczęście.",
-      "aliases": [
-        "talerze"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
-      "id": "quiz-07",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "question": "W którym mieście słynna kula opada na Times Square o północy?",
-      "answers": [
-        "Londyn",
-        "Nowy Jork",
-        "Sydney",
-        "Paryż"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Ball drop na Times Square w Nowym Jorku.",
-      "aliases": [
-        "nowy jork"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
-      "id": "quiz-08",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Które miasto jako jedno z pierwszych dużych miast wita nowy rok pokazem fajerwerków nad zatoką?",
-      "answers": [
-        "Sydney",
-        "Kapsztad",
-        "Rio de Janeiro",
-        "Tokio"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Sydney w Australii jest daleko na wschodzie, więc świętuje wcześnie.",
-      "aliases": [
-        "sydney"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
       "id": "quiz-09",
       "category": "Sylwester",
       "difficulty": "trudne",
@@ -206,28 +79,6 @@
       "aliases": [
         "papiez sylwester",
         "sylwester i"
-      ],
-      "tags": [
-        "sylwester"
-      ]
-    },
-    {
-      "id": "quiz-10",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "question": "W Brazylii na Nowy Rok tradycyjnie ubiera się na biało i skacze przez…",
-      "answers": [
-        "siedem fal",
-        "ognisko",
-        "płot",
-        "trzy kałuże"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Siedem fal na plaży, po jednej na każdy dzień tygodnia.",
-      "aliases": [
-        "siedem fal",
-        "7 fal"
       ],
       "tags": [
         "sylwester"
@@ -301,29 +152,6 @@
       ]
     },
     {
-      "id": "syl-04",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Na czym polega niemiecki zwyczaj Bleigießen?",
-      "answers": [
-        "na wróżeniu z kształtu roztopionej cyny wlanej do wody",
-        "na topieniu monet w szampanie",
-        "na rzucaniu podkową do wiadra",
-        "na gaszeniu świec wodą z rzeki"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Roztopioną cynę (dawniej ołów) wlewa się do zimnej wody, a z powstałego kształtu wróży się na nowy rok.",
-      "aliases": [
-        "wrozenie z cyny"
-      ],
-      "tags": [
-        "tradycje świata",
-        "Niemcy",
-        "wróżby"
-      ]
-    },
-    {
       "id": "syl-05",
       "category": "Sylwester",
       "difficulty": "łatwe",
@@ -390,28 +218,6 @@
       ]
     },
     {
-      "id": "syl-08",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Które państwo jako pierwsze na świecie wita Nowy Rok dzięki strefie UTC+14?",
-      "answers": [
-        "Nowa Zelandia",
-        "Japonia",
-        "Fidżi",
-        "Kiribati"
-      ],
-      "correctIndex": 3,
-      "timeSec": 20,
-      "explanation": "Wyspy Line w Kiribati leżą w strefie UTC+14 i jako pierwsze przekraczają granicę nowego roku.",
-      "aliases": [
-        "Kiribati"
-      ],
-      "tags": [
-        "kalendarz",
-        "strefy czasowe"
-      ]
-    },
-    {
       "id": "syl-09",
       "category": "Sylwester",
       "difficulty": "trudne",
@@ -464,7 +270,7 @@
         "Odą do radości",
         "Marszem Radetzky’ego",
         "Marszem weselnym Mendelssohna",
-        "Walce „Nad pięknym modrym Dunajem”"
+        "Walcem „Nad pięknym modrym Dunajem”"
       ],
       "correctIndex": 1,
       "timeSec": 20,
@@ -527,7 +333,7 @@
       "id": "syl-14",
       "category": "Sylwester",
       "difficulty": "średnie",
-      "question": "Który brytyjski skecz telewizyjni jest w Niemczech niemal obowiązkowym elementem Sylwestra?",
+      "question": "Który skecz z brytyjskimi aktorami, nagrany dla niemieckiej telewizji, jest w Niemczech niemal obowiązkowym elementem Sylwestra?",
       "answers": [
         "„Monty Python i Święty Graal”",
         "„Jaś Fasola na wakacjach”",
@@ -536,7 +342,7 @@
       ],
       "correctIndex": 2,
       "timeSec": 20,
-      "explanation": "Krótki skecz „Dinner for One” z 1963 roku od dekad jest pokazywany w niemieckiej telewizji w Sylwestra.",
+      "explanation": "Krótki skecz „Dinner for One” z 1963 roku, nagrany dla niemieckiej telewizji NDR, od dekad jest pokazywany w Niemczech w Sylwestra.",
       "aliases": [
         "Dinner for One"
       ],
@@ -566,50 +372,6 @@
       "tags": [
         "szampan",
         "wino musujące"
-      ]
-    },
-    {
-      "id": "syl-16",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "question": "Od którego rzymskiego boga pochodzi angielska nazwa stycznia, January?",
-      "answers": [
-        "od Jowisza",
-        "od Marsa",
-        "od Janusa, boga o dwóch twarzach",
-        "od Neptuna"
-      ],
-      "correctIndex": 2,
-      "timeSec": 10,
-      "explanation": "Janus o dwóch twarzach patrzył jednocześnie w przeszłość i przyszłość, co pasuje do początku roku.",
-      "aliases": [
-        "Janus"
-      ],
-      "tags": [
-        "kalendarz",
-        "historia"
-      ]
-    },
-    {
-      "id": "syl-17",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "W którym roku papież Grzegorz XIII wprowadził kalendarz gregoriański?",
-      "answers": [
-        "w 1492 roku",
-        "w 1700 roku",
-        "w 1066 roku",
-        "w 1582 roku"
-      ],
-      "correctIndex": 3,
-      "timeSec": 20,
-      "explanation": "Reforma z 1582 roku skorygowała kalendarz juliański i wprowadziła obecną regułę lat przestępnych.",
-      "aliases": [
-        "1582"
-      ],
-      "tags": [
-        "kalendarz",
-        "historia"
       ]
     },
     {
@@ -833,28 +595,6 @@
       ]
     },
     {
-      "id": "syl-28",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Co w Grecji wiesza się przy drzwiach na Nowy Rok jako symbol wzrostu i odrodzenia?",
-      "answers": [
-        "czosnek",
-        "cebulę",
-        "gałązkę oliwną",
-        "suszony kwiat słonecznika"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Cebula, która wypuszcza nowe pędy mimo przechowywania, symbolizuje w Grecji wzrost i odrodzenie.",
-      "aliases": [
-        "cebula"
-      ],
-      "tags": [
-        "tradycje świata",
-        "Grecja"
-      ]
-    },
-    {
       "id": "syl-29",
       "category": "Sylwester",
       "difficulty": "trudne",
@@ -897,28 +637,6 @@
       "tags": [
         "tradycje świata",
         "jedzenie"
-      ]
-    },
-    {
-      "id": "syl-31",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Co palą Ekwadorczycy w Sylwestra, żegnając stary rok?",
-      "answers": [
-        "listy do Świętego Mikołaja",
-        "stare kalendarze z drewna",
-        "kukły zwane año viejo",
-        "wieńce z kwiatów"
-      ],
-      "correctIndex": 2,
-      "timeSec": 20,
-      "explanation": "Kukły año viejo, często przedstawiające znane postacie, pali się o północy na pożegnanie starego roku.",
-      "aliases": [
-        "kukly ano viejo"
-      ],
-      "tags": [
-        "tradycje świata",
-        "Ekwador"
       ]
     },
     {
@@ -1099,118 +817,10 @@
       ]
     },
     {
-      "id": "syl-40",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "question": "Co w Turcji posypuje się na próg domu o północy w Sylwestra na pomyślność?",
-      "answers": [
-        "cukier",
-        "mąkę",
-        "popiół z kominka",
-        "sól"
-      ],
-      "correctIndex": 3,
-      "timeSec": 20,
-      "explanation": "Posypanie progu solą ma według tureckiego zwyczaju przynieść domowi pomyślność i dobrobyt.",
-      "aliases": [
-        "sol"
-      ],
-      "tags": [
-        "tradycje świata",
-        "Turcja"
-      ]
-    },
-    {
-      "id": "quiz-11",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "question": "Ile serc ma ośmiornica?",
-      "answers": [
-        "Jedno",
-        "Dwa",
-        "Trzy",
-        "Osiem"
-      ],
-      "correctIndex": 2,
-      "timeSec": 20,
-      "explanation": "Dwa serca pompują krew do skrzeli, trzecie do reszty ciała.",
-      "aliases": [
-        "trzy",
-        "3"
-      ],
-      "tags": [
-        "ciekawostki"
-      ]
-    },
-    {
-      "id": "quiz-12",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "question": "Który produkt spożywczy praktycznie się nie psuje i znaleziono go w starożytnych grobowcach?",
-      "answers": [
-        "Mleko",
-        "Miód",
-        "Chleb",
-        "Ser"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Miód ma tak mało wody, że bakterie nie mogą się w nim rozwijać.",
-      "aliases": [
-        "miod"
-      ],
-      "tags": [
-        "ciekawostki"
-      ]
-    },
-    {
-      "id": "quiz-13",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "question": "Z botanicznego punktu widzenia banan jest…",
-      "answers": [
-        "warzywem",
-        "jagodą",
-        "orzechem",
-        "korzeniem"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Botanicznie banan spełnia definicję jagody, a truskawka nie.",
-      "aliases": [
-        "jagoda",
-        "jagoda botaniczna"
-      ],
-      "tags": [
-        "ciekawostki"
-      ]
-    },
-    {
-      "id": "quiz-14",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "question": "Kupa którego zwierzęcia ma kształt sześcianów?",
-      "answers": [
-        "Koala",
-        "Wombat",
-        "Kangur",
-        "Bóbr"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Wombaty układają sześcienne odchody, żeby nie staczały się z kamieni.",
-      "aliases": [
-        "wombat"
-      ],
-      "tags": [
-        "ciekawostki"
-      ]
-    },
-    {
       "id": "quiz-15",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
-      "question": "Które zwierzęta trzymają się za łapki podczas snu na wodzie, żeby nie odpłynąć?",
+      "question": "Które zwierzęta czasem trzymają się za łapki podczas snu na wodzie, żeby nie odpłynąć?",
       "answers": [
         "Wydry morskie",
         "Foki",
@@ -1219,7 +829,7 @@
       ],
       "correctIndex": 0,
       "timeSec": 20,
-      "explanation": "Wydry morskie trzymają się siebie nawzajem albo wodorostów.",
+      "explanation": "Wydry morskie czasem trzymają się siebie nawzajem; kotwicą bywają też wodorosty.",
       "aliases": [
         "wydry",
         "wydry morskie"
@@ -1254,7 +864,7 @@
       "id": "quiz-17",
       "category": "Ciekawostki",
       "difficulty": "trudne",
-      "question": "Która planeta w Układzie Słonecznym obraca się wokół własnej osi w przeciwną stronę niż większość?",
+      "question": "Która z wymienionych planet obraca się wokół własnej osi w przeciwną stronę niż większość?",
       "answers": [
         "Mars",
         "Wenus",
@@ -1263,7 +873,7 @@
       ],
       "correctIndex": 1,
       "timeSec": 20,
-      "explanation": "Wenus obraca się wstecznie i bardzo powoli.",
+      "explanation": "Wenus obraca się wstecznie i bardzo powoli (wstecznie obraca się też Uran, którego nie ma wśród opcji).",
       "aliases": [
         "wenus"
       ],
@@ -1332,49 +942,6 @@
       ],
       "tags": [
         "ciekawostki"
-      ]
-    },
-    {
-      "id": "ciek-01",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "question": "Który ssak jako jedyny potrafi aktywnie latać, a nie tylko szybować?",
-      "answers": [
-        "wiewiórka latająca",
-        "nietoperz",
-        "lotopałanka",
-        "kolugo"
-      ],
-      "correctIndex": 1,
-      "timeSec": 10,
-      "explanation": "Nietoperze to jedyne ssaki zdolne do aktywnego, napędzanego lotu.",
-      "aliases": [
-        "nietoperz"
-      ],
-      "tags": [
-        "zwierzęta",
-        "ssaki"
-      ]
-    },
-    {
-      "id": "ciek-02",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "question": "Które zwierzę ma odciski palców tak podobne do ludzkich, że trudno je odróżnić nawet pod mikroskopem?",
-      "answers": [
-        "panda wielka",
-        "lemur",
-        "szympans",
-        "koala"
-      ],
-      "correctIndex": 3,
-      "timeSec": 20,
-      "explanation": "Odciski palców koali są uderzająco podobne do ludzkich, łącznie z wzorem linii papilarnych.",
-      "aliases": [
-        "koala"
-      ],
-      "tags": [
-        "zwierzęta"
       ]
     },
     {
@@ -1465,50 +1032,6 @@
       ]
     },
     {
-      "id": "ciek-07",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "question": "Ile czasu potrzebuje światło Słońca, by dotrzeć do Ziemi?",
-      "answers": [
-        "około 8 sekund",
-        "około godziny",
-        "około 8 minut",
-        "około doby"
-      ],
-      "correctIndex": 2,
-      "timeSec": 20,
-      "explanation": "Światło pokonuje odległość Słońce–Ziemia w około 8 minut i 20 sekund.",
-      "aliases": [
-        "okolo 8 minut"
-      ],
-      "tags": [
-        "kosmos",
-        "Słońce"
-      ]
-    },
-    {
-      "id": "ciek-08",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "question": "O ile rocznie Księżyc oddala się od Ziemi?",
-      "answers": [
-        "o około 38 cm",
-        "o około 3,8 cm",
-        "o około 3,8 m",
-        "wcale się nie oddala"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Pomiary laserowe pokazują, że Księżyc oddala się od Ziemi o około 3,8 cm rocznie.",
-      "aliases": [
-        "3,8 cm"
-      ],
-      "tags": [
-        "kosmos",
-        "Księżyc"
-      ]
-    },
-    {
       "id": "ciek-09",
       "category": "Ciekawostki",
       "difficulty": "trudne",
@@ -1572,27 +1095,6 @@
       "tags": [
         "jedzenie",
         "rośliny"
-      ]
-    },
-    {
-      "id": "ciek-12",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "question": "Co jest największym organem ludzkiego ciała?",
-      "answers": [
-        "skóra",
-        "wątroba",
-        "płuca",
-        "serce"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Skóra jest największym organem człowieka pod względem powierzchni i masy.",
-      "aliases": [
-        "skora"
-      ],
-      "tags": [
-        "ciało człowieka"
       ]
     },
     {
@@ -1950,29 +1452,6 @@
       ]
     },
     {
-      "id": "ciek-29",
-      "category": "Ciekawostki",
-      "difficulty": "trudne",
-      "question": "Czy Wielki Mur Chiński widać gołym okiem z Międzynarodowej Stacji Kosmicznej?",
-      "answers": [
-        "tak, to jedyny taki obiekt",
-        "zwykle nie — jest zbyt wąski i zlewa się z otoczeniem",
-        "tak, ale tylko nocą",
-        "tak, świeci na pomarańczowo"
-      ],
-      "correctIndex": 1,
-      "timeSec": 30,
-      "explanation": "Astronauci potwierdzają, że gołym okiem z niskiej orbity Mur jest praktycznie niedostrzegalny; widać go na zdjęciach z teleobiektywem.",
-      "aliases": [
-        "zwykle nie"
-      ],
-      "tags": [
-        "geografia",
-        "mity",
-        "kosmos"
-      ]
-    },
-    {
       "id": "ciek-30",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
@@ -2176,7 +1655,7 @@
       "id": "ciek-39",
       "category": "Ciekawostki",
       "difficulty": "trudne",
-      "question": "Która grupa krwi jest najrzadsza w skali całego świata?",
+      "question": "Która z typowych grup krwi ABO/Rh jest najrzadsza w skali całego świata?",
       "answers": [
         "0 Rh−",
         "AB Rh−",
@@ -2185,7 +1664,7 @@
       ],
       "correctIndex": 1,
       "timeSec": 30,
-      "explanation": "Grupa AB Rh− występuje u mniej niż 1% ludzi na świecie, choć proporcje różnią się między populacjami.",
+      "explanation": "Wśród typowych grup AB Rh− występuje u mniej niż 1% ludzi na świecie, choć proporcje różnią się między populacjami. Istnieją też znacznie rzadsze fenotypy, np. Rh-null.",
       "aliases": [
         "AB Rh-"
       ],
@@ -2221,7 +1700,7 @@
       "id": "quiz-21",
       "category": "Influencerzy",
       "difficulty": "łatwe",
-      "question": "Jak naprawdę nazywa się Friz, lider Ekipy?",
+      "question": "Jak naprawdę nazywa się Friz, założyciel (byłej) Ekipy Friza?",
       "answers": [
         "Karol Wiśniewski",
         "Karol Gązwa",
@@ -2286,7 +1765,7 @@
       "id": "quiz-24",
       "category": "Influencerzy",
       "difficulty": "średnie",
-      "question": "Blowek, jeden z najpopularniejszych polskich youtuberów gamingowych, ma na imię…",
+      "question": "Blowek, jeden z najpopularniejszych polskich youtuberów, ma na imię…",
       "answers": [
         "Karol",
         "Kamil",
@@ -2363,27 +1842,6 @@
       "aliases": [
         "rozpakowuje",
         "unboxing"
-      ],
-      "tags": [
-        "influencerzy"
-      ]
-    },
-    {
-      "id": "quiz-28",
-      "category": "Influencerzy",
-      "difficulty": "średnie",
-      "question": "Jak nazywa się polski twórca znany z serii „Ekipa” i domu Ekipy?",
-      "answers": [
-        "Friz",
-        "Blowek",
-        "Rojo",
-        "Mandzio"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Ekipa Friza to projekt Karola Wiśniewskiego.",
-      "aliases": [
-        "friz"
       ],
       "tags": [
         "influencerzy"
@@ -2535,7 +1993,7 @@
       ],
       "correctIndex": 2,
       "timeSec": 30,
-      "explanation": "Tromba to Mateusz Trąbka, jeden z członków Ekipy Friza.",
+      "explanation": "Tromba to Mateusz Trąbka, były członek Ekipy Friza.",
       "aliases": [
         "mateusz trabka"
       ],
@@ -2594,7 +2052,7 @@
       "difficulty": "trudne",
       "question": "Jak naprawdę nazywa się Wujek Łuki?",
       "answers": [
-        "Łukasz Owczarzak",
+        "Michał Owczarzak",
         "Łukasz Wojtyca",
         "Mateusz Trąbka",
         "Karol Wiśniewski"
@@ -3246,14 +2704,15 @@
       "answers": [
         "FIFA",
         "The Sims",
-        "Minecraft",
+        "Metin2",
         "Euro Truck Simulator"
       ],
       "correctIndex": 2,
       "timeSec": 20,
-      "explanation": "Isamu to twórca gamingowy silnie kojarzony z Minecraftem.",
+      "explanation": "Isamu to twórca gamingowy silnie kojarzony z grą Metin2.",
       "aliases": [
-        "minecraft"
+        "metin2",
+        "metin 2"
       ],
       "tags": [
         "twórcy",
@@ -3287,7 +2746,7 @@
       "id": "inf-39",
       "category": "Influencerzy",
       "difficulty": "łatwe",
-      "question": "Blowek kojarzony jest przede wszystkim z treściami o…",
+      "question": "Blowek zaczynał karierę od treści o…",
       "answers": [
         "gotowaniu dań regionalnych",
         "naprawie rowerów",
@@ -3296,7 +2755,7 @@
       ],
       "correctIndex": 3,
       "timeSec": 10,
-      "explanation": "Blowek to twórca gamingowy.",
+      "explanation": "Blowek zaczynał jako twórca gamingowy.",
       "aliases": [
         "grach wideo"
       ],
@@ -3318,7 +2777,7 @@
       ],
       "correctIndex": 1,
       "timeSec": 20,
-      "explanation": "Takie oznaczenie ujawnia komercyjną współpracę twórcy z firmą.",
+      "explanation": "Samo „#współpraca” nie wystarcza — UOKiK zaleca oznaczenia wprost reklamowe, np. „#reklama” lub „#współpracareklamowa”.",
       "aliases": [
         "tresc powstala we wspolpracy z marka"
       ],
@@ -3333,12 +2792,12 @@
       "difficulty": "łatwe",
       "question": "Dokończ mema: „Będę grał w grę…” — w co grał bohater w Sylwestra?",
       "answers": [
-        "Tomb Raider",
-        "FIFA",
         "The Sims",
+        "FIFA",
+        "Tomb Raider",
         "GTA"
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "timeSec": 20,
       "explanation": "Klasyk polskiego internetu: Sylwester i Tomb Raider.",
       "aliases": [
@@ -3361,7 +2820,7 @@
       ],
       "correctIndex": 0,
       "timeSec": 20,
-      "explanation": "21:37 to godzina śmierci Jana Pawła II, dziś mem „JP2GMD”.",
+      "explanation": "21:37 to godzina śmierci Jana Pawła II, która stała się memem.",
       "aliases": [
         "2137",
         "21 37"
@@ -3376,12 +2835,12 @@
       "difficulty": "łatwe",
       "question": "Które zwierzę z wielkim nosem jest bohaterem memów o Polakach na wakacjach?",
       "answers": [
-        "Nosacz",
+        "Mrówkojad",
         "Lemur",
         "Tapir",
-        "Mrówkojad"
+        "Nosacz"
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "timeSec": 20,
       "explanation": "Nosacz sundajski, czyli „Janusz” polskiego internetu.",
       "aliases": [
@@ -3397,12 +2856,12 @@
       "difficulty": "średnie",
       "question": "Dokończ cytat: „Nie śpię, bo trzymam…”",
       "answers": [
-        "kredens",
         "telefon",
+        "kredens",
         "drzwi",
         "balon"
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "timeSec": 20,
       "explanation": "„Nie śpię, bo trzymam kredens” — klasyk absurdu.",
       "aliases": [
@@ -3416,19 +2875,22 @@
       "id": "quiz-35",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "question": "„Ale urwał!” — co urwał bohater tego mema z wędkarskiego filmiku?",
+      "question": "„Ale urwał!” — co dzieje się na nagraniu, z którego pochodzi ten mem?",
       "answers": [
-        "Rybę z haczyka",
-        "Linkę",
-        "Wędkę",
-        "Siatkę"
+        "Wędkarz traci rybę z haczyka",
+        "Piłkarz strzela gola z połowy boiska",
+        "Auta staczają się z oblodzonego podjazdu i uderzają w zaparkowane",
+        "Wichura zrywa dach z budynku"
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "timeSec": 20,
-      "explanation": "Wędkarz krzyczy tak po utracie ryby.",
+      "explanation": "Mem pochodzi z nagrania „Atak zimy 09.01.2010 – stromy podjazd w Szczecinie”: auta staczały się po oblodzonej ulicy, a obserwator krzyknął „Ale urwał! Ale to było dobre!”.",
       "aliases": [
-        "rybe",
-        "ryba"
+        "auta",
+        "samochody",
+        "staczajace sie auta",
+        "oblodzony podjazd",
+        "slizgawica"
       ],
       "tags": [
         "polskie memy"
@@ -3440,12 +2902,12 @@
       "difficulty": "łatwe",
       "question": "Jak w memach nazywa się stereotypowa polska „dresiarsko-imprezowa” bohaterka z paznokciami?",
       "answers": [
-        "Karyna",
         "Grażyna",
+        "Karyna",
         "Bożena",
         "Halina"
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "timeSec": 20,
       "explanation": "Karyna to memiczna postać z polskich memów.",
       "aliases": [
@@ -3461,17 +2923,16 @@
       "difficulty": "średnie",
       "question": "Co w polskim slangu internetowym oznacza „cebula”?",
       "answers": [
-        "Skąpstwo i kombinowanie na tanio",
+        "Awarię komputera",
         "Drogi zakup",
         "Imprezę",
-        "Awarię komputera"
+        "Skąpstwo i kombinowanie na tanio"
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "timeSec": 20,
       "explanation": "„Cebula” to mem o tanim kombinowaniu, np. grill z marketu.",
       "aliases": [
         "skąpstwo",
-        "cebula",
         "tanie kombinowanie"
       ],
       "tags": [
@@ -3491,53 +2952,9 @@
       ],
       "correctIndex": 0,
       "timeSec": 20,
-      "explanation": "Cytat z polskiego filmiku, który stał się memem.",
+      "explanation": "Cytat z copypasty Malcolma XD o ojcu fanatyku wędkarstwa, zekranizowanej w filmie „Fanatyk” (2017).",
       "aliases": [
         "wedkarstwa"
-      ],
-      "tags": [
-        "polskie memy"
-      ]
-    },
-    {
-      "id": "quiz-39",
-      "category": "Polskie memy",
-      "difficulty": "trudne",
-      "question": "„Dawaj kamienia!” — z jakiego typu filmiku pochodzi ten cytat?",
-      "answers": [
-        "Z bójki / ulicznej awantury nagranej telefonem",
-        "Z meczu piłki nożnej",
-        "Z teleturnieju",
-        "Z reklamy banku"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "To cytat z viralowego nagrania ulicznej awantury.",
-      "aliases": [
-        "bojka",
-        "awantura"
-      ],
-      "tags": [
-        "polskie memy"
-      ]
-    },
-    {
-      "id": "quiz-40",
-      "category": "Polskie memy",
-      "difficulty": "średnie",
-      "question": "Co oznacza memiczne „suchar”?",
-      "answers": [
-        "Słaby, suchy żart",
-        "Suszony owoc",
-        "Zepsuty komputer",
-        "Pusty portfel"
-      ],
-      "correctIndex": 0,
-      "timeSec": 20,
-      "explanation": "Suchar to żart tak słaby, że aż śmieszny.",
-      "aliases": [
-        "slaby zart",
-        "suchar"
       ],
       "tags": [
         "polskie memy"
@@ -3990,7 +3407,7 @@
       "id": "mem-21",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "question": "Z jakiego filmu pochodzi cytat „Nie mam pańskiego płaszcza i co mi pan zrobi?”?",
+      "question": "Z jakiego filmu pochodzi cytat „Nie mamy pańskiego płaszcza i co pan nam zrobi?”",
       "answers": [
         "Seksmisja",
         "Sami swoi",
@@ -3999,7 +3416,7 @@
       ],
       "correctIndex": 2,
       "timeSec": 20,
-      "explanation": "Cytat o płaszczu wypowiada szatniarz w filmie „Miś”.",
+      "explanation": "Cytat o płaszczu wypowiada kierownik szatni w filmie „Miś”.",
       "aliases": [
         "mis"
       ],
@@ -4012,7 +3429,7 @@
       "id": "mem-22",
       "category": "Polskie memy",
       "difficulty": "łatwe",
-      "question": "W którym filmie pada zdanie „Kopernik była kobietą”?",
+      "question": "W którym filmie pada zdanie „Kopernik też była kobietą”?",
       "answers": [
         "Seksmisja",
         "Miś",
@@ -4124,14 +3541,14 @@
       "difficulty": "średnie",
       "question": "Co można było wylosować w programie „Idź na całość” zamiast nagrody?",
       "answers": [
-        "Kota w worku",
+        "Bilet na Księżyc",
         "Czarną skrzynkę",
         "Pustą kopertę",
         "Zonka"
       ],
       "correctIndex": 3,
       "timeSec": 20,
-      "explanation": "Zonk oznaczał brak nagrody i stał się memicznym symbolem pecha.",
+      "explanation": "Zonk (kot w worku) oznaczał utratę pozostałych nagród i stał się memicznym symbolem pecha.",
       "aliases": [
         "zonka"
       ],
@@ -4188,7 +3605,7 @@
       "id": "mem-30",
       "category": "Polskie memy",
       "difficulty": "trudne",
-      "question": "Kto gra Mariolkę z kabaretu Paranienormalni?",
+      "question": "Kto stworzył i grał Mariolkę znaną z kabaretu Paranienormalni?",
       "answers": [
         "Igor Kwiatkowski",
         "Robert Górski",
@@ -4197,7 +3614,7 @@
       ],
       "correctIndex": 0,
       "timeSec": 30,
-      "explanation": "Mariolkę gra Igor Kwiatkowski.",
+      "explanation": "Mariolkę stworzył i grał Igor Kwiatkowski, który odszedł z Paranienormalnych w 2017 roku.",
       "aliases": [
         "igor kwiatkowski"
       ],
@@ -4229,28 +3646,6 @@
       ]
     },
     {
-      "id": "mem-32",
-      "category": "Polskie memy",
-      "difficulty": "średnie",
-      "question": "Świstak zawijający sreberka reklamował…",
-      "answers": [
-        "gumę do żucia",
-        "czekoladę Milka",
-        "herbatę",
-        "płatki śniadaniowe"
-      ],
-      "correctIndex": 1,
-      "timeSec": 20,
-      "explanation": "Hasło o świstaku pochodzi z reklamy czekolady Milka.",
-      "aliases": [
-        "czekolade milka"
-      ],
-      "tags": [
-        "reklamy",
-        "cytaty"
-      ]
-    },
-    {
       "id": "mem-33",
       "category": "Polskie memy",
       "difficulty": "trudne",
@@ -4270,28 +3665,6 @@
       "tags": [
         "reklamy",
         "cytaty"
-      ]
-    },
-    {
-      "id": "mem-34",
-      "category": "Polskie memy",
-      "difficulty": "łatwe",
-      "question": "Dokończ memiczny cytat: „Będę grał w…”",
-      "answers": [
-        "grę",
-        "piłkę",
-        "karty",
-        "szachy"
-      ],
-      "correctIndex": 0,
-      "timeSec": 10,
-      "explanation": "Pełny cytat brzmi: „Będę grał w grę”.",
-      "aliases": [
-        "gre"
-      ],
-      "tags": [
-        "cytaty",
-        "viral"
       ]
     },
     {
@@ -4442,7 +3815,7 @@
       "id": "sek-02",
       "category": "Sylwester",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 powody, dla których ktoś o północy płacze, choć twierdzi, że to od confetti",
+      "prompt": "Wymień 3 powody, dla których ktoś o północy płacze, choć twierdzi, że to przez konfetti",
       "absurdLevel": 4,
       "tags": [
         "północ",
@@ -4475,22 +3848,11 @@
       "id": "sek-05",
       "category": "Sylwester",
       "difficulty": "trudne",
-      "prompt": "Wymień 3 rzeczy, które można pomylić z fajerwerkiem po kilku drinkach",
+      "prompt": "Wymień 3 rzeczy, które błyskają albo hukają jak fajerwerki",
       "absurdLevel": 5,
       "tags": [
         "fajerwerki",
         "absurd"
-      ]
-    },
-    {
-      "id": "sek-06",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "prompt": "Wymień 3 postanowienia, które brzmią dobrze tylko o 23:59",
-      "absurdLevel": 3,
-      "tags": [
-        "postanowienia",
-        "północ"
       ]
     },
     {
@@ -4530,7 +3892,7 @@
       "id": "sek-10",
       "category": "Sylwester",
       "difficulty": "trudne",
-      "prompt": "Wymień 3 toasty, których lepiej nie wygłaszać przy teściach",
+      "prompt": "Wymień 3 tematy, których lepiej nie poruszać w toaście przy teściach",
       "absurdLevel": 5,
       "tags": [
         "toast",
@@ -4541,7 +3903,7 @@
       "id": "sek-11",
       "category": "Sylwester",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 rzeczy, które w Sylwestra kosztują dwa razy więcej niż zwykle",
+      "prompt": "Wymień 3 rzeczy, za które w sylwestra płaci się dużo więcej niż zwykle",
       "absurdLevel": 2,
       "tags": [
         "ceny",
@@ -4560,21 +3922,10 @@
       ]
     },
     {
-      "id": "sek-13",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "prompt": "Wymień 3 rzeczy, które ludzie robią z winogronami o północy, choć nie są w Hiszpanii",
-      "absurdLevel": 5,
-      "tags": [
-        "tradycje",
-        "absurd"
-      ]
-    },
-    {
       "id": "sek-14",
       "category": "Sylwester",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 powody, dla których zegar w Sylwestra nagle jest najważniejszym meblem w domu",
+      "prompt": "Wymień 3 rzeczy, które ludzie robią, patrząc na zegar przed północą",
       "absurdLevel": 3,
       "tags": [
         "zegar",
@@ -4670,17 +4021,6 @@
       ]
     },
     {
-      "id": "sek-23",
-      "category": "Impreza",
-      "difficulty": "łatwe",
-      "prompt": "Wymień 3 rzeczy, które znikają, gdy ktoś mówi: to ostatni kawałek",
-      "absurdLevel": 4,
-      "tags": [
-        "jedzenie",
-        "absurd"
-      ]
-    },
-    {
       "id": "sek-24",
       "category": "Impreza",
       "difficulty": "średnie",
@@ -4728,7 +4068,7 @@
       "id": "sek-28",
       "category": "Impreza",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 sposoby na znalezienie swojego buta po imprezie",
+      "prompt": "Wymień 3 miejsca, w których może leżeć twój but po imprezie",
       "absurdLevel": 3,
       "tags": [
         "buty",
@@ -4739,7 +4079,7 @@
       "id": "sek-29",
       "category": "Bydgoszcz",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 miejsca w Bydgoszczy, gdzie można zgubić znajomego i znaleźć go przy jedzeniu",
+      "prompt": "Wymień 3 miejsca w Bydgoszczy, w których łatwo zgubić znajomych",
       "absurdLevel": 3,
       "tags": [
         "miasto",
@@ -4761,7 +4101,7 @@
       "id": "sek-31",
       "category": "Bydgoszcz",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 miejsca nad Brdą dobre na spacer po imprezie",
+      "prompt": "Wymień 3 rzeczy, które robisz na spacerze nad rzeką po imprezie",
       "absurdLevel": 2,
       "tags": [
         "Brda",
@@ -4794,7 +4134,7 @@
       "id": "sek-34",
       "category": "Bydgoszcz",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 miejsca w Bydgoszczy, które każdy zna, ale nikt nie umie wytłumaczyć drogi",
+      "prompt": "Wymień 3 miejsca w Bydgoszczy, do których trudno wytłumaczyć, jak dojść",
       "absurdLevel": 3,
       "tags": [
         "miasto",
@@ -4805,7 +4145,7 @@
       "id": "sek-35",
       "category": "Bydgoszcz",
       "difficulty": "trudne",
-      "prompt": "Wymień 3 rzeczy, które można zobaczyć z mostu w Bydgoszczy",
+      "prompt": "Wymień 3 rzeczy, które można zobaczyć z mostu na Wyspę Młyńską",
       "absurdLevel": 2,
       "tags": [
         "most",
@@ -4816,7 +4156,7 @@
       "id": "sek-36",
       "category": "Bydgoszcz",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 teksty, które usłyszysz na Starym Rynku w Bydgoszczy",
+      "prompt": "Wymień 3 rzeczy, które zobaczysz na Starym Rynku w Bydgoszczy",
       "absurdLevel": 3,
       "tags": [
         "Stary Rynek",
@@ -4838,7 +4178,7 @@
       "id": "sek-38",
       "category": "Bydgoszcz",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 rzeczy, które kojarzą się z Łuczniczką",
+      "prompt": "Wymień 3 rzeczy, które kojarzą się z fontanną w centrum miasta",
       "absurdLevel": 5,
       "tags": [
         "Łuczniczka",
@@ -4849,7 +4189,7 @@
       "id": "sek-39",
       "category": "Ciekawostki",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 zwierzęta, które śpią dłużej niż ty po Sylwestrze",
+      "prompt": "Wymień 3 zwierzęta, które zapadają w sen zimowy",
       "absurdLevel": 2,
       "tags": [
         "zwierzęta",
@@ -4871,7 +4211,7 @@
       "id": "sek-41",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 kraje, w których Nowy Rok wita się inaczej niż fajerwerkami",
+      "prompt": "Wymień 3 kraje, w których Nowy Rok wita się w nietypowy sposób",
       "absurdLevel": 5,
       "tags": [
         "świat",
@@ -4882,7 +4222,7 @@
       "id": "sek-42",
       "category": "Ciekawostki",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 rzeczy, które ludzie jedzą na szczęście w różnych krajach",
+      "prompt": "Wymień 3 rzeczy, które ludzie jedzą o północy na szczęście",
       "absurdLevel": 3,
       "tags": [
         "jedzenie",
@@ -4926,7 +4266,7 @@
       "id": "sek-46",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 powody, dla których ludzie klaszczą, choć nikt nie gra",
+      "prompt": "Wymień 3 sytuacje, w których ludzie klaszczą bez muzyki",
       "absurdLevel": 3,
       "tags": [
         "absurd",
@@ -4937,7 +4277,7 @@
       "id": "sek-47",
       "category": "Ciekawostki",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 rzeczy starsze niż internet, które nadal działają lepiej niż Wi-Fi",
+      "prompt": "Wymień 3 rzeczy starsze niż internet, których nadal używasz",
       "absurdLevel": 5,
       "tags": [
         "technologia",
@@ -4948,7 +4288,7 @@
       "id": "sek-48",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 zawody, które istnieją tylko dlatego, że ludzie lubią imprezy",
+      "prompt": "Wymień 3 zawody, które mają najwięcej pracy na imprezach",
       "absurdLevel": 3,
       "tags": [
         "praca",
@@ -4981,7 +4321,7 @@
       "id": "sek-51",
       "category": "Influencerzy",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 rzeczy, które widać w tle relacji, choć nie miały być widać",
+      "prompt": "Wymień 3 rzeczy, które widać w tle relacji, choć nie miało ich być widać",
       "absurdLevel": 4,
       "tags": [
         "relacja",
@@ -4992,7 +4332,7 @@
       "id": "sek-52",
       "category": "Influencerzy",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 teksty, które zaczynają się od słowa: kochani",
+      "prompt": "Wymień 3 rzeczy, które influencer mówi zaraz po „Kochani…”",
       "absurdLevel": 5,
       "tags": [
         "teksty",
@@ -5033,17 +4373,6 @@
       ]
     },
     {
-      "id": "sek-56",
-      "category": "Influencerzy",
-      "difficulty": "łatwe",
-      "prompt": "Wymień 3 sposoby na powiedzenie: to nie współpraca, gdy to współpraca",
-      "absurdLevel": 3,
-      "tags": [
-        "współpraca",
-        "udawanie"
-      ]
-    },
-    {
       "id": "sek-57",
       "category": "Influencerzy",
       "difficulty": "średnie",
@@ -5055,21 +4384,10 @@
       ]
     },
     {
-      "id": "sek-58",
-      "category": "Influencerzy",
-      "difficulty": "łatwe",
-      "prompt": "Wymień 3 teksty, które słyszysz tylko w internecie",
-      "absurdLevel": 4,
-      "tags": [
-        "teksty",
-        "internet"
-      ]
-    },
-    {
       "id": "sek-59",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 teksty, które każdy Polak zna z memów, choć nie pamięta skąd",
+      "prompt": "Wymień 3 teksty z memów, które każdy Polak zna",
       "absurdLevel": 2,
       "tags": [
         "teksty",
@@ -5091,7 +4409,7 @@
       "id": "sek-61",
       "category": "Polskie memy",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 sytuacje, w których Polak mówi: jakoś to będzie",
+      "prompt": "Wymień 3 sytuacje, w których Polak mówi: „jakoś to będzie”",
       "absurdLevel": 5,
       "tags": [
         "teksty",
@@ -5124,7 +4442,7 @@
       "id": "sek-64",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 teksty z polskich filmów, które weszły do codziennej mowy",
+      "prompt": "Wymień 3 polskie filmy, z których cytaty weszły do codziennej mowy",
       "absurdLevel": 3,
       "tags": [
         "film",
@@ -5146,7 +4464,7 @@
       "id": "sek-66",
       "category": "Polskie memy",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 sytuacje, w których słowo zaraz znaczy za godzinę",
+      "prompt": "Wymień 3 sytuacje, w których słowo „zaraz” znaczy za godzinę",
       "absurdLevel": 5,
       "tags": [
         "czas",
@@ -5157,7 +4475,7 @@
       "id": "sek-67",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 rzeczy, które każdy Polak ma w szufladzie z napisem: przyda się",
+      "prompt": "Wymień 3 rzeczy, które każdy Polak ma w szufladzie z napisem „przyda się”",
       "absurdLevel": 2,
       "tags": [
         "szuflada",
@@ -5179,7 +4497,7 @@
       "id": "sek-69",
       "category": "Wiedza ogólna",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 stolice europejskie, które brzmią jak imiona",
+      "prompt": "Wymień 3 stolice europejskie",
       "absurdLevel": 5,
       "tags": [
         "geografia",
@@ -5190,7 +4508,7 @@
       "id": "sek-70",
       "category": "Wiedza ogólna",
       "difficulty": "trudne",
-      "prompt": "Wymień 3 pierwiastki chemiczne, które brzmią jak zaklęcia",
+      "prompt": "Wymień 3 pierwiastki chemiczne",
       "absurdLevel": 3,
       "tags": [
         "chemia",
@@ -5212,7 +4530,7 @@
       "id": "sek-72",
       "category": "Wiedza ogólna",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 planety, na których nie chciałbyś spędzić Sylwestra",
+      "prompt": "Wymień 3 planety, na których nie chcesz spędzić sylwestra",
       "absurdLevel": 4,
       "tags": [
         "kosmos",
@@ -5228,17 +4546,6 @@
       "tags": [
         "muzyka",
         "hałas"
-      ]
-    },
-    {
-      "id": "sek-74",
-      "category": "Wiedza ogólna",
-      "difficulty": "średnie",
-      "prompt": "Wymień 3 języki, w których słowo dziękuję brzmi jak kichnięcie",
-      "absurdLevel": 3,
-      "tags": [
-        "języki",
-        "absurd"
       ]
     },
     {
@@ -5267,7 +4574,7 @@
       "id": "sek-77",
       "category": "Wiedza ogólna",
       "difficulty": "średnie",
-      "prompt": "Wymień 3 zwierzęta, które mają więcej nóg niż krzeseł przy stole",
+      "prompt": "Wymień 3 zwierzęta, które mają więcej niż cztery nogi",
       "absurdLevel": 2,
       "tags": [
         "zwierzęta",
@@ -5278,7 +4585,7 @@
       "id": "sek-78",
       "category": "Wiedza ogólna",
       "difficulty": "łatwe",
-      "prompt": "Wymień 3 kraje, których flagi łatwo pomylić",
+      "prompt": "Wymień 3 pary krajów, których flagi łatwo pomylić",
       "absurdLevel": 3,
       "tags": [
         "flagi",
@@ -5286,21 +4593,10 @@
       ]
     },
     {
-      "id": "sek-79",
-      "category": "Wiedza ogólna",
-      "difficulty": "średnie",
-      "prompt": "Wymień 3 rzeczy, które mierzy się w stopniach, ale nie są pogodą",
-      "absurdLevel": 4,
-      "tags": [
-        "nauka",
-        "absurd"
-      ]
-    },
-    {
       "id": "sek-80",
       "category": "Wiedza ogólna",
       "difficulty": "trudne",
-      "prompt": "Wymień 3 zawody, których nie zastąpi sztuczna inteligencja przed północą",
+      "prompt": "Wymień 3 zawody, w których najważniejszy jest kontakt z ludźmi",
       "absurdLevel": 5,
       "tags": [
         "praca",
@@ -5313,13 +4609,15 @@
       "id": "blef-01",
       "category": "Sylwester",
       "difficulty": "trudne",
-      "factWithBlank": "Nowy Rok jako jedni z pierwszych na świecie witają mieszkańcy wyspy ___.",
+      "factWithBlank": "Nowy Rok jako pierwsi na świecie (spośród zamieszkanych miejsc) witają mieszkańcy wyspy ___.",
       "correctAnswer": "Kiritimati",
       "explanation": "Kiritimati w Kiribati leży w strefie UTC+14, więc Nowy Rok zaczyna się tam bardzo wcześnie.",
       "aliases": [
         "kiritimati",
-        "kiribati",
-        "wyspa bozego narodzenia"
+        "wyspa bozego narodzenia",
+        "christmas island",
+        "wyspa christmas",
+        "wyspa kiritimati"
       ]
     },
     {
@@ -5338,13 +4636,16 @@
       "id": "blef-03",
       "category": "Sylwester",
       "difficulty": "średnie",
-      "factWithBlank": "W Danii na Nowy Rok tradycyjnie tłucze się ___ pod drzwiami bliskich osób.",
+      "factWithBlank": "W Danii na Nowy Rok tradycyjnie rzuca się ___ o drzwi bliskich osób.",
       "correctAnswer": "talerze",
       "explanation": "Rozbite talerze i naczynia pod drzwiami mają przynosić szczęście i pokazywać, że ma się wielu przyjaciół.",
       "aliases": [
         "talerze",
         "naczynia",
-        "talerzy"
+        "talerzy",
+        "stare talerze",
+        "porcelane",
+        "szklo"
       ]
     },
     {
@@ -5368,7 +4669,10 @@
       "aliases": [
         "bialo",
         "bialy",
-        "kolor bialy"
+        "kolor bialy",
+        "biel",
+        "na bialo",
+        "kolorze bialym"
       ]
     },
     {
@@ -5389,10 +4693,13 @@
       "difficulty": "trudne",
       "factWithBlank": "W Grecji na Nowy Rok wiesza się ___ jako symbol szczęścia i odrodzenia.",
       "correctAnswer": "cebulę",
-      "explanation": "Cebula wieszana na drzwiach ma symbolizować odrodzenie i szczęście w nowym roku.",
+      "explanation": "Wiesza się cebulę morską (cebulicę), roślinę z gatunku Drimia maritima; ma symbolizować odrodzenie i szczęście w nowym roku.",
       "aliases": [
         "cebule",
-        "cebula"
+        "cebula",
+        "kremmida",
+        "cebule morska",
+        "cebulice"
       ]
     },
     {
@@ -5417,7 +4724,9 @@
       "aliases": [
         "ano viejo",
         "monigotes",
-        "kukly"
+        "monigote",
+        "anos viejos",
+        "stary rok"
       ]
     },
     {
@@ -5426,7 +4735,7 @@
       "difficulty": "trudne",
       "factWithBlank": "W Finlandii w Sylwestra wróży się z lanego ___ wlewanego do zimnej wody.",
       "correctAnswer": "cyny",
-      "explanation": "Kształt zastygłej cyny ma zapowiadać wydarzenia nadchodzącego roku.",
+      "explanation": "Kształt zastygłej cyny ma zapowiadać wydarzenia nadchodzącego roku (dawniej stop z ołowiem, dziś cyna bez ołowiu).",
       "aliases": [
         "cyny",
         "cyna"
@@ -5438,7 +4747,7 @@
       "difficulty": "łatwe",
       "factWithBlank": "Chiński Nowy Rok księżycowy może wypadać w styczniu albo ___.",
       "correctAnswer": "lutym",
-      "explanation": "Data zależy od kalendarza księżycowo-słonecznego, więc wypada między końcem stycznia a lutym.",
+      "explanation": "Data zależy od kalendarza księżycowo-słonecznego, więc chiński Nowy Rok wypada między 21 stycznia a 20 lutego.",
       "aliases": [
         "lutym",
         "luty"
@@ -5453,7 +4762,9 @@
       "explanation": "Reforma kalendarza z 1582 roku nosi nazwę od papieża Grzegorza XIII.",
       "aliases": [
         "grzegorz xiii",
-        "grzegorz 13"
+        "grzegorz 13",
+        "grzegorz trzynasty",
+        "papiez grzegorz xiii"
       ]
     },
     {
@@ -5472,7 +4783,7 @@
       "id": "blef-14",
       "category": "Sylwester",
       "difficulty": "trudne",
-      "factWithBlank": "Nazwa miesiąca stycznia pochodzi od rzymskiego boga ___.",
+      "factWithBlank": "Łacińska nazwa stycznia, Ianuarius, pochodzi od rzymskiego boga ___.",
       "correctAnswer": "Janusa",
       "explanation": "Janus był bogiem początków i przejść, przedstawianym z dwiema twarzami.",
       "aliases": [
@@ -5489,7 +4800,10 @@
       "explanation": "Sydney Harbour Bridge jest centralnym punktem tamtejszego pokazu fajerwerków.",
       "aliases": [
         "harbour bridge",
-        "sydney harbour bridge"
+        "sydney harbour bridge",
+        "most harbour",
+        "sydney harbour",
+        "most sydney harbour bridge"
       ]
     },
     {
@@ -5502,7 +4816,9 @@
       "aliases": [
         "kule",
         "kula",
-        "krysztalowa kule"
+        "krysztalowa kule",
+        "krysztalowa kula",
+        "swiecaca kule"
       ]
     },
     {
@@ -5527,20 +4843,22 @@
       "aliases": [
         "ludzkich",
         "czlowieka",
-        "ludzi"
+        "ludzi",
+        "ludzkie",
+        "odciskow czlowieka"
       ]
     },
     {
       "id": "blef-19",
       "category": "Ciekawostki",
       "difficulty": "średnie",
-      "factWithBlank": "Miód znaleziony w starożytnych grobowcach egipskich po tysiącach lat nadal nadawał się do ___.",
-      "correctAnswer": "jedzenia",
-      "explanation": "Niska zawartość wody i kwasowość sprawiają, że miód bardzo długo się nie psuje.",
+      "factWithBlank": "Miód należy do produktów, które przy szczelnym przechowywaniu bardzo długo się nie ___.",
+      "correctAnswer": "psują",
+      "explanation": "Niska zawartość wody, kwasowość i właściwości chemiczne miodu sprawiają, że bakterie prawie się w nim nie rozwijają.",
       "aliases": [
-        "jedzenia",
-        "spozycia",
-        "spozywania"
+        "psuja",
+        "psuje",
+        "zepsuja"
       ]
     },
     {
@@ -5552,7 +4870,9 @@
       "explanation": "W botanice jagoda to owoc powstający z zalążni jednego kwiatu; truskawka tego warunku nie spełnia.",
       "aliases": [
         "nie jest jagoda",
-        "nie"
+        "nie jagoda",
+        "to nie jagoda",
+        "nie jest prawdziwa jagoda"
       ]
     },
     {
@@ -5564,7 +4884,10 @@
       "explanation": "Rekiny pojawiły się setki milionów lat temu, przed pierwszymi drzewami.",
       "aliases": [
         "drzewa",
-        "drzew"
+        "drzew",
+        "dinozaury",
+        "ssaki",
+        "ptaki"
       ]
     },
     {
@@ -5576,7 +4899,9 @@
       "explanation": "Dokładniej to około 8 minut i 20 sekund.",
       "aliases": [
         "8",
-        "osiem"
+        "osiem",
+        "8,3",
+        "8.3"
       ]
     },
     {
@@ -5594,12 +4919,14 @@
       "id": "blef-24",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
-      "factWithBlank": "Nietoperze są jedynymi ssakami zdolnymi do prawdziwego, napędzanego ___.",
+      "factWithBlank": "Nietoperze są jedynymi ssakami zdolnymi do prawdziwego, aktywnego ___.",
       "correctAnswer": "lotu",
       "explanation": "Inne ssaki potrafią co najwyżej szybować, np. polatuchy.",
       "aliases": [
         "lotu",
-        "latania"
+        "latania",
+        "lot",
+        "aktywnego lotu"
       ]
     },
     {
@@ -5608,10 +4935,12 @@
       "difficulty": "średnie",
       "factWithBlank": "Wbrew popularnemu mitowi Wielki Mur Chiński nie jest widoczny gołym okiem z ___.",
       "correctAnswer": "orbity",
-      "explanation": "Astronauci potwierdzają, że gołym okiem z orbity muru nie widać.",
+      "explanation": "Gołym okiem z orbity muru zasadniczo nie widać (NASA); widać go co najwyżej na zdjęciach teleobiektywem.",
       "aliases": [
         "orbity",
-        "kosmosu"
+        "kosmosu",
+        "przestrzeni kosmicznej",
+        "ksiezyca"
       ]
     },
     {
@@ -5624,7 +4953,9 @@
       "aliases": [
         "3,8",
         "3.8",
-        "38 milimetra"
+        "38 milimetrow",
+        "38 mm",
+        "trzy przecinek osiem"
       ]
     },
     {
@@ -5644,11 +4975,13 @@
       "difficulty": "średnie",
       "factWithBlank": "Wombat robi kupę w kształcie ___.",
       "correctAnswer": "sześcianów",
-      "explanation": "Kostkowaty kształt odchodów wombata pomaga mu znaczyć teren.",
+      "explanation": "Przypuszcza się, że kostki nie staczają się z kamieni i kłód, na których wombat znaczy teren.",
       "aliases": [
         "szescianow",
         "kostek",
-        "szescianu"
+        "szescianu",
+        "szesciany",
+        "kostki"
       ]
     },
     {
@@ -5660,7 +4993,9 @@
       "explanation": "Receptory smaku motyli znajdują się na odnóżach.",
       "aliases": [
         "nog",
-        "stop"
+        "stop",
+        "odnozy",
+        "nogami"
       ]
     },
     {
@@ -5679,7 +5014,7 @@
       "id": "blef-31",
       "category": "Polskie memy",
       "difficulty": "średnie",
-      "factWithBlank": "Słynne zdanie o świstaku, który siedzi i zawija je w sreberka, pochodzi z reklamy czekolady ___.",
+      "factWithBlank": "Słynne zdanie o świstaku, który siedzi i zawija je w te sreberka, pochodzi z reklamy czekolady ___.",
       "correctAnswer": "Milka",
       "explanation": "To cytat z polskiej reklamy Milki, który wszedł do języka memów.",
       "aliases": [
@@ -5692,7 +5027,7 @@
       "difficulty": "średnie",
       "factWithBlank": "Zdanie „Ciemność, widzę ciemność” pochodzi z polskiego filmu ___.",
       "correctAnswer": "Seksmisja",
-      "explanation": "To kultowa kwestia z komedii Juliusza Machulskiego z 1984 roku.",
+      "explanation": "To kultowa kwestia z komedii Juliusza Machulskiego (produkcja 1983, premiera 1984).",
       "aliases": [
         "seksmisja"
       ]
@@ -5701,24 +5036,32 @@
       "id": "blef-33",
       "category": "Polskie memy",
       "difficulty": "łatwe",
-      "factWithBlank": "Memowy Janusz biznesu nosi sandały i obowiązkowo ___.",
+      "factWithBlank": "Memowy typowy Janusz nosi sandały i obowiązkowo ___.",
       "correctAnswer": "skarpety",
       "explanation": "To stereotypowy, memowy wizerunek, a nie opis prawdziwych ludzi.",
       "aliases": [
         "skarpety",
-        "skarpetki"
+        "skarpetki",
+        "biale skarpety",
+        "biale skarpetki"
       ]
     },
     {
       "id": "blef-34",
       "category": "Polskie memy",
       "difficulty": "łatwe",
-      "factWithBlank": "W polskim slangu suchar to żart, który jest celowo ___.",
+      "factWithBlank": "W polskim slangu suchar to żart, który jest ___.",
       "correctAnswer": "słaby",
       "explanation": "Suchar ma być tak nieśmieszny, że aż śmieszny.",
       "aliases": [
         "slaby",
-        "niesmieszny"
+        "niesmieszny",
+        "kiepski",
+        "zenujacy",
+        "suchy",
+        "marny",
+        "banalny",
+        "nieudany"
       ]
     },
     {
@@ -5730,7 +5073,10 @@
       "explanation": "Słowo beka weszło do slangu jako określenie ubawu.",
       "aliases": [
         "smiesznego",
-        "smieszne"
+        "smieszne",
+        "zabawnego",
+        "zabawne",
+        "komicznego"
       ]
     },
     {
@@ -5748,9 +5094,9 @@
       "id": "blef-37",
       "category": "Influencerzy",
       "difficulty": "trudne",
-      "factWithBlank": "Chińska wersja TikToka nazywa się ___.",
+      "factWithBlank": "Chiński odpowiednik TikToka nazywa się ___.",
       "correctAnswer": "Douyin",
-      "explanation": "Douyin i TikTok to bliźniacze aplikacje tego samego właściciela, działające na różnych rynkach.",
+      "explanation": "Douyin i TikTok to bliźniacze aplikacje tego samego właściciela, działające na różnych rynkach; Douyin powstał pierwszy (2016), TikTok rok później.",
       "aliases": [
         "douyin"
       ]
@@ -5771,7 +5117,7 @@
       "category": "Influencerzy",
       "difficulty": "średnie",
       "factWithBlank": "Pierwszy film opublikowany na YouTube nosi tytuł „Me at the ___”.",
-      "correctAnswer": "Zoo",
+      "correctAnswer": "zoo",
       "explanation": "Film z zoo w San Diego opublikował współzałożyciel serwisu Jawed Karim.",
       "aliases": [
         "zoo"
@@ -5786,8 +5132,7 @@
       "explanation": "Propozycję używania znaku # zgłosił Chris Messina w 2007 roku na Twitterze, dziś X.",
       "aliases": [
         "twitter",
-        "twitterze",
-        "x"
+        "twitterze"
       ]
     }
   ],
@@ -5795,25 +5140,16 @@
     {
       "id": "para-01",
       "category": "Sylwester",
-      "prompt": "O której godzinie tak naprawdę zaczyna się dla was Sylwester?",
+      "prompt": "O której zaczyna się dla was sylwester: 18, 20 czy 22?",
       "tags": [
         "czas",
         "start"
       ]
     },
     {
-      "id": "para-02",
-      "category": "Sylwester",
-      "prompt": "Co robicie w pierwszych 10 sekundach nowego roku?",
-      "tags": [
-        "północ",
-        "rytuał"
-      ]
-    },
-    {
       "id": "para-03",
       "category": "Sylwester",
-      "prompt": "Jakie postanowienie noworoczne wasza para złamie najszybciej?",
+      "prompt": "Dieta, siłownia czy oszczędzanie — co złamiecie najszybciej?",
       "tags": [
         "postanowienia",
         "absurd"
@@ -5831,7 +5167,7 @@
     {
       "id": "para-05",
       "category": "Sylwester",
-      "prompt": "Gdzie chcielibyście spędzić następnego Sylwestra?",
+      "prompt": "Gdzie chcielibyście spędzić następnego sylwestra: w domu, w mieście, w górach czy za granicą?",
       "tags": [
         "podróże",
         "marzenia"
@@ -5840,25 +5176,16 @@
     {
       "id": "para-06",
       "category": "Sylwester",
-      "prompt": "Kto z was pierwszy zasypia po północy?",
+      "prompt": "Kto z was zasypia jako pierwsza osoba po północy?",
       "tags": [
         "sen",
         "para"
       ]
     },
     {
-      "id": "para-07",
-      "category": "Sylwester",
-      "prompt": "Jaka piosenka musi polecieć w Sylwestra?",
-      "tags": [
-        "muzyka",
-        "klasyki"
-      ]
-    },
-    {
       "id": "para-08",
       "category": "Sylwester",
-      "prompt": "Co jest gorsze: kac 1 stycznia czy sprzątanie confetti?",
+      "prompt": "Co jest gorsze: kac 1 stycznia czy sprzątanie konfetti?",
       "tags": [
         "rano",
         "sprzątanie"
@@ -5867,25 +5194,16 @@
     {
       "id": "para-09",
       "category": "Impreza",
-      "prompt": "Kto z was częściej mówi: jeszcze jeden drink i idziemy?",
+      "prompt": "Kto z was częściej mówi: „jeszcze jeden drink i idziemy”?",
       "tags": [
         "picie",
         "para"
       ]
     },
     {
-      "id": "para-10",
-      "category": "Impreza",
-      "prompt": "Co zniknie ze stołu jako pierwsze?",
-      "tags": [
-        "jedzenie",
-        "stół"
-      ]
-    },
-    {
       "id": "para-11",
       "category": "Impreza",
-      "prompt": "Kto z was tańczy pierwszy, gdy nikt nie patrzy?",
+      "prompt": "Kto z was zaczyna tańczyć jako pierwsza osoba, gdy nikt nie patrzy?",
       "tags": [
         "taniec",
         "para"
@@ -5894,7 +5212,7 @@
     {
       "id": "para-12",
       "category": "Impreza",
-      "prompt": "Jaki jest wasz idealny koniec imprezy?",
+      "prompt": "Wasz idealny koniec imprezy: tańce do rana, kebab o świcie czy spać przed 2?",
       "tags": [
         "koniec",
         "noc"
@@ -5912,7 +5230,7 @@
     {
       "id": "para-14",
       "category": "Impreza",
-      "prompt": "Co robicie, gdy impreza robi się nudna?",
+      "prompt": "Co robicie, gdy impreza robi się nudna: wychodzicie, zmieniacie muzykę czy zamawiacie jedzenie?",
       "tags": [
         "nuda",
         "plan"
@@ -5930,25 +5248,16 @@
     {
       "id": "para-16",
       "category": "Impreza",
-      "prompt": "Jaka przekąska ratuje każdą imprezę?",
+      "prompt": "Chipsy, pizza czy paluszki — co ratuje każdą imprezę?",
       "tags": [
         "przekąski",
         "klasyki"
       ]
     },
     {
-      "id": "para-17",
-      "category": "Bydgoszcz",
-      "prompt": "Gdzie w Bydgoszczy poszlibyście na spacer po imprezie?",
-      "tags": [
-        "spacer",
-        "miasto"
-      ]
-    },
-    {
       "id": "para-18",
       "category": "Bydgoszcz",
-      "prompt": "Co w Bydgoszczy pokazalibyście gościowi jako pierwsze?",
+      "prompt": "Łuczniczka, Wyspa Młyńska czy Stary Rynek — co w Bydgoszczy pokazalibyście gościowi jako pierwsze?",
       "tags": [
         "miasto",
         "goście"
@@ -5964,18 +5273,9 @@
       ]
     },
     {
-      "id": "para-20",
-      "category": "Bydgoszcz",
-      "prompt": "Gdzie w Bydgoszczy najłatwiej zgubić znajomych?",
-      "tags": [
-        "miasto",
-        "absurd"
-      ]
-    },
-    {
       "id": "para-21",
       "category": "Ciekawostki",
-      "prompt": "Gdybyście mogli mieć jedną supermoc tylko na Sylwestra, jaka by to była?",
+      "prompt": "Teleportacja, cofanie czasu, niewidzialność czy czytanie w myślach — którą supermoc wybieracie tylko na sylwestra?",
       "tags": [
         "supermoc",
         "absurd"
@@ -5984,37 +5284,19 @@
     {
       "id": "para-22",
       "category": "Ciekawostki",
-      "prompt": "Które zwierzę najbardziej przypomina was po imprezie?",
+      "prompt": "Kot, sowa, leniwiec czy wombat — które zwierzę najbardziej przypomina was po imprezie?",
       "tags": [
         "zwierzęta",
         "absurd"
       ]
     },
     {
-      "id": "para-23",
-      "category": "Ciekawostki",
-      "prompt": "W jakim kraju chcielibyście przywitać Nowy Rok?",
-      "tags": [
-        "podróże",
-        "świat"
-      ]
-    },
-    {
       "id": "para-24",
       "category": "Ciekawostki",
-      "prompt": "Co wzięlibyście na bezludną wyspę z sylwestrowego stołu?",
+      "prompt": "Szampan, przekąski czy ładowarka — co zabieracie na bezludną wyspę z sylwestrowego stołu?",
       "tags": [
         "stół",
         "absurd"
-      ]
-    },
-    {
-      "id": "para-25",
-      "category": "Influencerzy",
-      "prompt": "Kto z was częściej kupuje coś po rolce w internecie?",
-      "tags": [
-        "zakupy",
-        "internet"
       ]
     },
     {
@@ -6029,7 +5311,7 @@
     {
       "id": "para-27",
       "category": "Influencerzy",
-      "prompt": "Jaki tekst influencera najbardziej was irytuje?",
+      "prompt": "Który tekst influencera irytuje was najbardziej: „Kochani…”, „Link w bio” czy „To nie współpraca”?",
       "tags": [
         "teksty",
         "internet"
@@ -6038,91 +5320,28 @@
     {
       "id": "para-28",
       "category": "Influencerzy",
-      "prompt": "Kto z was lepiej udawałby influencera?",
+      "prompt": "Kto z was lepiej udaje influencera?",
       "tags": [
         "udawanie",
         "para"
       ]
     },
     {
-      "id": "para-29",
-      "category": "Polskie memy",
-      "prompt": "Co babcia powiedziałaby o waszej sylwestrowej kolacji?",
-      "tags": [
-        "babcia",
-        "jedzenie"
-      ]
-    },
-    {
       "id": "para-30",
       "category": "Polskie memy",
-      "prompt": "Jakie zdanie najczęściej pada w waszym domu przed wyjściem?",
+      "prompt": "Co pada najczęściej w waszym domu przed wyjściem: „Masz klucze?”, „Jeszcze 5 minut” czy „Zamknij drzwi”?",
       "tags": [
         "dom",
         "teksty"
       ]
     },
     {
-      "id": "para-31",
-      "category": "Polskie memy",
-      "prompt": "Co zawsze macie w szufladzie z napisem: przyda się?",
-      "tags": [
-        "szuflada",
-        "dom"
-      ]
-    },
-    {
-      "id": "para-32",
-      "category": "Polskie memy",
-      "prompt": "Kiedy ostatnio powiedzieliście: jakoś to będzie?",
-      "tags": [
-        "teksty",
-        "absurd"
-      ]
-    },
-    {
-      "id": "para-33",
-      "category": "Polskie memy",
-      "prompt": "Co Polacy robią, gdy widzą dużą promocję?",
-      "tags": [
-        "zakupy",
-        "absurd"
-      ]
-    },
-    {
-      "id": "para-34",
-      "category": "Polskie memy",
-      "prompt": "Jaki mem najlepiej opisuje waszą dwójkę?",
-      "tags": [
-        "memy",
-        "para"
-      ]
-    },
-    {
       "id": "para-35",
       "category": "Wiedza ogólna",
-      "prompt": "Jaka stolica Europy brzmi najładniej?",
+      "prompt": "Paryż, Rzym, Lizbona czy Ateny — która stolica Europy brzmi najładniej?",
       "tags": [
         "geografia",
         "stolice"
-      ]
-    },
-    {
-      "id": "para-36",
-      "category": "Wiedza ogólna",
-      "prompt": "Która planeta byłaby najgorsza na Sylwestra?",
-      "tags": [
-        "kosmos",
-        "absurd"
-      ]
-    },
-    {
-      "id": "para-37",
-      "category": "Wiedza ogólna",
-      "prompt": "Jaki instrument najbardziej przeszkadza sąsiadom?",
-      "tags": [
-        "muzyka",
-        "sąsiedzi"
       ]
     },
     {
@@ -6137,7 +5356,7 @@
     {
       "id": "para-39",
       "category": "Wiedza ogólna",
-      "prompt": "Jakie zwierzę chcielibyście mieć przez jeden dzień?",
+      "prompt": "Pies, kot, koń czy panda — które zwierzę chcielibyście mieć przez jeden dzień?",
       "tags": [
         "zwierzęta",
         "absurd"
@@ -6146,7 +5365,7 @@
     {
       "id": "para-40",
       "category": "Wiedza ogólna",
-      "prompt": "Jaki język chcielibyście znać od jutra?",
+      "prompt": "Angielski, hiszpański, włoski czy japoński — który język chcielibyście znać od jutra?",
       "tags": [
         "języki",
         "marzenia"

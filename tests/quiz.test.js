@@ -29,10 +29,10 @@ test('import JSON: obiekty i tablice, mało błędnych odpowiedzi uzupełnia', (
   const j = Q.importuj('[{"q":"2+2?","ok":"4","zle":["3","5","6"],"w":"proste"},["Kolor nieba?","niebieski","zielony","czerwony","żółty"],{"q":"x"}]');
   assert.equal(j.pytania.length, 2); assert.equal(j.pytania[1].zle.length, 3); assert.equal(j.bledy.length, 1); assert.equal(Q.importuj('{zepsute').bledy[0], 'niepoprawny JSON');
 });
-test('baza: 200 pytań z bazy, sekcje zgodne z JSON-em i wygenerowany plik aktualny', () => {
+test('baza: pytania z bazy, sekcje zgodne z JSON-em i wygenerowany plik aktualny', () => {
   const fs = require('fs'), j = JSON.parse(fs.readFileSync(__dirname + '/../dane/baza-pytan.json', 'utf8')), B = require('../dane/baza-pytan.js');
-  assert.deepEqual(B, j); assert.equal(PYTANIA.filter(x => x.id).length, 200); assert.ok(PYTANIA.filter(x => x.id).every(x => x.sek > 0));
-  assert.equal(require('../gry/blef-fakty.js').length, 40); assert.equal(require('../gry/para-pytania.js').filter(x => j.zgodnoscPar.some(z => z.prompt === x)).length, 40);
+  assert.deepEqual(B, j); assert.equal(PYTANIA.filter(x => x.id).length, j.quiz.length); assert.ok(PYTANIA.filter(x => x.id).every(x => x.sek > 0));
+  assert.equal(require('../gry/blef-fakty.js').length, j.blef.length); assert.equal(require('../gry/para-pytania.js').filter(x => j.zgodnoscPar.some(z => z.prompt === x)).length, j.zgodnoscPar.length);
 });
 test('losowanie: mieszanka 40/40/20 i filtr trudności', () => {
   const l = n => Math.floor(Math.random() * n), u = [], w = Q.losuj(PYTANIA, ['Sylwester', 'Ciekawostki', 'Influencerzy', 'Polskie memy'], 10, u, l, true), t = d => w.filter(i => PYTANIA[i].t === d).length;
