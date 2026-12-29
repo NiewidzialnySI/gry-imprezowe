@@ -63,3 +63,26 @@
         return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, p.q), p.w && lead(p.w)), kafle(p, 'wynik', true, p.k, ile.map(x => x + ' os.')),
           el('ol', { class: 'ranking maly' }, rank.map(id => { const z = Q.zmiana(r, id); return el('li', {}, el('b', {}, `${Q.miejsce(r, id)}. ${a.im(id)}`), el('span', {}, r.suma[id]), el('small', {}, (r.wyn[id].ok ? `+${r.wyn[id].pkt}` : '0') + (z > 0 ? ` ↑${z}` : z < 0 ? ` ↓${-z}` : '') + (r.seria[id] > 1 ? ` · 🔥 seria ${r.seria[id]}` : ''))); })),
           el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.pyt.length ? 'Podium' : 'Następne pytanie', () => { dalej(S, a); a.zmiana(); }))]; }
+      const max = Math.max(1, r.suma[rank[0]]), podium = [rank[1], rank[0], rank[2]].filter(Boolean), zwyciezcy = r.gracze.filter(id => r.suma[id] === r.suma[rank[0]]);
+      const st = id => r.stat?.[id] || { ok: 0, maxSeria: 0, naj: null };
+      const odznaka = (nazwa, wart, fmt) => { const w = r.gracze.map(id => [id, wart(st(id))]).filter(([, v]) => v != null && v > 0); if (!w.length) return null; const m = Math.max(...w.map(([, v]) => v)); return `${nazwa}: ${w.filter(([, v]) => v === m).map(([id]) => a.im(id)).join(', ')} (${fmt(m)})`; };
+      const odznaki = [odznaka('🔥 Najdłuższa seria', x => x.maxSeria, v => v + ' z rzędu'), odznaka('🎯 Najwięcej poprawnych', x => x.ok, v => v + ' odp.'), (() => { const w = r.gracze.filter(id => st(id).naj != null); if (!w.length) return null; const m = Math.min(...w.map(id => st(id).naj)); return `⚡ Najszybsza odpowiedź: ${w.filter(id => st(id).naj === m).map(id => a.im(id)).join(', ')} (${(m / 1000).toFixed(1).replace('.', ',')} s)`; })()].filter(Boolean);
+      return [el('div', { class: 'glowa' }, el('h1', {}, zwyciezcy.length > 1 ? `Remis na szczycie: ${zwyciezcy.map(id => a.im(id)).join(' i ')}` : `Wygrywa ${a.im(rank[0])}`)), el('div', { class: 'slupki podium' }, podium.map(i => el('div', { class: Q.miejsce(r, i) === 1 ? 'top' : '' }, stworek(S.gracze[i]), el('span', { class: 'slup', style: `--h:${r.suma[i] / max}` }, Q.miejsce(r, i)), el('b', { class: 'im' }, a.im(i)), el('small', {}, r.suma[i] + ' pkt')))),
+        rank.length > 3 ? el('p', { class: 'lead' }, rank.slice(3).map(i => `${Q.miejsce(r, i)}. ${a.im(i)} (${r.suma[i]})`).join('   ')) : null,
+        odznaki.length ? el('p', { class: 'lead' }, odznaki.join('   ·   ')) : null,
+        el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
+    },
+    telefon(v, a) {
+      if (v.faza === 'czyta') return [el('div', { class: 'zegar', id: 'zegar' }, minuty(a.koniecCzasu)), el('h1', {}, 'Czytaj pytanie'), el('p', {}, 'Pytanie jest na telewizorze. Odliczanie ruszy za chwilę.' + (v.final ? ' Finał: podwójne punkty!' : '')), el('div', { class: 'kahoot tel czyta' }, Array.from({ length: v.ile }, (_, i) => el('button', { type: 'button', class: 'ka k' + i, disabled: true, 'aria-label': Q.NAZWY[i] + (v.opcje ? ': ' + v.opcje[i] : '') }, el('span', { class: 'ksz', 'aria-hidden': 'true' }, Q.KSZTALTY[i]), v.opcje && el('b', {}, v.opcje[i]))))];
+      if (v.faza === 'pyt') {
+        const zegar = el('div', { class: 'zegar', id: 'zegar' }, minuty(a.koniecCzasu));
+        if (v.moj != null) return [el('h1', {}, 'Wysłane'), el('div', { class: 'wyb k' + v.moj }, el('span', { class: 'ksz' }, Q.KSZTALTY[v.moj]), v.opcje && el('b', {}, v.opcje[v.moj])), el('p', {}, 'Czekamy na resztę.')];
+        return [zegar, el('div', { class: 'kahoot tel' }, Array.from({ length: v.ile }, (_, i) => el('button', { type: 'button', class: 'ka k' + i, 'aria-label': Q.NAZWY[i] + (v.opcje ? ': ' + v.opcje[i] : ''), onclick: e => { e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.disabled = true); a.pewnie({ typ: 'odp', i }, x => x.moj != null || x.faza !== 'pyt'); } }, el('span', { class: 'ksz', 'aria-hidden': 'true' }, Q.KSZTALTY[i]), v.opcje && el('b', {}, v.opcje[i]))))];
+      }
+      if (v.faza === 'sedzia') return [el('h1', {}, 'Host rozstrzyga'), el('p', {}, 'Chwila…')];
+      if (v.faza === 'wynik') return [el('p', { class: v.ok ? 'wygr' : '' }, v.ok ? 'Dobrze!' : v.odp == null ? 'Brak odpowiedzi' : 'Źle'), el('h1', {}, v.ok ? `+${v.pkt}` : '0'), !v.ok && v.poprawna != null && el('p', {}, `Poprawna: ${Q.KSZTALTY[v.poprawna]}${v.poprawnaTekst ? ' ' + v.poprawnaTekst : ''}`), v.seria > 1 && el('p', {}, `🔥 Seria: ${v.seria}`), v.zm > 0 && el('p', { class: 'wygr' }, `Awans o ${v.zm} ${v.zm === 1 ? 'miejsce' : 'miejsca'}!`), el('p', {}, `Miejsce ${v.miejsce}${v.zm < 0 ? ' ↓' + -v.zm : ''}, razem ${v.suma}`)];
+      return [el('h1', {}, `Miejsce ${v.miejsce}`), el('p', {}, `${v.suma} pkt`), a.nastepna()];
+    },
+    bot(S, id) { const r = S.runda; if (r.faza === 'pyt' && !r.odp[id] && r.gracze.includes(id) && Math.random() < .25) return { typ: 'odp', kol: r.kol, i: Math.random() < .6 ? r.pyt[r.kol].k ?? 0 : los(r.pyt[r.kol].opcje.length) }; return null; },
+  };
+})();
