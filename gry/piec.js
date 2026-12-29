@@ -50,7 +50,7 @@
 
   GRY.piec = {
     nazwa: '5 sekund', opis: 'Trzy odpowiedzi w pięć sekund. Ekipa głosuje, ostatni z życiem wygrywa', min: 4,
-    jak: ['Aktywny gracz naciska START. Kategoria pokazuje się na ekranie i jest czytana na głos z nagrania, a 5 sekund na trzy odpowiedzi rusza dopiero po przeczytaniu.', 'Głosują wszyscy poza aktywnym i partnerem, także odpadli jako widzowie. Większość wygrywa, remis rozstrzyga host (bez decyzji przez 30 sekund: niezaliczone).', 'Zaliczone: aktywny wskazuje następnego. Niezaliczone: traci życie, a następnego wskazuje host. Wygrywa ostatni z życiem.', 'Karty specjalne: współpraca i podwójne ryzyko to 6 odpowiedzi w 10 sekund, zamiana oddaje turę innej osobie, a kradzież życia po sukcesie pozwala zabrać życie zamiast wskazywać następnego.'],
+    jak: ['Aktywny gracz naciska START, słucha kategorii i ma 5 sekund na trzy odpowiedzi.', 'Reszta głosuje: zaliczone czy nie. Większość wygrywa, remis rozstrzyga host.', 'Zaliczone: wskazujesz następnego. Niezaliczone: tracisz życie. Wygrywa ostatni z życiem.', 'Karty specjalne: 6 odpowiedzi w 10 sekund, zamiana tury albo kradzież życia.'],
     rycina: () => [stworek(5), stworek(2, 'out'), stworek(8)],
     nowy: () => ({ nr: 0, runda: null, zycia: 3, karty: true, dzwiek: true, czyta: true }),
     ustawienia: (S, a) => (A = a, [a.wybor(S, 'zycia', 'Życia na start', [[1, '1'], [3, '3'], [5, '5']]), a.wybor(S, 'karty', 'Karty specjalne', [[true, 'tak'], [false, 'nie']]), a.wybor(S, 'czyta', 'Czytanie polecenia na głos', [[true, 'tak'], [false, 'nie']]), a.wybor(S, 'dzwiek', 'Dźwięk odliczania', [[true, 'tak'], [false, 'nie']]), el('p', { class: 'mini' }, `Minimum 4 graczy, najlepiej 4–6.`)]),

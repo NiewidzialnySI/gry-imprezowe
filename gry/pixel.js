@@ -32,7 +32,7 @@
     tik(S, a) {
       A = a || A; const r = S.runda, t = Date.now(); if (!r) return false;
       if (r.faza === 'obraz') {
-        const cv = document.getElementById('pxc'); if (cv) { const e = P.etap(t - r.start, r.T); if (cv.dataset.e !== String(e)) { cv.dataset.e = e; maluj(cv, r.obrazy[r.kol], P.ROZ[e]); const w = document.getElementById('pxetap'); if (w) w.textContent = `Wyraźność ${e + 1}/${P.ROZ.length} · teraz ${P.punktyEtap(e)} pkt`; } }
+        const cv = document.getElementById('pxc'); if (cv) { const e = P.etap(t - r.start, r.T); if (cv.dataset.e !== String(e)) { cv.dataset.e = e; maluj(cv, r.obrazy[r.kol], P.ROZ[e]); const w = document.getElementById('pxetap'); if (w) w.textContent = `Etap ${e + 1}/${P.ROZ.length} · ${P.punktyEtap(e)} pkt`; } }
       } else if (r.faza === 'wynik' && !r.reczny && t - (r.wynikOd ||= t) > 9000) { P.nastepny(r, t); r.wynikOd = 0; if (r.faza === 'koniec') {} return true; }
       return false;
     },
@@ -50,7 +50,7 @@
       const ob = (i, res) => { const cv = el('canvas', { id: 'pxc', class: 'pxc', width: 512, height: 512, role: 'img', 'aria-label': 'Obraz do odgadnięcia' }); maluj(cv, i, res); return cv; };
       if (r.faza === 'obraz') { const t = Date.now(), e = P.etap(t - r.start, r.T), ocz = [...new Set(r.odrzucone.filter(x => !r.wyn[x.id]).map(x => x.id))];
         const cv = ob(r.obrazy[r.kol], P.ROZ[e]); cv.dataset.e = e;
-        return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar pxetap', id: 'pxetap' }, `Wyraźność ${e + 1}/${P.ROZ.length} · teraz ${P.punktyEtap(e)} pkt`), el('div', {}, el('h1', {}, 'Co to jest?'), lead('Obraz wyostrza się etapami. Wpisz na telefonie — bez limitu czasu.'))),
+        return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar pxetap', id: 'pxetap' }, `Etap ${e + 1}/${P.ROZ.length} · ${P.punktyEtap(e)} pkt`), el('div', {}, el('h1', {}, 'Co to jest?'), lead('Obraz wyostrza się etapami. Wpisz na telefonie — bez limitu czasu.'))),
           el('div', { class: 'pixel' }, cv, ekipa()),
           // Host może zaliczyć próbę, ale treść cudzych prób nie pokazuje się na telewizorze.
           el('div', { class: 'dol' }, a.link('Pomiń obraz', () => { koniecRundy(S, a); a.zmiana(); }),

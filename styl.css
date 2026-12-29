@@ -595,3 +595,14 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .lewa:has(>.ustawienia)>.ustawienia summary{padding:clamp(6px,1.3vh,14px) 0}
 .lewa:has(>.ustawienia)>.ustawienia>*:last-child{border-bottom:0}
 }
+
+/* Przyciski drugorzędne na scenie TV: obrys zamiast małych podkreślonych linków. */
+.gra .scena .link{display:inline-block;border:3px solid currentColor;padding:8px 16px;text-decoration:none;font-weight:700;font-size:clamp(16px,1.25vw,21px)!important;line-height:1.2;background:transparent}
+.gra .scena .link:hover:not(:disabled){background:var(--papier);color:var(--tusz)}
+.gra .scena .link:disabled{opacity:.45}
+.ekran .zegar.pxetap{font-size:min(clamp(24px,2.8vw,44px),6vh);max-width:none}
+/* Teleturniej: odpowiedzi nie dają się ścisnąć, stworki oddają miejsce. */
+[data-gra=teleturniej] .scena .kahoot{flex:none}
+[data-gra=teleturniej] .scena .kahoot .ka{min-height:clamp(52px,8.5vh,84px);flex:none}
+[data-gra=teleturniej] .scena .ekipa .stworek{height:clamp(56px,11vh,100px)}
+[data-gra=teleturniej] .scena .pyt{font-size:clamp(22px,min(2.8vw,5vh),40px)}
