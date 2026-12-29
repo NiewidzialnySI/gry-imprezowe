@@ -151,6 +151,7 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 
 /* Quiz: cztery kolory i kształty */
 [data-gra=quiz]{--tlo:#19b36b;--grunt:#17130f;--napis:#17130f;--akc:#17130f;--na:#fffdf5}[data-gra=quiz] .duzy{background:var(--tusz);color:var(--papier)}[data-gra=quiz] .podloga{color:var(--papier)}
+[data-gra=quiz] .kahoot.czyta{opacity:.72}[data-gra=quiz] .kahoot.tel.czyta{min-height:44dvh}[data-gra=quiz] .ka b{overflow-wrap:anywhere}[data-gra=quiz] .kahoot.tel .ka{overflow-wrap:anywhere}[data-gra=quiz] .ka:disabled{opacity:.85}
 .kahoot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.4vw,22px);align-content:center}.ka{display:flex;align-items:center;gap:14px;border:var(--k);padding:clamp(10px,1.8vh,24px) clamp(14px,1.6vw,26px);color:var(--papier);font:400 clamp(20px,2.6vw,46px)/1.1 Dela;min-height:clamp(70px,16vh,170px);text-align:left}
 .ka b{font:inherit}.ka small{font:700 .5em Onest;margin-left:auto}.ksz{font-size:1.5em;line-height:1;flex:none}
 .k0{background:#e8352b}.k1{background:#2446d0}.k2{background:#ffc700;color:var(--tusz)}.k3{background:#0e8f55}
