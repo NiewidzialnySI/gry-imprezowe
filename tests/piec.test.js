@@ -33,3 +33,91 @@ test('karta „Zamiana”: odpowiada wskazana osoba; „Kradzież życia” po z
   r = P.nowa(ids, 1, 0); P.tura(r, 'a', baza, los, 0, 'kradziez'); P.rozstrzygnij(r, true); assert.ok(P.wybierz(r, 'a', 'b', baza, los, 0, true)); assert.equal(r.zycia.b, 0); assert.deepEqual(r.odpadl, ['b']); assert.equal(r.aktywny, 'c');
 });
 test('karty losują się dopiero od 3. tury i tylko gdy graczy wystarczy', () => { const r = P.nowa(ids, 3, 0); assert.equal(P.kartaLosowa(r, () => 0), null); r.tura = 3; assert.ok(P.kartaLosowa(r, () => 0)); r.zycia.b = r.zycia.c = 0; assert.ok(['ryzyko', 'kradziez'].includes(P.kartaLosowa(r, () => 0))); });
+test('czytanie: czas na przeczytanie zależy od długości tekstu, granice 3–6 s', () => {
+  assert.equal(P.czasCzytania(''), 3000); assert.equal(P.czasCzytania('Wymień 3 kolory'), 3000);
+  assert.ok(P.czasCzytania('Wymień 3 rzeczy, które zabrałbyś na bezludną wyspę') > 3000);
+  assert.equal(P.czasCzytania('x'.repeat(500)), 6000);
+  assert.ok(P.czasCzytania('Wymień 3 miasta w Polsce') < P.czasCzytania('Wymień 3 rzeczy, które kojarzą się z wakacjami nad morzem'));
+});
+test('czytanie: odliczanie rusza dopiero po końcu mowy, bez podwójnego startu', () => {
+  const r = gra(); const nr = P.rozpocznijCzytanie(r, 1000, baza[r.kat].tekst, true);
+  assert.equal(r.faza, 'czyta'); assert.equal(r.czytanie.do, 1000 + P.LIMIT_CZYTANIA); assert.ok(!P.koniecCzytania(r, 5000));
+  assert.ok(P.zakonczCzytanie(r, 5000, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 5000 + 5000);
+  assert.ok(!P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.koniecCzasu, 10000); // spóźnione onend nic nie robi
+});
+test('czytanie: brak onend kończy się timeoutem, gra się nie zawiesza', () => {
+  const r = gra(); const nr = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
+  assert.ok(!P.koniecCzytania(r, P.LIMIT_CZYTANIA - 1)); assert.ok(P.koniecCzytania(r, P.LIMIT_CZYTANIA));
+  assert.ok(P.zakonczCzytanie(r, P.LIMIT_CZYTANIA, nr)); assert.equal(r.faza, 'mow');
+});
+test('czytanie wyłączone albo bez głosu: cichy czas na przeczytanie, potem 5 s', () => {
+  const r = gra(), tekst = baza[r.kat].tekst; const nr = P.rozpocznijCzytanie(r, 2000, tekst, false);
+  assert.equal(r.czytanie.do, 2000 + P.czasCzytania(tekst)); assert.ok(!P.koniecCzytania(r, r.czytanie.do - 1));
+  assert.ok(P.zakonczCzytanie(r, r.czytanie.do, nr)); assert.equal(r.koniecCzasu, r.start + 5000);
+});
+test('czytanie: „Czytaj jeszcze raz” resetuje czas i unieważnia poprzednie onend', () => {
+  const r = gra(); const nr1 = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
+  const nr2 = P.rozpocznijCzytanie(r, 4000, baza[r.kat].tekst, true);
+  assert.ok(nr2 > nr1); assert.equal(r.czytanie.do, 4000 + P.LIMIT_CZYTANIA);
+  assert.ok(!P.zakonczCzytanie(r, 5000, nr1)); assert.equal(r.faza, 'czyta');
+  assert.ok(P.zakonczCzytanie(r, 7000, nr2)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 12000);
+});
+test('czytanie: karta specjalna ma 10 s dopiero po przeczytaniu polecenia', () => {
+  const r = P.nowa(ids, 3, 0); P.tura(r, 'a', baza, los, 0, 'ryzyko'); assert.equal(r.T, 10);
+  const nr = P.rozpocznijCzytanie(r, 1000, 'Podwójne ryzyko. ' + baza[r.kat].tekst, true);
+  assert.ok(P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 6000 + 10000);
+  const r2 = P.nowa(ids, 3, 0); P.tura(r2, 'a', baza, los, 0, 'wspolpraca'); P.cel(r2, 'a', 'c');
+  const nr2 = P.rozpocznijCzytanie(r2, 0, baza[r2.kat].tekst, false);
+  assert.ok(P.zakonczCzytanie(r2, 3000, nr2)); assert.equal(r2.koniecCzasu, 3000 + 10000);
+});
+test('czytanie: numer rośnie przez całą rundę, spóźnione onend z poprzedniej tury nie rusza czasu', () => {
+  const r = gra(); const nr1 = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
+  P.pomin(r, baza, los, 1000); const nr2 = P.rozpocznijCzytanie(r, 2000, baza[r.kat].tekst, true);
+  assert.ok(nr2 > nr1); assert.ok(!P.zakonczCzytanie(r, 3000, nr1)); assert.equal(r.faza, 'czyta');
+  assert.ok(P.zakonczCzytanie(r, 4000, nr2)); assert.equal(r.faza, 'mow');
+});
+test('czytanie: nie da się wrócić do czytania z głosowania ani sporu', () => {
+  const r = gra(); r.faza = 'glos'; assert.equal(P.rozpocznijCzytanie(r, 0, 'x', true), null); assert.equal(r.faza, 'glos');
+  r.faza = 'spor'; assert.equal(P.rozpocznijCzytanie(r, 0, 'x', true), null); assert.equal(r.faza, 'spor');
+});
+test('karty nie losują się w 1. ani 2. turze, mogą od 3.', () => {
+  const r = P.nowa(ids, 3, 0); P.tura(r, 'a', baza, () => 0, 0); assert.equal(r.tura, 1); assert.equal(r.karta, null);
+  P.tura(r, 'b', baza, () => 0, 0); assert.equal(r.tura, 2); assert.equal(r.karta, null);
+  P.tura(r, 'c', baza, () => 0, 0); assert.equal(r.tura, 3); assert.ok(r.karta);
+});
+test('kategoria nie powtarza się na granicy cykli puli „Sześć”', () => {
+  const szesc = baza.map((k, i) => i).filter(i => baza[i].kategoria === 'Sześć');
+  const r = P.nowa(ids, 3, 0); r.uzyteKat = [...szesc]; r.kat = szesc[0];
+  for (let k = 0; k < 50; k++) { const poprz = r.kat; r.uzyteKat = [...szesc]; P.tura(r, 'a', baza, n => k % n, 0, 'ryzyko'); assert.notEqual(r.kat, poprz); }
+});
+test('współpraca: jednoczesna eliminacja to remis miejsc i punktów', () => {
+  const r = P.nowa(['a', 'b', 'c'], 1, 0); P.tura(r, 'a', baza, los, 0, 'wspolpraca'); P.cel(r, 'a', 'c');
+  P.rozstrzygnij(r, false); assert.equal(r.faza, 'koniec'); assert.deepEqual(r.miejsca, ['b', 'c', 'a']);
+  assert.equal(P.miejsce(r, 'a'), 2); assert.equal(P.miejsce(r, 'c'), 2);
+  const pkt = P.punkty(r); assert.equal(pkt.b, 10); assert.equal(pkt.a, 5); assert.equal(pkt.c, 5);
+});
+test('skład rundy: bez rozłączonych duchów, gdy zostaje minimum graczy', () => {
+  const zywy = i => i !== 'd';
+  assert.deepEqual(P.sklad(['a', 'b', 'c', 'd', 'e'], zywy, 4), ['a', 'b', 'c', 'e']);
+  assert.deepEqual(P.sklad(['a', 'b', 'c', 'd'], zywy, 4), ['a', 'b', 'c', 'd']); // za mało połączonych: skład bez zmian
+});
+test('pełne gry dla 4, 5 i 6 graczy kończą się jednym zwycięzcą i kompletem miejsc', () => {
+  for (const n of [4, 5, 6]) for (let g = 0; g < 60; g++) {
+    let seed = 1000 * n + g * 77 + 13; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const l = m => Math.floor(rnd() * m), gracze = Array.from({ length: n }, (_, i) => 'g' + i);
+    const r = P.nowa(gracze, 3, 0, true); P.tura(r, gracze[0], baza, l, 0);
+    let kroki = 0;
+    while (r.faza !== 'koniec' && kroki++ < 5000) {
+      if (r.faza === 'karta') assert.ok(P.cel(r, r.aktywny, P.mozliwi(r)[l(P.mozliwi(r).length)]));
+      else if (r.faza === 'gotowy') { const nr = P.rozpocznijCzytanie(r, kroki * 1000, baza[r.kat].tekst, false); assert.ok(P.zakonczCzytanie(r, r.czytanie.do, nr)); }
+      else if (r.faza === 'mow') r.faza = 'glos';
+      else if (r.faza === 'glos') { P.glosujacy(r).forEach(i => P.glosuj(r, i, rnd() < .55)); const w = P.werdykt(r); P.rozstrzygnij(r, w === null ? rnd() < .5 : w); }
+      else if (r.faza === 'wybor') { const m = P.mozliwi(r); assert.ok(P.wybierz(r, r.chooser, m[l(m.length)], baza, l, kroki * 1000, r.karta === 'kradziez' && r.wynik && rnd() < .5)); }
+      else if (r.faza === 'cel') { const m = P.mozliwi(r); assert.ok(P.zabierz(r, r.aktywny, m[l(m.length)], baza, l, kroki * 1000)); }
+      else assert.fail('nieznana faza ' + r.faza);
+    }
+    assert.equal(r.faza, 'koniec'); assert.equal(P.zywi(r).length, 1);
+    assert.equal(r.miejsca.length, n); assert.equal(new Set(r.miejsca).size, n); assert.equal(r.miejsca[0], P.zywi(r)[0]);
+    const pkt = P.punkty(r); assert.equal(Object.keys(pkt).length, n); assert.ok(Object.values(pkt).every(x => x > 0));
+  }
+});
