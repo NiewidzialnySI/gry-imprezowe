@@ -75,7 +75,7 @@ function widok(gra, id) {
   w.slowa = r.gracze.map(i => [im(i), r.slowa.slice(0, r.faza === 'pisz' ? r.kol - 1 : r.kol).map(s => s[i] || '–')]);
   if (r.faza === 'pisz') w.moje = r.slowa[r.kol - 1][id] || null;
   if (r.faza === 'gadka') w.zostalo = Math.max(0, Math.ceil((r.koniecCzasu - Date.now()) / 1000));
-  if (r.faza === 'glos') Object.assign(w, { moj: r.glosy[id] || null, dalej: moznaDalej(r), kto: zywi(r).filter(i => i !== id).map(i => [i, im(i)]) });
+  if (r.faza === 'glos') Object.assign(w, { moj: r.glosy[id] || null, dalej: moznaDalej(r), kto: zywi(r).filter(i => i !== id).map(i => [i, im(i), gra.gracze[i]?.kolor]) });
   if (r.faza === 'strzal') { w.kto = im(r.wyrzucony); if (id === r.wyrzucony) w.opcje = r.opcje; }
   if (r.faza === 'koniec') Object.assign(w, { haslo: r.haslo, kat: r.kat, kto: r.imp.map(im).join(', '), ilu: r.imp.length, wynik: r.wynik, wygrana: imp === (r.wynik !== 'zlapany') });
   return w;

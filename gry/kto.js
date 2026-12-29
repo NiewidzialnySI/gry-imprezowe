@@ -4,7 +4,7 @@
   GRY.kto = {
     nazwa: 'Kto najprędzej…', opis: 'Wskazujecie, do kogo to najbardziej pasuje', min: 3,
     jak: ['Na ekranie pojawia się pytanie.', 'Każdy po cichu wskazuje na telefonie jedną osobę. Można siebie.', 'Punkt dostaje każdy, kto wskazał to samo co większość.'],
-    rycina: '<svg viewBox="0 0 200 110"><circle cx="100" cy="55" r="24" fill="#ffd23f"/><g stroke="#fff8ec" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M12 55h44M44 43l12 12-12 12M188 55h-44M156 43l-12 12 12 12"/></g></svg>',
+    rycina: () => [stworek(1), stworek(3), stworek(8)],
     nowy: () => ({ nr: 0, uzyte: [], runda: null }),
     ustawienia: () => [],
     start(S, ids) { let w = PYTANIA.map((_, i) => i).filter(i => !S.uzyte.includes(i)); if (!w.length) { S.uzyte = []; w = PYTANIA.map((_, i) => i); } const p = w[los(w.length)]; S.uzyte.push(p); S.nr++; S.runda = { pyt: PYTANIA[p], gracze: tasuj(ids), glosy: {}, faza: 'glos', top: [] }; },
@@ -12,11 +12,11 @@
     odbierz(S, id, m) { const r = S.runda; if (m.typ !== 'glos' || r.faza !== 'glos' || !r.gracze.includes(id) || !r.gracze.includes(m.na)) return false; r.glosy[id] = m.na; if (r.gracze.every(i => r.glosy[i])) this.zamknij(S); return true; },
     status: (S, id) => S.runda.faza !== 'glos' ? '' : !S.runda.gracze.includes(id) ? 'od następnej' : S.runda.glosy[id] ? 'gotowe' : 'wybiera…',
     widok(S, id) { const r = S.runda; if (!r) return { faza: 'lobby', nr: S.nr }; if (!r.gracze.includes(id)) return { faza: 'czekaj', nr: S.nr }; const im = i => S.gracze[i]?.imie || '?';
-      return { faza: r.faza, nr: S.nr, pyt: r.pyt, moj: r.glosy[id] || null, ...(r.faza === 'glos' ? { kto: r.gracze.map(i => [i, im(i)]).sort((a, b) => a[1].localeCompare(b[1], 'pl')) } : { top: r.top.map(im).join(', '), trafiony: r.top.includes(r.glosy[id]) }) }; },
-    ekran(S, a) { const r = S.runda, pyt = el('h1', {}, 'Kto najprędzej ' + r.pyt + '?');
-      if (r.faza === 'glos') return [pyt, el('p', { class: 'lead' }, `Wskazujcie na telefonach. Głosy: ${Object.keys(r.glosy).length} z ${r.gracze.length}.`), a.link('Zakończ głosowanie', () => { this.zamknij(S); a.zmiana(); }, { disabled: !Object.keys(r.glosy).length })];
+      return { faza: r.faza, nr: S.nr, pyt: r.pyt, moj: r.glosy[id] || null, ...(r.faza === 'glos' ? { kto: r.gracze.map(i => [i, im(i), '', '', S.gracze[i]?.kolor]).sort((a, b) => a[1].localeCompare(b[1], 'pl')) } : { top: r.top.map(im).join(', '), trafiony: r.top.includes(r.glosy[id]) }) }; },
+    ekran(S, a) { const r = S.runda, pyt = el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, 'Kto najprędzej ' + r.pyt + '?'));
+      if (r.faza === 'glos') return [pyt, a.ekipa(r.gracze, i => ({ dopisek: this.status(S, i) })), el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { this.zamknij(S); a.zmiana(); }, { disabled: !Object.keys(r.glosy).length }))];
       const max = Math.max(...Object.values(r.ile));
-      return [pyt, el('div', { class: 'slupki' }, r.gracze.filter(i => r.ile[i]).sort((x, y) => r.ile[y] - r.ile[x]).map(i => el('div', { class: r.top.includes(i) ? 'top' : '' }, a.aw(i), el('b', {}, a.im(i)), el('span', { class: 'pas' }, el('i', { style: `width:${r.ile[i] / max * 100}%` })), el('b', {}, r.ile[i])))), a.duzy('Następne pytanie', a.start)]; },
+      return [pyt, el('div', { class: 'slupki' }, r.gracze.filter(i => r.ile[i]).sort((x, y) => r.ile[y] - r.ile[x]).map(i => el('div', { class: r.top.includes(i) ? 'top' : '' }, stworek(S.gracze[i]?.kolor), el('span', { class: 'slup', style: `--h:${r.ile[i] / max}` }, r.ile[i]), el('b', { class: 'im' }, a.im(i))))), el('div', { class: 'dol' }, a.duzy('Następne pytanie', a.start))]; },
     telefon: (v, a) => v.faza === 'glos' ? [el('h1', { class: 'mniejszy' }, 'Kto najprędzej ' + v.pyt + '?'), a.odpowiedzi(v.kto, v.moj, i => a.pewnie({ typ: 'glos', na: i }, x => x.faza !== 'glos' || x.moj === i))]
       : [el('p', { class: v.trafiony ? 'wygr' : '' }, v.trafiony ? 'Myślisz jak większość. Masz punkt!' : v.moj ? 'Tym razem bez punktu' : 'Nie było Twojego głosu'), el('h1', {}, v.top), el('p', {}, 'Kto najprędzej ' + v.pyt + '?'), a.nastepna()],
   };

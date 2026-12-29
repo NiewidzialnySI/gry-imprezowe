@@ -1,5 +1,5 @@
 // Duży ekran: pokój, gracze, menu gier. Samą grę rysuje moduł z katalogu gry/.
-const awatar = g => el('span', { class: 'aw', style: `background:${KOLORY[g?.kolor] || '#888'}`, 'aria-hidden': 'true' }, (g?.imie || '?').slice(0, 1).toUpperCase());
+const wygrane = n => n === 1 ? '1 wygrana' : (n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? n + ' wygrane' : n + ' wygranych');
 async function ekran() {
   document.body.className = 'ekran';
   const app = document.getElementById('app');
@@ -15,7 +15,11 @@ async function ekran() {
   const wyslij = id => { const g = stan.gracze[id]; if (g?.dev) siec.wyslij('t/' + g.dev, { wer: stan.wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
-  const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', aw: i => awatar(stan.gracze[i]), start,
+  const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start,
+    // Gracze jako stworki. opis(id) zwraca { stan, slowa, dopisek, znak }.
+    ekipa: (ids, opis = () => ({})) => el('ul', { class: 'ekipa' + (ids.length > 8 ? ' tlum' : '') }, ids.map(i => { const g = stan.gracze[i], o = opis(i) || {}; return el('li', { class: o.stan || '' },
+      o.slowa?.length ? el('div', { class: 'dymek' }, o.slowa.map(s => el('span', {}, s))) : null,
+      stworek(g?.kolor, o.stan || (jest(i) ? '' : 'spi')), el('b', { class: 'im' }, g?.imie || '?'), el('small', {}, jest(i) || o.stan === 'out' ? o.dopisek || '' : 'bez połączenia')); })),
     duzy: (t, f, a = {}) => el('button', { class: 'duzy', onclick: f, ...a }, t), link: (t, f, a = {}) => el('button', { class: 'link', onclick: f, ...a }, t),
     wybor: (o, k, t, l) => el('div', { class: 'ust' }, el('span', {}, t), el('div', { class: 'seg', role: 'group', 'aria-label': t }, l.map(([v, n]) => el('button', { 'aria-pressed': String(o[k] === v), onclick: e => { o[k] = v; zapisz(); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, n)))) };
 
@@ -48,30 +52,33 @@ async function ekran() {
     zmiana();
   }
   function qr(kl) { const q = qrcode(0, 'M'); q.addData(link); q.make(); const d = el('div', { class: 'qr ' + kl }); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); d.dataset.link = link; return d; }
+  // Podłoga ze stworkami w menu i w ustawieniach.
   const lista = () => el('ul', { class: 'gracze' }, Object.entries(stan.gracze).sort((a, b) => b[1].wyg - a[1].wyg).map(([id, g]) => { const st = !jest(id) ? 'bez połączenia' : S()?.runda ? G().status(S(), id) : '';
-    return el('li', { class: jest(id) ? '' : 'off' }, awatar(g), el('span', { class: 'im' }, el('b', {}, g.imie), st && el('small', {}, st)), el('span', { class: 'wyg', title: 'Wygrane' }, '★ ' + g.wyg), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, onclick: () => usun(id) }, '×')); }));
+    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
   // Dołączający gracz nie przerysowuje ustawień, które ktoś właśnie zmienia.
   function gracze() {
+    if (S()?.runda) return rysuj();
     app.querySelector('.gracze')?.replaceWith(lista());
     const b = app.querySelector('#start'); if (b) napisStart(b);
     const n = app.querySelector('#ilu'); if (n) n.textContent = ilu();
   }
-  const ilu = () => { const n = Object.keys(stan.gracze).length; return n ? 'Gracze: ' + n : 'Zeskanuj i wpisz swoją nazwę'; };
+  const ilu = () => { const n = Object.keys(stan.gracze).length; return n ? '' : 'Tu staną gracze. Zeskanujcie kod i wpiszcie nazwy.'; };
   const napisStart = b => { const n = Object.keys(stan.gracze).length, z = G().min - n; b.disabled = z > 0; b.textContent = z > 0 ? `Czekamy na graczy (${n} z ${G().min})` : 'Zaczynamy'; };
-  const panel = () => el('aside', { class: 'panel' }, qr('duzyqr'), el('h2', { id: 'ilu' }, ilu()), lista(), el('p', { class: 'mini' }, 'Zerwało połączenie? Zeskanuj kod i wpisz tę samą nazwę.'));
+  const wejscie = () => el('div', { class: 'wejscie' }, qr('duzyqr'), el('p', {}, el('b', {}, 'Zeskanuj telefonem'), ' i wpisz swoją nazwę. Zerwało Cię? Zrób to samo jeszcze raz.'));
+  const podloga = () => el('div', { class: 'podloga' }, el('p', { id: 'ilu' }, ilu()), lista());
   const pelny = () => document.fullscreenEnabled ? api.link('Pełny ekran', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()) : null;
   const doMenu = () => { const r = S()?.runda; if (r && r.faza !== 'koniec' && !confirm('Przerwać rundę i wrócić do menu?')) return; if (S()) S().runda = null; stan.ktora = null; zmiana(); };
 
   function rysuj() {
     document.body.dataset.gra = stan.ktora || '';
-    if (!stan.ktora) return app.replaceChildren(el('div', { class: 'dwie' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
-      el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis), el('small', {}, `od ${g.min} osób`)); k.querySelector('.ryc').innerHTML = g.rycina; return k; })),
-      el('nav', { class: 'stopka' }, pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), panel()));
+    if (!stan.ktora) return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
+      el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),
+      el('nav', { class: 'stopka' }, pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), wejscie(), podloga()));
     if (!S().runda) { const b = el('button', { class: 'duzy', id: 'start', onclick: start }); napisStart(b);
-      return app.replaceChildren(el('div', { class: 'dwie' }, el('section', { class: 'lewa' }, api.link('Menu gier', doMenu, { class: 'link wstecz' }), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), panel())); }
-    app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu, { class: 'link wstecz' }), el('b', {}, G().nazwa), G().naglowek?.(S()), pelny()),
-      el('section', { class: 'scena' }, G().ekran(S(), api).flat().filter(Boolean)),
-      el('footer', {}, lista(), el('button', { class: 'maly', 'aria-label': 'Powiększ kod QR', onclick: () => { const d = el('dialog', { onclick: () => d.close(), onclose: () => d.remove() }, qr(''), el('p', {}, 'Zeskanuj i wpisz swoją nazwę. Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); } }, qr('')))));
+      return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, api.link('Menu gier', doMenu), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
+    app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu), el('b', {}, G().nazwa), G().naglowek?.(S()),
+      api.link('Pokaż kod QR', () => { const d = el('dialog', { onclick: () => d.close(), onclose: () => d.remove() }, qr(''), el('p', {}, 'Zeskanuj i wpisz swoją nazwę. Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), pelny()),
+      el('section', { class: 'scena ' + S().runda.faza }, G().ekran(S(), api).flat().filter(Boolean))));
   }
   zapisz(); siec.start = () => Object.keys(stan.gracze).forEach(wyslij); siec.start(); rysuj(); nieGas();
   setInterval(() => { if (S()?.runda && G().tik?.(S())) zmiana(); }, 250);

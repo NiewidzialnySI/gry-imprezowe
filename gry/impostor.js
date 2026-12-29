@@ -2,7 +2,7 @@
 GRY.impostor = {
   nazwa: 'Impostor', opis: 'Wszyscy znają hasło. Ktoś tylko udaje', min: MIN,
   jak: ['Wszyscy dostają na telefon to samo hasło, oprócz impostora.', 'Każdy wpisuje skojarzenie. Pokazują się wszystkie naraz.', 'Dyskutujecie i głosujecie: kogoś wyrzucacie albo gracie jeszcze jedną kolejkę.'],
-  rycina: '<svg viewBox="0 0 200 110"><circle cx="38" cy="55" r="26" fill="#ffd23f"/><circle cx="100" cy="55" r="34" fill="#ff5a5f"/><circle cx="162" cy="55" r="26" fill="#3ddc97"/><rect x="62" y="40" width="76" height="24" rx="12" fill="#2b0a1c"/><circle cx="86" cy="52" r="6" fill="#fff"/><circle cx="114" cy="52" r="6" fill="#fff"/></svg>',
+  rycina: () => [stworek(7), stworek(4, 'imp'), stworek(6)],
   nowy: () => ({ nr: 0, uzyte: [], runda: null, bilans: { ekipa: 0, imp: 0 }, podp: 'slowo', ileImp: 1, znaja: true, szansa: true, sek: 60, wlasne: [], bez: [] }),
   start: (S, ids) => nowaRunda(S, ids),
   widok: (S, id) => widok(S, id),
@@ -30,19 +30,18 @@ GRY.impostor = {
       el('label', { for: 'wlasne' }, 'Własne hasła, jedno w linii. Po kresce podpowiedź dla impostora.'), pole,
       el('button', { class: 'duzy sredni', onclick: () => { S.wlasne = czytajWlasne(pole.value); S.bez = S.bez.filter(k => k !== 'Własne'); a.zapisz(); a.rysuj(); } }, 'Zapisz hasła'));
   },
-  tablica(S, a) {
-    const r = S.runda, n = r.faza === 'pisz' ? r.kol - 1 : r.kol; if (!n) return null;
-    const ile = r.faza === 'koniec' || r.faza === 'strzal' ? zlicz(r).ile : null;
-    return el('ul', { class: 'tablica' }, r.gracze.map(i => el('li', { class: (r.faza === 'koniec' && r.imp.includes(i) ? 'imp' : '') + (r.out.includes(i) ? ' out' : '') }, a.aw(i), el('span', { class: 'kto' }, a.im(i)), el('span', { class: 'sl' }, r.slowa.slice(0, n).map(s => s[i]).filter(Boolean).map(s => el('b', {}, s))), ile?.[i] && el('small', {}, 'głosy: ' + ile[i]))));
+  stworki(S, a) {
+    const r = S.runda, n = r.faza === 'pisz' ? r.kol - 1 : r.kol, k = r.faza === 'koniec', ile = k || r.faza === 'strzal' ? zlicz(r).ile : {};
+    return a.ekipa(r.gracze, i => ({ stan: k && r.imp.includes(i) ? 'imp' : r.out.includes(i) ? 'out' : '', slowa: r.slowa.slice(0, n).map(s => s[i]).filter(Boolean), dopisek: k ? (ile[i] ? 'głosy: ' + ile[i] : '') : this.status(S, i) }));
   },
   ekran(S, a) {
-    const r = S.runda, tab = this.tablica(S, a), z = zywi(r);
-    const nad = el('p', { class: 'nad' }, `Kolejka ${r.kol}. ` + (r.tajne ? 'Nie wiadomo, ilu jest impostorów' : 'Impostorów: ' + r.imp.length));
-    if (r.faza === 'pisz') { const m = z.filter(i => !r.slowa[r.kol - 1][i]); return [r.info && el('p', { class: 'info' }, r.info), nad, el('h1', {}, 'Wpiszcie skojarzenie'), el('p', { class: 'lead' }, 'Jedno słowo, na telefonie. Czekamy na: ' + m.map(a.im).join(', ')), tab, a.link('Dalej bez brakujących', () => { dyskusja(r, S.sek); a.zmiana(); }, { disabled: m.length > z.length - 2 })]; }
-    if (r.faza === 'gadka') return [nad, el('div', { class: 'czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(r.koniecCzasu)), el('div', {}, a.duzy('Głosujemy', () => { glosowanie(r); a.zmiana(); }), a.link('Dodaj 30 sekund', () => { r.koniecCzasu += 30000; a.zmiana(); }))), tab];
-    if (r.faza === 'glos') return [nad, el('h1', {}, 'Wyrzucamy kogoś?'), el('p', { class: 'lead' }, `Głosy: ${Object.keys(r.glosy).length} z ${z.length}.` + (moznaDalej(r) ? ' Przy remisie nikt nie wypada.' : ' Ostatnia szansa: przy remisie impostor ucieka.')), tab, a.link('Zakończ głosowanie', () => { zamknijGlosy(S); a.zmiana(); }, { disabled: !Object.keys(r.glosy).length })];
-    if (r.faza === 'strzal') return [el('p', { class: 'nad' }, 'Mamy impostora!'), el('h1', {}, a.im(r.wyrzucony)), el('p', { class: 'lead' }, 'Ostatnia szansa: wybiera na telefonie, jakie było hasło.'), tab];
-    return [el('p', { class: 'nad' }, 'Hasło: ' + r.haslo), el('h1', {}, NAPIS[r.wynik]), el('p', { class: 'lead' }, `${r.imp.length > 1 ? 'Impostorzy' : 'Impostor'}: ${r.imp.map(a.im).join(', ')}.` + (r.strzal ? ` Strzał: ${r.strzal}.` : '')), tab, el('div', { class: 'rzad' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
+    const r = S.runda, st = this.stworki(S, a), z = zywi(r);
+    const lead = t => el('p', { class: 'lead' }, t), ilu = r.tajne ? 'Nie wiadomo, ilu jest impostorów.' : r.imp.length === 1 ? 'Jest jeden impostor.' : `Impostorów jest ${r.imp.length}.`;
+    if (r.faza === 'pisz') { const m = z.filter(i => !r.slowa[r.kol - 1][i]); return [el('div', { class: 'glowa' }, r.info && el('p', { class: 'info' }, r.info), el('h1', {}, r.kol > 1 ? 'Jeszcze jedno skojarzenie' : 'Wpiszcie skojarzenie'), lead('Jedno słowo, na telefonie. ' + ilu)), st, el('div', { class: 'dol' }, a.link('Dalej bez brakujących', () => { dyskusja(r, S.sek); a.zmiana(); }, { disabled: m.length > z.length - 2 }))]; }
+    if (r.faza === 'gadka') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(r.koniecCzasu)), el('div', {}, el('h1', {}, 'Kto tu ściemnia?'), lead(ilu))), st, el('div', { class: 'dol' }, a.duzy('Głosujemy', () => { glosowanie(r); a.zmiana(); }), a.link('Dodaj 30 sekund', () => { r.koniecCzasu += 30000; a.zmiana(); }))];
+    if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Wyrzucamy kogoś?'), lead('Głosujcie na telefonach.' + (moznaDalej(r) ? ' Przy remisie nikt nie wypada.' : ' Ostatnia szansa: przy remisie impostor ucieka.'))), st, el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { zamknijGlosy(S); a.zmiana(); }, { disabled: !Object.keys(r.glosy).length }))];
+    if (r.faza === 'strzal') return [el('div', { class: 'glowa' }, el('h1', {}, `Mamy impostora: ${a.im(r.wyrzucony)}`), lead('Ostatnia szansa: wybiera na telefonie, jakie było hasło.')), st];
+    return [el('div', { class: 'glowa' }, el('h1', {}, NAPIS[r.wynik]), el('p', { class: 'haslo' }, 'Hasło: ', el('b', {}, r.haslo)), r.strzal && r.strzal !== r.haslo && lead(`Strzał impostora: ${r.strzal}`)), st, el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
   },
   karta(v, mala) {
     const tyl = el('span', { class: 'tyl' }, el('b', {}, 'Przytrzymaj'), el('span', {}, 'żeby zobaczyć hasło'));
@@ -66,7 +65,7 @@ GRY.impostor = {
         el('label', { for: 'slowo' }, v.kol > 1 ? 'Nowe skojarzenie z tym samym hasłem' : 'Twoje skojarzenie z hasłem'), pole, blad, g), slowa];
     }
     if (v.faza === 'gadka') return [el('div', { class: 'zegar', id: 'zegar' }, minuty(a.koniecCzasu)), el('p', {}, 'Dyskusja. Kto tu ściemnia?'), slowa, this.karta(v, true)];
-    if (v.faza === 'glos') return [el('h1', {}, 'Kogo wyrzucamy?'), a.odpowiedzi([...v.kto.map(([i, n]) => [i, n, v.slowa.find(x => x[0] === n)?.[1].join(', ')]), ...(v.dalej ? [[DALEJ, 'Nikogo, jeszcze jedna kolejka', '', 'dalej']] : [])], v.moj, i => a.pewnie({ typ: 'glos', na: i }, x => x.faza !== 'glos' || x.moj === i)), v.moj && el('p', {}, 'Głos oddany. Możesz go zmienić, dopóki reszta głosuje.')];
+    if (v.faza === 'glos') return [el('h1', {}, 'Kogo wyrzucamy?'), a.odpowiedzi([...v.kto.map(([i, n, k]) => [i, n, v.slowa.find(x => x[0] === n)?.[1].join(', '), '', k]), ...(v.dalej ? [[DALEJ, 'Nikogo, jeszcze jedna kolejka', '', 'dalej']] : [])], v.moj, i => a.pewnie({ typ: 'glos', na: i }, x => x.faza !== 'glos' || x.moj === i)), v.moj && el('p', {}, 'Głos oddany. Możesz go zmienić, dopóki reszta głosuje.')];
     if (v.faza === 'strzal') return v.opcje ? [el('h1', {}, 'Mają Cię! Jakie było hasło?'), a.odpowiedzi(v.opcje.map(h => [h, h]), null, h => a.pewnie({ typ: 'strzal', haslo: h }, x => x.faza !== 'strzal'), 'dwa')] : [el('h1', {}, 'Impostor: ' + v.kto), el('p', {}, 'Teraz próbuje odgadnąć hasło.')];
     return [el('p', { class: v.wygrana ? 'wygr' : '' }, v.wygrana ? 'Wygrywasz!' : 'Tym razem przegrana'), el('h1', {}, NAPIS[v.wynik]), el('p', {}, `${v.ilu > 1 ? 'Impostorzy' : 'Impostor'}: ${v.kto}. Hasło: ${v.haslo}.`), a.nastepna()];
   },

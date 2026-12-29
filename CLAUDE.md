@@ -1,0 +1,24 @@
+# Gry imprezowe
+
+Statyczna strona (GitHub Pages, gałąź main, bez budowania): https://niewidzialnysi.github.io/gry-imprezowe/
+Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i komentarze po polsku.
+
+## Pliki
+- `js/rdzen.js`: losowanie, `GRY`, kolory, logowanie nazwą (`zaloguj`).
+- `js/stworki.js`: papierowe stworki graczy, stany: `''`, `spi`, `out`, `imp`.
+- `js/lacze.js`: MQTT przez trzy publiczne brokery naraz, AES-GCM kluczem z kodu QR, `el()`, `pamiec`.
+- `js/ekran.js`: pokój, menu, ustawienia, wysyłanie widoków. `js/telefon.js`: telefon. `js/start.js`: PWA i wybór roli.
+- `gry/impostor*.js`, `gry/kto.js`: gry. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
+
+## Nowa gra
+Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` (opcjonalnie `tik`, `naglowek`) i linijka `<script>` w `index.html`. Wzór: `gry/kto.js`. Kolory gry: `[data-gra=id]` i kafelek w `styl.css`. Runda ma `gracze` i `faza`, po zakończeniu `faza: 'koniec'`.
+
+## Zasady, których nie wolno zepsuć
+- `widok(S, id)` zwraca tylko to, co dany gracz może wiedzieć. Hasło nie trafia do impostora ani na duży ekran przed końcem rundy.
+- Stan trzyma duży ekran (localStorage). Odświeżenie laptopa lub telefonu nie przerywa rundy.
+- Ta sama nazwa z nowego telefonu przejmuje gracza, gdy stary milczy 10 s.
+- Telefon nie przerysowuje się, gdy widok gracza się nie zmienił, bo ktoś może właśnie pisać.
+- Po zmianie plików podbij numer `PAMIEC` w `sw.js`.
+
+## Wygląd
+Etykieta zapałczana: jedno pełne tło na grę (menu żółte, Impostor czerwony, Kto niebieski), czarna kreska 4 px, biały papier, bez zaokrągleń, cieni i gradientów. Nagłówki Dela Gothic One, tekst Onest. Bohaterami są stworki.

@@ -23,7 +23,7 @@ async function telefon() {
     pewnie(tresc, ok) { const { gra, nr, kol } = v, moja = ++proba; let n = 0; const f = () => { if (moja !== proba || !v || v.gra !== gra || v.nr !== nr || v.kol !== kol || ok(v) || n++ > 20) return; siec.wyslij('ekran', { ...tresc, dev, gra, nr, kol }); setTimeout(f, 1500); }; f(); },
     nastepna: () => el('button', { class: 'duzy', onclick: e => { e.currentTarget.disabled = true; api.pewnie({ typ: 'nastepna' }, x => x.faza !== 'koniec'); } }, 'Następna runda'),
     // Lista odpowiedzi do dotknięcia: [[id, tekst, dopisek, klasa]]
-    odpowiedzi: (l, wybrane, wyslij, kl = '') => el('div', { class: 'wybor ' + kl }, l.map(([i, n, d, k]) => el('button', { class: k || '', 'aria-pressed': String(wybrane === i), onclick: e => { e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); wyslij(i); } }, n, d && el('small', {}, d)))) };
+    odpowiedzi: (l, wybrane, wyslij, kl = '') => el('div', { class: 'wybor ' + kl }, l.map(([i, n, d, k, kol]) => el('button', { class: k || '', 'aria-pressed': String(wybrane === i), onclick: e => { e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); wyslij(i); } }, kol != null && stworek(kol), el('span', {}, n, d && el('small', {}, d))))) };
   siec.start = hej; setInterval(hej, 3000);
   setInterval(() => { const z = document.getElementById('zegar'); if (z) z.textContent = minuty(api.koniecCzasu); }, 250);
 
@@ -36,11 +36,11 @@ async function telefon() {
         el('label', { for: 'imie' }, 'Nazwa'), pole, el('button', { class: 'duzy' }, 'Wchodzę')), el('p', {}, 'Wracasz do gry? Wpisz tę samą nazwę co wcześniej.')];
     } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie. Wejdziesz automatycznie za kilka sekund.'), wyloguj];
     else if (!v) t = [el('h1', {}, 'Łączę z ekranem…'), el('p', {}, 'Sprawdź, czy strona jest otwarta na laptopie.'), wyloguj];
-    else if (v.faza === 'menu') t = [el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'Wybierzcie grę na dużym ekranie. Telefon przełączy się sam.'), wyloguj, przyciskInstaluj()];
+    else if (v.faza === 'menu') t = [stworek(v.ja.kolor), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), wyloguj, przyciskInstaluj()];
     else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.'), wyloguj];
     else if (v.faza === 'czekaj') t = [el('h1', {}, 'Runda już trwa'), el('p', {}, 'Wchodzisz do gry w następnej.')];
     else t = GRY[v.gra].telefon(v, api);
-    app.replaceChildren(...[v?.ja && el('header', {}, awatar(v.ja), el('b', {}, v.ja.imie), el('span', { class: 'wyg' }, '★ ' + v.ja.wyg)), el('section', { class: v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
+    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja.kolor), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg))), el('section', { class: v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
   }
   rysuj(); hej();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && wszedl) nieGas(); });

@@ -5,7 +5,7 @@ const tasuj = t => { t = [...t]; for (let i = t.length - 1; i > 0; i--) { const 
 const norm = s => String(s).trim().toLocaleLowerCase('pl').replace(/\s+/g, ' ');
 
 const GRY = {};
-const KOLORY = ['#ff6b6b', '#ffd23f', '#3ddc97', '#4cc9f0', '#c77dff', '#ff9f1c', '#f78fb3', '#a8e05f', '#7aa2ff', '#e0b084'];
+const KOLORY = ['#ff5b45', '#3f8cff', '#19b36b', '#ff9ccf', '#fffdf5', '#9b6bff', '#ff9a1f', '#7fe0ea', '#b9e34b', '#d98a5b'];
 const wolnyKolor = gra => { const z = Object.values(gra.gracze).map(g => g.kolor); return KOLORY.map((_, i) => i).sort((a, b) => z.filter(x => x === a).length - z.filter(x => x === b).length || a - b)[0]; };
 // Logowanie nazwą. Ta sama nazwa z innego telefonu przejmuje gracza, gdy poprzedni telefon zamilkł.
 function zaloguj(gra, dev, imie, zywy) {

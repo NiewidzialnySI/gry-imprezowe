@@ -11,8 +11,8 @@ Po zerwaniu połączenia wystarczy zeskanować kod i wpisać tę samą nazwę.
 `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`. Własne hasła można też wpisać w ustawieniach gry.
 
 ## Nowa gra
-Dodaj plik w `gry/` z wpisem `GRY.nazwa = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` i jedną linijkę w `index.html`. Najprostszy wzór to `gry/kto.js`. Do `widok` wpisuj tylko to, co dany gracz może wiedzieć.
+Dodaj plik w `gry/` z wpisem `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia, start, odbierz, status, widok, ekran, telefon }` i jedną linijkę w `index.html`. Najprostszy wzór to `gry/kto.js`. Do `widok` wpisuj tylko to, co dany gracz może wiedzieć.
 
 ## Technika
 Strona statyczna (GitHub Pages). Dane idą przez publiczne brokery MQTT (EMQX, HiveMQ), zaszyfrowane AES-GCM kluczem z kodu QR. Stan gry trzyma przeglądarka na dużym ekranie.
-Biblioteki: MQTT.js (MIT), qrcode-generator (MIT), krój Bricolage Grotesque (OFL).
+Biblioteki: MQTT.js (MIT), qrcode-generator (MIT), kroje Dela Gothic One i Onest (OFL).

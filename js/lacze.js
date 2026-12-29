@@ -1,5 +1,5 @@
-// Wiadomości idą naraz przez dwa publiczne brokery MQTT, zaszyfrowane kluczem z kodu QR (AES-GCM).
-const BROKERY = window.__BROKERY || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+// Wiadomości idą naraz przez trzy publiczne brokery (ostatni na porcie 443, który przepuszczają też sieci firmowe) MQTT, zaszyfrowane kluczem z kodu QR (AES-GCM).
+const BROKERY = window.__BROKERY || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt'];
 const b64 = b => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 const zb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const losId = n => b64(crypto.getRandomValues(new Uint8Array(n)));
