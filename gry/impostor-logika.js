@@ -1,5 +1,5 @@
 // Zasady Impostora bez sieci i ekranu, żeby dało się je testować.
-const MAX_POMIN = 3, DALEJ = 'dalej', PISZ_SEK = 45, STRZAL_SEK = 30, DECYZJA_SEK = 20, ZA_GLOSEM = 'glos', ZA_KOLEJKA = 'kolejka';
+const MAX_POMIN = 3, DALEJ = 'dalej', PISZ_SEK = 45, STRZAL_SEK = 30, DECYZJA_SEK = 20, GLOS_SEK = 30, ZA_GLOSEM = 'glos', ZA_KOLEJKA = 'kolejka';
 const maxImp = n => Math.max(1, Math.floor((n - 1) / 2));
 const baza = gra => { const b = gra.wlasne?.length ? { ...HASLA, 'Własne': gra.wlasne } : HASLA, w = Object.entries(b).filter(([k]) => !gra.bez?.includes(k)); return w.length ? w : Object.entries(HASLA); };
 // Własne hasła: jedno w linii, „hasło | podpowiedź” (podpowiedź nieobowiązkowa).
@@ -25,15 +25,17 @@ function wpisz(r, kto, slowo) {
 const dyskusja = (r, sek, teraz = Date.now()) => { if (r.faza === 'pisz') { r.faza = 'gadka'; r.koniecCzasu = teraz + sek * 1000; } };
 // Limity czasu pisania i strzału. Stara zapisana runda bez znacznika dostaje go przy pierwszym sprawdzeniu, zamiast od razu tracić czas.
 const terminPisz = r => r.piszOd ? r.piszOd + PISZ_SEK * 1000 : 0;
+const terminGlosu = r => r.glosOd ? r.glosOd + GLOS_SEK * 1000 : 0;
 const terminStrzal = r => r.strzalOd ? r.strzalOd + STRZAL_SEK * 1000 : 0;
 function uplynal(gra, teraz = Date.now()) {
   const r = gra.runda; if (!r) return false;
   if (r.faza === 'pisz') { if (!r.piszOd) { r.piszOd = teraz; return true; } if (teraz >= terminPisz(r)) { dyskusja(r, gra.sek, teraz); return true; } }
   if (r.faza === 'decyzja') { if (!r.decyzjaOd) { r.decyzjaOd = teraz; return true; } if (teraz >= terminDecyzji(r)) { zamknijDecyzje(gra, teraz); return true; } }
+  if (r.faza === 'glos') { if (!r.glosOd) { r.glosOd = teraz; return true; } if (teraz >= terminGlosu(r)) { zamknijGlosy(gra, teraz); return true; } }
   if (r.faza === 'strzal') { if (!r.strzalOd) { r.strzalOd = teraz; return true; } if (teraz >= terminStrzal(r)) { poWyrzuceniu(gra, gra.gracze[r.wyrzucony]?.imie || '?', teraz); return true; } }
   return false;
 }
-const glosowanie = r => { if (r.faza === 'gadka') { r.faza = 'glos'; r.glosy = {}; } };
+const glosowanie = r => { if (r.faza === 'gadka') { r.faza = 'glos'; r.glosy = {}; r.glosOd = 0; } };
 const moznaDalej = r => r.pominiete < MAX_POMIN;
 // Po dyskusji każdy żywy gracz wybiera na telefonie: głosujemy albo jeszcze jedna kolejka na to samo hasło.
 // Gdy limit kolejek (MAX_POMIN) jest wyczerpany, wyboru nie ma i od razu jest głosowanie.
@@ -54,7 +56,7 @@ function zamknijDecyzje(gra, teraz = Date.now(), wymus = null) {
   const z = zywi(r), za = z.filter(i => r.decyzje[i] === ZA_GLOSEM).length, kol = z.filter(i => r.decyzje[i] === ZA_KOLEJKA).length;
   const kolejkaTak = wymus ? wymus === ZA_KOLEJKA : kol > 0 && kol >= za;
   if (kolejkaTak && moznaDalej(r)) { r.pominiete++; return kolejka(r, 'Ekipa chce jeszcze jedną kolejkę na to samo hasło.', teraz); }
-  r.faza = 'glos'; r.glosy = {};
+  r.faza = 'glos'; r.glosy = {}; r.glosOd = 0;
 }
 function glosuj(r, kto, na) {
   if (r.faza !== 'glos' || kto === na || !zywi(r).includes(kto) || !(na === DALEJ ? moznaDalej(r) : zywi(r).includes(na))) return false;

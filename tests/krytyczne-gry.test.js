@@ -151,3 +151,11 @@ test('impostor: bot wybiera w fazie decyzji, ekran i telefon mają przyciski wyb
   assert.ok(przyciski(tel, 'Głosujemy').length && przyciski(tel, 'Jeszcze jedna kolejka').length);
   przyciski(ek, 'Host: jeszcze kolejka')[0].attrs.onclick(); assert.equal(r.faza, 'pisz');
 });
+
+test('Impostor: głosowanie ma limit 30 s i zamyka się mimo braku głosów', () => {
+  const { L } = impostor(), S = graImp(L, 1000), r = S.runda;
+  r.faza = 'gadka'; L.glosowanie(r); assert.equal(r.faza, 'glos'); assert.equal(r.glosOd, 0);
+  assert.ok(L.uplynal(S, 5000)); assert.equal(r.glosOd, 5000);
+  assert.ok(!L.uplynal(S, 5000 + 29999)); assert.equal(r.faza, 'glos');
+  assert.ok(L.uplynal(S, 5000 + 30000)); assert.notEqual(r.faza, 'glos');
+});

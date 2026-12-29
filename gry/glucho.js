@@ -53,7 +53,7 @@
         const z = document.getElementById('zegar'); if (z) { z.textContent = minuty(r.koniecCzasu); z.classList.toggle('malo', r.koniecCzasu - t < 10000); }
         if (L.gotowe(r, zywy(), t) || L.doKonca(r, t)) { zakoncz(S); return true; }
       } else if (r.faza === 'pokaz' && r.auto && t >= r.nast) {
-        if (L.koniecPokazu(r)) doGlosowania(r); else { L.krok(r, 1); r.nast = t + (r.ps === r.uklad.length ? 9000 : 6500); }
+        if (L.koniecPokazu(r)) doGlosowania(r); else { L.krok(r, 1); r.nast = t + (r.ps === r.uklad.length ? 9000 : r.n >= 6 ? 4000 : 6500); }
         return true;
       }
       return false;

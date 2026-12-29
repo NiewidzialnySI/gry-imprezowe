@@ -3,6 +3,8 @@
 const GLUCHO = (() => {
   const MIN = 4, MAX = 6, BOK = 1000, MAX_PKT = 1500, MAX_KRESEK = 120, MAX_TEKST = 60;
   const CZAS = { h: 45, r: 60, p: 30 }, ZWLOKA = 4000, OFFLINE = 15000;
+  // Od 6 graczy rysowanie trwa 45 s zamiast 60 s, żeby wieczór nie rozciągał się w nieskończoność.
+  const czasEtapu = (r, rodz) => (rodz === 'r' && r.n >= 6 ? 45 : CZAS[rodz]) * 1000;
   // 'r' = rysunek, 'p' = podpis. Dla 4 osób jest dodatkowy rysunek na końcu, żeby hasło zdążyło się zmienić.
   const uklad = n => n >= 6 ? ['r', 'p', 'r', 'p', 'r', 'p'] : ['r', 'p', 'r', 'p', 'r'];
   const kto = (n, c, k) => (c + k) % n;                      // kto wykonuje etap k w łańcuchu c
@@ -49,7 +51,7 @@ const GLUCHO = (() => {
     if (slowa) { slowa.forEach((t, c) => r.lancuchy[c].etapy.push({ a: null, t: 'h', d: wstaw(t, imiona, los) })); poHaslach(r, teraz); }
     return r;
   }
-  function poHaslach(r, teraz) { r.faza = 'etap'; r.kol = 1; r.zrobione = {}; r.start = teraz; r.koniecCzasu = teraz + CZAS[r.uklad[0]] * 1000; }
+  function poHaslach(r, teraz) { r.faza = 'etap'; r.kol = 1; r.zrobione = {}; r.start = teraz; r.koniecCzasu = teraz + czasEtapu(r, r.uklad[0]); }
   const rodzaj = r => r.faza === 'haslo' ? 'h' : r.uklad[r.kol - 1];
   const zrobiony = (r, id) => !!r.zrobione[id];
   // Nikt nie czeka na kogoś, kto zniknął: po OFFLINE ms etapu (albo od razu, gdy już raz go pominięto) idziemy dalej.
@@ -78,7 +80,7 @@ const GLUCHO = (() => {
     }
     r.lancuchy.forEach((l, c) => { const a = r.gracze[kto(n, c, r.kol)], z = r.zrobione[a]; l.etapy.push({ a, t: rz, d: z.d, ...(z.puste ? { puste: true } : {}) }); });
     if (r.kol >= r.uklad.length) { r.faza = 'pokaz'; r.pc = 0; r.ps = 0; r.auto = false; r.zrobione = {}; return; }
-    r.kol++; r.zrobione = {}; r.start = teraz; r.koniecCzasu = teraz + CZAS[r.uklad[r.kol - 1]] * 1000;
+    r.kol++; r.zrobione = {}; r.start = teraz; r.koniecCzasu = teraz + czasEtapu(r, r.uklad[r.kol - 1]);
   }
 
   // Prezentacja: krok o d etapów, z przejściem do sąsiedniego łańcucha na końcu / początku.
@@ -109,7 +111,7 @@ const GLUCHO = (() => {
     const poprz = r.lancuchy[c].etapy[k - 1];
     return { rodzaj: rz, ...(rz === 'r' ? { tekst: poprz.d } : { rys: poprz.d }), ...(poprz.puste ? { puste: true } : {}), z: k, ile: r.uklad.length };
   }
-  const api = { pary, MIN, MAX, BOK, CZAS, ZWLOKA, OFFLINE, KATEGORIE, uklad, kto, lancuch, tekst, wstaw, uprosc, kodujRys, czystyRys, nowa, poHaslach, rodzaj, czeka, gotowe, doKonca, wyslij, pomin, zamknijEtap, krok, lancuchNastepny, koniecPokazu, glosuj, wszyscyGlosowali, wyniki, widokEtapu };
+  const api = { pary, MIN, MAX, BOK, CZAS, czasEtapu, ZWLOKA, OFFLINE, KATEGORIE, uklad, kto, lancuch, tekst, wstaw, uprosc, kodujRys, czystyRys, nowa, poHaslach, rodzaj, czeka, gotowe, doKonca, wyslij, pomin, zamknijEtap, krok, lancuchNastepny, koniecPokazu, glosuj, wszyscyGlosowali, wyniki, widokEtapu };
   return api;
 })();
 if (typeof module !== 'undefined') module.exports = GLUCHO;

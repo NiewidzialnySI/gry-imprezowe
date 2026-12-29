@@ -26,7 +26,7 @@ const QUIZ = (() => {
   const punkty = (ms, T, seria) => Math.round(1000 - 500 * Math.max(0, Math.min(1, ms / T))) + Math.min(500, 100 * Math.max(0, seria - 1));
   const czasP = (p, T0) => T0 || (p?.sek || 15) * 1000;
   // Czas na przeczytanie pytania i odpowiedzi przed startem odliczania: 2,5–7 s zależnie od długości tekstu.
-  const czytanie = p => Math.round(Math.max(2500, Math.min(7000, 1800 + 28 * ((p?.q || '').length + (p?.opcje || []).join(' ').length))));
+  const czytanie = p => Math.round(Math.max(2500, Math.min(6000, 1800 + 28 * ((p?.q || '').length + (p?.opcje || []).join(' ').length))));
   const final = r => r.pyt.length > 1 && r.kol === r.pyt.length - 1; // ostatnie pytanie za podwójne punkty
   const stat0 = ids => Object.fromEntries(ids.map(i => [i, { ok: 0, maxSeria: 0, naj: null }]));
   // Runda zaczyna się fazą 'czyta': start = moment ruszenia odliczania, czytaDo = koniec czytania.
