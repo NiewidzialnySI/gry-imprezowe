@@ -41,7 +41,7 @@ async function telefon() {
     else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.'), wyloguj];
     else if (v.faza === 'czekaj') t = [el('h1', {}, 'Runda już trwa'), el('p', {}, 'Wchodzisz do gry w następnej.')];
     else t = GRY[v.gra].telefon(v, api);
-    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja.kolor), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg))), el('section', { class: v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
+    app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja.kolor), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0))), el('section', { class: v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
   }
   rysuj(); hej();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && wszedl) nieGas(); });
