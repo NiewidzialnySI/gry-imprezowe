@@ -6,7 +6,7 @@ const T = require('../js/transport.js');
 
 test('klasyfikacja: sterowanie ciągłe kanałem szybkim, reszta pewnym', () => {
   for (const typ of ['ster', 'ruch']) assert.equal(T.kanalAkcji({ typ }), 'szybki', typ);
-  for (const typ of ['glos', 'odp', 'pisz', 'slowo', 'strzal', 'szarza', 'pchnij', 'mroz', 'falstart', 'klik', 'start', 'cel', 'wybierz', 'zabierz', 'pole', 'wybor', 'zgaduj', 'haslo', 'etap', 'nastepna', 'fw'])
+  for (const typ of ['glos', 'odp', 'pisz', 'slowo', 'strzal', 'szarza', 'pchnij', 'mroz', 'falstart', 'klik', 'start', 'cel', 'wybierz', 'zabierz', 'pole', 'wybor', 'zgaduj', 'haslo', 'etap', 'nastepna', 'fw', 'postac'])
     assert.equal(T.kanalAkcji({ typ }), 'pewny', typ);
   assert.equal(T.kanalAkcji(null), 'pewny');
   assert.equal(T.kanalAkcji({}), 'pewny');

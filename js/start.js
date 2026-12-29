@@ -15,26 +15,24 @@ function wyborRoli() {
 // Pliki i tak są publiczne na hostingu, to tylko podnosi poprzeczkę. Nowa gra = wpis na tej liście.
 const PLIKI = [
   ['gry/impostor-hasla.js', true], ['gry/impostor-logika.js'], ['gry/impostor.js'],
-  ['gry/kto.js'],
   ['gry/glucho-hasla.js', true], ['gry/glucho-logika.js'], ['gry/glucho.js'],
   ['gry/pixel-obrazy.js', true], ['gry/pixel-logika.js'], ['gry/pixel.js'],
   ['dane/baza-pytan.js', true],
-  ['gry/blef-fakty.js', true], ['gry/blef-logika.js'], ['gry/blef.js'],
-  ['gry/zdanie-pytania.js', true], ['gry/zdanie-logika.js'], ['gry/zdanie.js'],
-  ['gry/refleks-logika.js'], ['gry/refleks.js'],
   ['gry/pytania.js', true], ['gry/quiz-logika.js'], ['gry/quiz.js'],
   ['gry/piec-kategorie.js', true], ['gry/piec-logika.js'], ['gry/piec.js'],
   ['gry/teleturniej-logika.js'], ['gry/teleturniej.js'],
   ['gry/para-pytania.js', true], ['gry/para-logika.js'], ['gry/para.js'],
   ['gry/podloga-logika.js'], ['gry/podloga.js'],
+  ['gry/weze-logika.js'], ['gry/weze.js'],
+  ['gry/zepchnij-logika.js'], ['gry/zepchnij.js'],
+  ['gry/kolory-logika.js'], ['gry/kolory-model.js'], ['gry/kolory.js'],
   ['js/tablica.js'], ['js/odliczanie.js'], ['js/ekran.js'], ['js/telefon.js'],
 ];
 const czyTelefon = /^#p=/.test(location.hash);
 if (czyTelefon) {
   // Puste zastępstwa stałych z plików danych: moduły gier odwołują się do nich przy ładowaniu
   // (np. piec.js bierze PIEC_KATEGORIE), ale na telefonie ich nie używają — widoki przychodzą od ekranu.
-  Object.assign(globalThis, { HASLA: {}, HASLA_GLUCHO: [], PIXEL_OBRAZY: [], BAZA: {}, BLEF_FAKTY: [],
-    ZDANIE_PYTANIA: [], PYTANIA: [], PACZKI: [], PIEC_KATEGORIE: [], PARA_PYTANIA: [] });
+  Object.assign(globalThis, { HASLA: {}, HASLA_GLUCHO: [], PIXEL_OBRAZY: [], BAZA: {}, PYTANIA: [], PACZKI: [], PIEC_KATEGORIE: [], PARA_PYTANIA: [] });
 }
 const wczytaj = src => new Promise(gotowe => {
   const s = document.createElement('script');

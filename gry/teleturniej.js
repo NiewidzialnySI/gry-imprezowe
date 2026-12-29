@@ -38,7 +38,7 @@
     naglowek: S => S.runda.faza === 'koniec' ? null : el('span', { class: 'bilans' }, S.runda.tryb === 'final' ? 'Finał' : S.runda.special ? 'Pytanie specjalne' : 'Pytanie ' + S.runda.licznik),
     widok(S, id) {
       const r = S.runda; if (!r) return { faza: 'lobby', nr: S.nr }; if (!r.gracze.includes(id)) return { faza: 'czekaj', nr: S.nr };
-      const b = { nr: S.nr, kol: r.licznik, zycia: r.zycia[id], zyje: r.zycia[id] > 0, odpadl: r.zycia[id] === 0 }, p = r.faza === 'koniec' ? null : T.aktualne(r), lista = l => l.map(i => [i, im(S, i), '', '', S.gracze[i]?.kolor]);
+      const b = { nr: S.nr, kol: r.licznik, zycia: r.zycia[id], zyje: r.zycia[id] > 0, odpadl: r.zycia[id] === 0 }, p = r.faza === 'koniec' ? null : T.aktualne(r), lista = l => l.map(i => [i, im(S, i), '', '', S.gracze[i]?.postac]);
       if (r.faza === 'pyt') return { ...b, faza: 'pyt', odpowiadam: r.kto.includes(id), ile: p.opcje.length, opcje: p.opcje, ekipa: !!p.ekipa, kto: kto(S, r), moj: r.odp[id]?.i ?? null, tryb: r.tryb, zostalo: Math.max(0, (czas(r) - Date.now()) / 1000) };
       if (r.faza === 'sedzia') return { ...b, faza: 'sedzia' };
       if (r.faza === 'wynik') return { ...b, faza: 'wynik', ok: r.wynik.poprawni.includes(id), stracil: r.wynik.zdarz.some(e => Array.isArray(e) && e[1] === id), udzial: r.kto.includes(id), poprawna: p.opcje[p.k] };

@@ -1,7 +1,6 @@
-// Poprawki krytyczne: bot i limity czasu Impostora, anonimowość „Czyje to zdanie?” przy <3 odpowiedziach,
+// Poprawki krytyczne: bot i limity czasu Impostora,
 // brak treści cudzych prób Pixel Peek na telewizorze.
 const test = require('node:test'), assert = require('node:assert'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const Z = require('../gry/zdanie-logika.js');
 global.TEKST = require('../js/tekst.js'); const P = require('../gry/pixel-logika.js');
 const kod = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const ids = ['a', 'b', 'c', 'd'], imiona = { a: 'Ala', b: 'Bob', c: 'Celina', d: 'Darek' };
@@ -92,40 +91,6 @@ test('impostor: ekran pisz ma zegar, aktywne „Dalej bez brakujących” i ostr
   const S2 = graImp(L, Date.now()); assert.ok(L.widok(S2, 'b').zostalo >= 44);
   S2.runda.faza = 'strzal'; S2.runda.wyrzucony = 'a'; S2.runda.strzalOd = Date.now();
   assert.ok(L.widok(S2, 'a').zostalo >= 29);
-});
-
-test('zdanie: mniej niż 3 odpowiedzi pomija pytanie i kasuje odpowiedzi z rundy', () => {
-  const r = Z.nowa(ids, ['p', 'q'], 0);
-  Z.pisz(r, 'a', 'sekret Ali'); Z.pisz(r, 'b', 'sekret Boba');
-  Z.doZgadywania(r, () => 0, 1);
-  assert.equal(r.faza, 'wynik'); assert.equal(r.pominiete, true); assert.deepEqual(r.odp, []);
-  assert.ok(!JSON.stringify(r.odp).includes('sekret')); assert.deepEqual(r.trafione, {}); assert.equal(r.historia.length, 1);
-  Z.nastepna(r, 2); assert.equal(r.faza, 'pisz'); assert.equal(r.pominiete, false); assert.equal(r.kol, 1);
-  const r0 = Z.nowa(ids, ['p'], 0); Z.doZgadywania(r0, () => 0, 1); assert.equal(r0.pominiete, true); assert.deepEqual(r0.odp, []);
-  const r3 = Z.nowa(ids, ['p'], 0); ['a', 'b', 'c'].forEach(i => Z.pisz(r3, i, 't' + i)); Z.doZgadywania(r3, () => 0, 1);
-  assert.equal(r3.faza, 'zgaduj'); assert.equal(r3.pominiete, false); assert.equal(r3.odp.length, 3);
-});
-
-test('zdanie: ekran, widok i telefon nie ujawniają autorów przy <3 odpowiedziach, także w starej rundzie', () => {
-  const ctx = { console, GRY: {}, MIN: 3, ZDANIE: Z, ZDANIE_PYTANIA: ['Pytanie?', 'Drugie?'], el, stworek: () => el('span', {}), minuty: () => '1:00', los: () => 0, tasuj: t => [...t] };
-  vm.createContext(ctx); vm.runInContext(kod('gry/zdanie.js'), ctx);
-  const G = ctx.GRY.zdanie, a = api();
-  const stan = r => ({ nr: 1, uzyte: [], ile: 2, gracze: Object.fromEntries(ids.map(i => [i, { imie: imiona[i] }])), runda: r });
-  // Nowa ścieżka: odpowiedzi już skasowane w logice.
-  const r = Z.nowa(ids, [0, 1], 0); Z.pisz(r, 'a', 'sekret Ali'); Z.pisz(r, 'b', 'sekret Boba'); Z.doZgadywania(r, () => 0, 1);
-  let ekran = tekst(G.ekran(stan(r), a));
-  assert.ok(!ekran.includes('sekret')); assert.ok(ekran.includes('pomijamy to pytanie'));
-  const v = G.widok(stan(r), 'a'); assert.equal(v.pominiete, true); assert.ok(!tekst(v).includes('sekret'));
-  const tel = tekst(G.telefon(v, { ...a, koniecCzasu: 0 })); assert.ok(tel.includes('anonimowi')); assert.ok(!tel.includes('Autorzy na telewizorze'));
-  // Stara zapisana runda: wynik z 2 odpowiedziami i autorami w odp, bez flagi pominiete.
-  const stara = { gracze: ids, pytania: [0, 1], kol: 0, faza: 'wynik', start: 0, wpisane: {}, tipy: {}, historia: [{}], trafione: {}, zmylone: {},
-    odp: [{ a: 'a', t: 'sekret Ali' }, { a: 'b', t: 'sekret Boba' }] };
-  ekran = tekst(G.ekran(stan(stara), a));
-  assert.ok(!ekran.includes('sekret')); assert.ok(!ekran.includes('trafili')); assert.ok(ekran.includes('pomijamy to pytanie'));
-  assert.equal(G.widok(stan(stara), 'c').pominiete, true);
-  // Normalny wynik po zgadywaniu nadal ujawnia autorów.
-  const r3 = Z.nowa(ids, [0, 1], 0); ['a', 'b', 'c'].forEach(i => Z.pisz(r3, i, 'jawne ' + i)); Z.doZgadywania(r3, () => 0, 1); Z.podlicz(r3);
-  ekran = tekst(G.ekran(stan(r3), a)); assert.ok(ekran.includes('jawne a')); assert.ok(ekran.includes('Ala')); assert.equal(G.widok(stan(r3), 'a').pominiete, false);
 });
 
 test('pixel: odrzucona próba nie trzyma treści, host nadal może ją zaliczyć', () => {

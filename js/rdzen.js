@@ -15,7 +15,8 @@ const czyPrzyjacWer = (obecna, nowa) => Number.isInteger(nowa) && nowa >= 0 &&
 // Logowanie nazwą. Ten sam telefon (ten sam dev, też po „pa”) wraca od razu.
 // Inny telefon z tą samą nazwą: gdy poprzedni żyje — zajęte, gdy milczy — przejęcie
 // dopiero po zgodzie hosta na dużym ekranie (zatwierdzone), nie automatycznie po ciszy.
-function zaloguj(gra, dev, imie, zywy, zatwierdzone) {
+// postac: już zwalidowana przez hosta (walidujPostac) albo undefined — wtedy domyślna z numeru koloru.
+function zaloguj(gra, dev, imie, zywy, zatwierdzone, postac) {
   const jest = Object.entries(gra.gracze).find(([, g]) => norm(g.imie) === norm(imie));
   const popDev = jest && (jest[1].popDev ?? jest[1].dev);
   if (jest && popDev && popDev !== dev && !zatwierdzone)
@@ -29,7 +30,7 @@ function zaloguj(gra, dev, imie, zywy, zatwierdzone) {
   for (const g of Object.values(gra.gracze)) if (g.dev === dev) g.dev = null;
   const id = jest ? jest[0] : 'g' + ++gra.licznik;
   if (jest) { jest[1].dev = dev; jest[1].popDev = dev; }
-  else gra.gracze[id] = { imie, wyg: 0, dev, popDev: dev, kolor: wolnyKolor(gra) };
+  else { const kolor = wolnyKolor(gra); gra.gracze[id] = { imie, wyg: 0, dev, popDev: dev, kolor, postac: postac || (typeof domyslnaPostac === 'function' ? domyslnaPostac(kolor) : undefined) }; }
   return { id, zmiana: true };
 }
 if (typeof module !== 'undefined') module.exports = { MIN, norm, GRY, KOLORY, czyPrzyjacWer, zaloguj };
