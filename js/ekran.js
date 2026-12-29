@@ -31,8 +31,10 @@ async function ekran() {
   // Telefon odrzuca skoki wersji o ponad 1000, więc telefonowi daleko w tyle wysyłamy wersję
   // tylko o jeden wyższą od ostatniej znanej — treść widoku i tak jest bieżąca.
   const wyslij = id => { const g = stan.gracze[id]; if (!g?.dev) return; const wer = Math.min(stan.wer, (werTelefonu[g.dev] ?? stan.wer - 1) + 1); werTelefonu[g.dev] = wer;
-    const widok = { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor, postac: g.postac }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) };
+    const widok = { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor, postac: g.postac }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, teraz()) : S() ? G().widok(S(), id) : { faza: 'menu' }) };
     if (!transport.wyslijWidok(g.dev, widok)) siec.wyslij('t/' + g.dev, widok); };
+  // Czas dla odliczania: zegar urządzenia poprawiony o różnicę względem serwera (js/zegar.js).
+  const teraz = () => ZEGAR.teraz();
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
   // Kafle menu: zmniejszaj treść, aż mieści się w kaflu; w ostateczności schowaj opis.
@@ -136,7 +138,7 @@ async function ekran() {
   // Tryb testowy: boty to gracze z dev „bot…”, które same odpowiadają (G().bot zwraca wiadomość albo null).
   const jestBot = g => g?.dev?.startsWith('bot');
   function boty(n) { let i = 0; while (Object.keys(stan.gracze).length < n && i < 20) { i++; const dev = 'bot' + String(i).padStart(9, '0'); if (Object.values(stan.gracze).some(g => g.dev === dev)) continue; zaloguj(stan, dev, 'Bot ' + i, zywy, undefined, domyslnaPostac(i + 2)); slad[dev] = Date.now(); } rozeslij(); gracze(); }
-  setInterval(() => { for (const g of Object.values(stan.gracze)) if (jestBot(g)) slad[g.dev] = Date.now(); const s = S(); if (!s?.runda || !G().bot) return;
+  setInterval(() => { for (const g of Object.values(stan.gracze)) if (jestBot(g)) slad[g.dev] = Date.now(); const s = S(); if (stan.odl || !s?.runda || !G().bot) return;
     for (const [id, g] of Object.entries(stan.gracze)) { if (!jestBot(g)) continue; const m = G().bot(s, id, api); if (m && G().odbierz(s, id, { ...m, gra: stan.ktora, nr: s.nr }, api)) zmiana(); } }, 900);
   function usun(id) {
     const r = S()?.runda, wGrze = r && r.faza !== 'koniec' && r.gracze.includes(id);
@@ -174,20 +176,34 @@ async function ekran() {
     return el('div', { class: 'tablica' }, el('h2', {}, 'Tablica wieczoru'), el('ol', { class: 'rank' }, r.map(i => el('li', {}, stworek(stan.gracze[i]), el('b', { class: 'im' }, stan.gracze[i].imie), el('span', {}, (stan.tab.pkt[i] || 0) + ' pkt')))),
       n.length ? el('div', { class: 'nagrody' }, n.map(x => el('p', {}, el('b', {}, x.nazwa + ': '), x.ids.map(api.im).join(', '), el('small', {}, ` (${x.wartosc} ${x.za})`)))) : null); };
   function rysuj() {
+    // Ten sam ekran odliczania zostaje (przerysowanie przez grę w tle powtarzałoby dźwięki i fajerwerki).
+    if (stan.odl && odlK && odlK.o === stan.odl && odlK.dom.isConnected) return;
     odlK?.stop(); odlK = null;
-    if (stan.odl) { document.body.dataset.gra = 'odl'; odlK = ODL.ekran(stan, api, { wyjdz: () => { stan.odl = null; zmiana(); }, nagrody: () => tablicaDom() }); return app.replaceChildren(odlK.dom); }
+    if (stan.odl) { document.body.dataset.gra = 'odl'; odlK = ODL.ekran(stan, api, { teraz, wyjdz: () => { if (stan.odl.tryb === 'sylwester') stan.odlWylaczony = stan.odl.cel; stan.odl = null; zmiana(); }, nagrody: () => tablicaDom(), zegarOpis: ZEGAR.opis, ekranNieGasnie }); return app.replaceChildren(odlK.dom); }
     document.body.dataset.gra = stan.ktora || '';
     if (!stan.ktora) return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
       el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),
-      el('nav', { class: 'stopka' }, api.duzy('Odliczanie do północy', () => { stan.odl = ODL.nowe('polnoc', Date.now()); zmiana(); }, { class: 'duzy drugi sredni' }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), el('span', { class: 'testowy' }, 'Tryb testowy z botami: ', [4, 5, 6].map(n => api.link('do ' + n, () => boty(n)))), pelny(), przyciskInstaluj(), api.link('Reset pokoju / nowa gra', resetPokoju))), wejscie(), podloga()));
+      el('nav', { class: 'stopka' }, api.duzy('Odliczanie do Nowego Roku', () => { stan.odl = ODL.nowe('sylwester', teraz(), { dzwiek: stan.dzwiekOdl !== false }); zmiana(); }, { class: 'duzy drugi sredni' }), api.link('Próba generalna 5 min', () => { stan.odl = ODL.nowe('proba', teraz(), { dzwiek: stan.dzwiekOdl !== false }); zmiana(); }), api.link('Dźwięk północy: ' + (ODL.DZ.gotowy() ? 'gotowy' : 'kliknij, żeby odblokować'), e => { ODL.DZ.odblokuj(); setTimeout(() => { e.target.textContent = 'Dźwięk północy: ' + (ODL.DZ.gotowy() ? 'gotowy' : 'zablokowany'); }, 300); }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), el('span', { class: 'testowy' }, 'Tryb testowy z botami: ', [4, 5, 6].map(n => api.link('do ' + n, () => boty(n)))), pelny(), przyciskInstaluj(), api.link('Reset pokoju / nowa gra', resetPokoju))), wejscie(), podloga()));
     if (!S().runda) { const b = el('button', { class: 'duzy', id: 'start', onclick: start }); napisStart(b);
       return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('nav', { class: 'stopka' }, api.link('Menu gier', doMenu), api.link('Reset pokoju / nowa gra', resetPokoju)), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
     app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu), api.link('Reset pokoju', resetPokoju), el('b', {}, G().nazwa), G().naglowek?.(S()),
       api.link('Pokaż kod QR', () => { const d = el('dialog', { onclick: () => d.close(), onclose: () => d.remove() }, qr(''), el('p', {}, 'Zeskanuj i wpisz swoją nazwę. Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), pelny()),
       el('section', { class: 'scena ' + S().runda.faza }, G().ekran(S(), api).flat().filter(Boolean))));
   }
-  zapisz(); siec.start = () => Object.keys(stan.gracze).forEach(wyslij); siec.start(); rysuj(); nieGas();
-  setInterval(() => { if (S()?.runda && G().tik?.(S(), api)) zmiana(); }, 250);
+  // Odliczanie startuje samo od 23:55 czasu polskiego (też w trakcie gry i po odświeżeniu) i kończy się samo po północy.
+  // Tyka w Web Workerze, bo zegary w uśpionej karcie są spowalniane, a worker nie.
+  const autoOdl = () => { const t = teraz(); try {
+    if (czyAuto(t)) { stan.odl = ODL.nowe('sylwester', t, { dzwiek: stan.dzwiekOdl !== false }); zmiana(); }
+    else if (stan.odl && ODL.czyKoniecAuto(stan.odl, t)) { stan.odlWylaczony = stan.odl.cel; stan.odl = null; zmiana(); } } catch (e) { console.error(e); } };
+  const czyAuto = t => !!ODL.czyAutoStart(t, stan.odl, stan.odlWylaczony);
+  let ostRozeslane = 0;
+  const tykniecie = () => { autoOdl(); if (stan.odl && Date.now() - ostRozeslane >= 5000) { ostRozeslane = Date.now(); rozeslij(); } };
+  try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),1000)']))); w.onmessage = tykniecie; } catch { setInterval(tykniecie, 1000); }
+  setInterval(tykniecie, 5000); // zapas, gdyby worker nie działał
+  ODL.odblokujPrzyGescie(); ZEGAR.start(() => { const t = Date.now(), c = ODL.nastepnyNowyRok(t); return Math.abs(c - t) < 900000; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { autoOdl(); nieGas(); } }); addEventListener('pageshow', autoOdl);
+  zapisz(); autoOdl(); siec.start = () => Object.keys(stan.gracze).forEach(wyslij); siec.start(); rysuj(); nieGas();
+  setInterval(() => { if (!stan.odl && S()?.runda && G().tik?.(S(), api)) zmiana(); }, 250);
   setInterval(odswiezPing, 1000);
   let bylo = ''; setInterval(() => { const t = Object.keys(stan.gracze).map(jest).join(); if (t !== bylo) { bylo = t; gracze(); }
     if (Object.values(prosby).some(p => Date.now() - p.czas >= 60000)) { for (const [d, p] of Object.entries(prosby)) if (Date.now() - p.czas >= 60000) delete prosby[d]; pokazProsby(); } }, 2000);

@@ -26,3 +26,13 @@ Dodaj plik w `gry/` z wpisem `GRY.id = { nazwa, opis, min, jak, rycina, nowy, us
 ## Technika
 Strona statyczna (GitHub Pages). Dane idą przez publiczne brokery MQTT (EMQX, HiveMQ), zaszyfrowane AES-GCM kluczem z kodu QR. Stan gry trzyma przeglądarka na dużym ekranie.
 Biblioteki: MQTT.js (MIT), qrcode-generator (MIT), Three.js r160 (MIT, `vendor/three.module.min.js`, ładowany leniwie tylko przez duży ekran w grze Kolory), kroje Dela Gothic One i Onest (OFL).
+
+## Odliczanie do północy: próba generalna
+Odliczanie włącza się **samo o 23:55 czasu polskiego** (31 grudnia), także w trakcie gry i po odświeżeniu laptopa, i zamyka się samo 3 minuty po północy. Czas bierze z zegara laptopa poprawionego o różnicę względem serwera strony, więc przestawiony zegar nie przeszkadza. Telefony dostają od ekranu „ile zostało”, więc ich własny zegar nie ma znaczenia.
+
+Przed Sylwestrem zrób próbę na laptopie, który będzie na imprezie:
+1. Otwórz stronę, zeskanuj kod telefonami, **kliknij raz na stronie** (przeglądarka odblokuje dźwięk). W menu zobaczysz „Dźwięk północy: gotowy”.
+2. Kliknij „Próba generalna 5 min”. Dostaniesz cały program: komunikaty co minutę, fajerwerki, cyfry z iskier od 10 s, północ z konfetti i „2027”, potem dotykanie telefonów. Przycisk „Test 30 s” robi samo zakończenie.
+3. Na ekranie odliczania, u dołu, są przyciski: −1 s / +1 s (ręczna korekta), Dźwięk, Nagrody, Zakończ odliczanie. W rogu widać, czy zegar jest zgrany z serwerem i czy ekran nie zgaśnie.
+4. W Sylwestra: otwórz stronę przed 23:55, zostaw laptop podłączony do prądu z wyłączonym usypianiem, kliknij raz na stronie i niczego więcej nie rób. Jeśli przeglądarka zablokowała dźwięk, na górze ekranu pojawi się żółty baner: kliknij go.
+5. Gdy „Zakończ odliczanie” zostanie kliknięte w trakcie okna, nie włączy się ponownie samo.

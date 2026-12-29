@@ -29,7 +29,7 @@ async function telefon() {
     if (m.faza === 'brak' || m.faza === 'pelno') { info = m.faza === 'pelno' ? 'W grze jest już 20 osób.' : 'Usunięto Cię z gry. Możesz wejść ponownie.'; return wyjdz(); }
     if (v && m.faza !== 'odl' && (m.gra !== v.gra || m.nr !== v.nr || m.faza !== v.faza)) navigator.vibrate?.(60);
     const k = [m.gra, m.nr, m.kol].join(); if (k !== klucz) { klucz = k; api.szkic = ''; }
-    v = m; if (m.ja?.postac && !edycja) { postac = walidujPostac(m.ja.postac); pamiec.set('gry-postac', postac); } if (m.zostalo != null) api.koniecCzasu = Date.now() + m.zostalo * 1000;
+    api.ostatniWidok = Date.now(); v = m; if (m.ja?.postac && !edycja) { postac = walidujPostac(m.ja.postac); pamiec.set('gry-postac', postac); } if (m.zostalo != null) api.koniecCzasu = Date.now() + m.zostalo * 1000;
     // Nie odświeżaj, gdy nic się dla gracza nie zmieniło (np. właśnie pisze).
     const { wer, zostalo, ...reszta } = m, p = JSON.stringify(reszta); if (p !== podpis) { podpis = p; rysuj(); }
   }

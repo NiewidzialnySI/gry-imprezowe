@@ -59,7 +59,10 @@ async function polacz(pokoj, kanal, naWiadomosc) {
   return api;
 }
 const el = (t, a = {}, ...d) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : v === true ? e.setAttribute(k, '') : v !== false && v != null && e.setAttribute(k, v); e.append(...d.flat().filter(x => x != null && x !== false)); return e; };
-async function nieGas() { try { await navigator.wakeLock.request('screen'); } catch {} }
+// Blokada wygaszania ekranu: trzymamy uchwyt, żeby wiedzieć, czy działa, i zakładamy ją od nowa po zwolnieniu (np. po uśpieniu karty).
+let blokadaEkranu = null;
+async function nieGas() { try { if (blokadaEkranu && !blokadaEkranu.released) return; blokadaEkranu = await navigator.wakeLock.request('screen'); blokadaEkranu.addEventListener('release', () => { blokadaEkranu = null; }); } catch {} }
+const ekranNieGasnie = () => !!blokadaEkranu && !blokadaEkranu.released;
 const minuty = koniec => { const s = Math.max(0, Math.ceil((koniec - Date.now()) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 if (typeof module !== 'undefined') module.exports = { statusLacza };
 
