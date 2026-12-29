@@ -165,3 +165,5 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 .telefon .mow{font:400 22vw/1 Dela;color:var(--akc);text-align:center}.telefon .start5{min-height:34dvh;font-size:14vw}.telefon .serca{font-size:26px;color:var(--akc);text-align:center}
 [data-gra=teleturniej]{--tlo:#8f1d6b;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}[data-gra=teleturniej] .podloga{color:var(--tusz)}
 [data-gra=teleturniej] .pyt{font-size:clamp(24px,3.6vw,44px)}
+[data-gra=para]{--tlo:#0f8f7a;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+.pary{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pary li{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:center;background:#fffdf5;color:#17130f;border:4px solid #17130f;padding:8px 12px}.pary li.ok{background:#ffc700}.pary li.zle{opacity:.85}.pary b{font-family:Onest,sans-serif}
