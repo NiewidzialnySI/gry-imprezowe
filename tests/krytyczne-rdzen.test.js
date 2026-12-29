@@ -80,3 +80,11 @@ test('status łączenia: brak dopiero po ~15 s bez połączenia', () => {
   assert.equal(statusLacza(false, 1000, 16000), 'brak');
   assert.equal(statusLacza(false, 1000, 60000), 'brak');
 });
+
+test('P1: powrót tą samą nazwą z nowej karty od razu daje prośbę o zgodę hosta', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const ekran = fs.readFileSync(path.join(__dirname, '..', 'js/ekran.js'), 'utf8');
+  // Ślad zamkniętej karty jeszcze „żyje”, więc zaloguj zwraca zajete; ekran zamienia to na przejecie (baner Zezwól/Odrzuć).
+  assert.match(ekran, /w\.zajete && przed && !tenSam/);
+  assert.match(ekran, /przejecie: true/);
+});

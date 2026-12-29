@@ -48,3 +48,8 @@ test('głosowanie: nie na własny łańcuch, wyniki z remisem', () => {
   G.glosuj(r, 'G1', [0, 0, 3]); G.glosuj(r, 'G2', [3, 0, 3]);
   const w = G.wyniki(r); assert.deepEqual(w[0].top, [0, 3]); assert.deepEqual(w[1].top, [0]);
 });
+
+test('etap rysowania: 45 s przy 6 graczach, 60 s przy mniejszej ekipie', () => {
+  assert.equal(gra(6).koniecCzasu, 45000);
+  assert.equal(gra(5).koniecCzasu, 60000);
+});

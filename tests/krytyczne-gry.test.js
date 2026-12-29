@@ -159,3 +159,12 @@ test('Impostor: głosowanie ma limit 30 s i zamyka się mimo braku głosów', ()
   assert.ok(!L.uplynal(S, 5000 + 29999)); assert.equal(r.faza, 'glos');
   assert.ok(L.uplynal(S, 5000 + 30000)); assert.notEqual(r.faza, 'glos');
 });
+
+test('Impostor: ekran głosowania ma zegar i zawsze aktywny przycisk zakończenia', () => {
+  const { L, G } = impostor(), S = graImp(L, 1000), r = S.runda;
+  r.faza = 'gadka'; L.glosowanie(r); L.uplynal(S, 5000);
+  const ek = G.ekran(S, api());
+  assert.ok(znajdz(ek, n => n.attrs && n.attrs.id === 'zegar').length, 'zegar na TV');
+  const przycisk = przyciski(ek, 'Zakończ głosowanie')[0];
+  assert.ok(przycisk); assert.ok(!przycisk.attrs.disabled);
+});
