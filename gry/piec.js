@@ -72,7 +72,7 @@
     widok(S, id) {
       const r = S.runda; if (!r) return { faza: 'lobby', nr: S.nr }; if (!r.gracze.includes(id)) return { faza: 'czekaj', nr: S.nr };
       const im = i => S.gracze[i]?.imie || '?', b = { nr: S.nr, kol: r.tura, zycia: zy(r, id), zyje: zy(r, id) > 0, ja: r.aktywny === id, partner: r.partner === id, aktywny: im(r.aktywny), partnerImie: r.partner ? im(r.partner) : '', karta: r.karta ? P.OPISY[r.karta] : null };
-      const lista = (l) => l.map(i => [i, im(i), serca(r, i, S.zycia), '', S.gracze[i]?.kolor]);
+      const lista = (l) => l.map(i => [i, im(i), serca(r, i, S.zycia), '', S.gracze[i]?.postac]);
       if (r.faza === 'karta') return { ...b, faza: 'karta', kandydaci: r.aktywny === id ? lista(P.mozliwi(r)) : [] };
       if (r.faza === 'gotowy') return { ...b, faza: 'gotowy' };
       if (r.faza === 'czyta') return { ...b, faza: 'czyta', mowa: !!r.czytanie?.mowa, kat: r.aktywny === id || r.partner === id ? KAT[r.kat].tekst : '' };

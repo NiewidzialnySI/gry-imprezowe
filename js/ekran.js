@@ -8,7 +8,7 @@ async function ekran() {
   for (const [id, g] of Object.entries(GRY)) { stan.gry[id] = Object.assign(g.nowy(), stan.gry[id]); Object.defineProperty(stan.gry[id], 'gracze', { get: () => stan.gracze }); }
   if (!GRY[stan.ktora]) stan.ktora = null;
   stan.tab ||= TABLICA.nowa();
-  for (const g of Object.values(stan.gracze)) if (g.dev && !g.popDev) g.popDev = g.dev;
+  for (const g of Object.values(stan.gracze)) { if (g.dev && !g.popDev) g.popDev = g.dev; g.postac = walidujPostac(g.postac, domyslnaPostac(g.kolor ?? 0)); } // stary zapis bez postaci dostaje domyślną
   const slad = {}, werTelefonu = {}, prosby = {}, odrzucone = {}, link = location.origin + location.pathname + '#p=' + stan.pokoj;
   const zywy = d => Date.now() - (slad[d] || 0) < 10000, jest = id => zywy(stan.gracze[id]?.dev);
   const G = () => GRY[stan.ktora], S = () => stan.gry[stan.ktora];
@@ -17,7 +17,7 @@ async function ekran() {
   // Telefon odrzuca skoki wersji o ponad 1000, więc telefonowi daleko w tyle wysyłamy wersję
   // tylko o jeden wyższą od ostatniej znanej — treść widoku i tak jest bieżąca.
   const wyslij = id => { const g = stan.gracze[id]; if (!g?.dev) return; const wer = Math.min(stan.wer, (werTelefonu[g.dev] ?? stan.wer - 1) + 1); werTelefonu[g.dev] = wer;
-    siec.wyslij('t/' + g.dev, { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
+    siec.wyslij('t/' + g.dev, { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor, postac: g.postac }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
   const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start, zywy: id => jest(id), rozeslij,
@@ -26,7 +26,7 @@ async function ekran() {
     // Gracze jako stworki. opis(id) zwraca { stan, slowa, dopisek, znak }.
     ekipa: (ids, opis = () => ({})) => el('ul', { class: 'ekipa' + (ids.length > 8 ? ' tlum' : '') }, ids.map(i => { const g = stan.gracze[i], o = opis(i) || {}; return el('li', { class: o.stan || '' },
       o.slowa?.length ? el('div', { class: 'dymek' }, o.slowa.map(s => el('span', {}, s))) : null,
-      stworek(g?.kolor, o.stan || (jest(i) ? '' : 'spi')), el('b', { class: 'im' }, g?.imie || '?'), el('small', {}, jest(i) || o.stan === 'out' ? o.dopisek || '' : 'bez połączenia')); })),
+      stworek(g, o.stan || (jest(i) ? '' : 'spi')), el('b', { class: 'im' }, g?.imie || '?'), el('small', {}, jest(i) || o.stan === 'out' ? o.dopisek || '' : 'bez połączenia')); })),
     duzy: (t, f, a = {}) => el('button', { class: 'duzy', onclick: f, ...a }, t), link: (t, f, a = {}) => el('button', { class: 'link', onclick: f, ...a }, t),
     wybor: (o, k, t, l) => el('div', { class: 'ust' }, el('span', {}, t), el('div', { class: 'seg', role: 'group', 'aria-label': t }, l.map(([v, n]) => el('button', { 'aria-pressed': String(o[k] === v), onclick: e => { o[k] = v; zapisz(); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, n)))) };
 
@@ -47,7 +47,7 @@ async function ekran() {
     pudelko.style.cssText = 'position:fixed;z-index:10;left:50%;bottom:14px;transform:translateX(-50%);background:var(--papier);color:var(--tusz);border:4px solid var(--tusz);padding:16px 20px;max-width:min(92vw,640px);text-align:center;font-weight:700';
     for (const [dev, p] of listaP) {
       const rzad = el('div', {}, el('button', { class: 'duzy', onclick: () => { delete prosby[dev];
-          const w = zaloguj(stan, dev, p.imie, zywy, true); if (w.id) { slad[dev] = Date.now(); rozeslij(); gracze(); } else odrzucone[dev] = Date.now(); pokazProsby(); } }, 'Zezwól'),
+          const w = zaloguj(stan, dev, p.imie, zywy, true); if (w.id) { if (p.nowaPostac && p.postac) stan.gracze[w.id].postac = p.postac; slad[dev] = Date.now(); rozeslij(); gracze(); } else odrzucone[dev] = Date.now(); pokazProsby(); } }, 'Zezwól'),
         el('button', { class: 'link', onclick: () => { delete prosby[dev]; odrzucone[dev] = Date.now(); pokazProsby(); } }, 'Odrzuć'));
       rzad.style.cssText = 'display:flex;gap:20px;justify-content:center;align-items:center;margin-top:10px';
       pudelko.append(el('p', {}, `Inny telefon chce przejąć gracza „${p.imie}” (z wynikiem i rolą w rundzie).`), rzad);
@@ -72,24 +72,34 @@ async function ekran() {
     if (m.typ === 'hej') {
       const imie = String(m.imie || '').trim().replace(/\s+/g, ' ').slice(0, 14); if (!imie) return;
       if (Number.isInteger(m.wer) && m.wer >= 0 && m.wer <= 1000000) werTelefonu[m.dev] = m.wer;
-      const w = zaloguj(stan, m.dev, imie, zywy);
+      const postac = m.postac ? walidujPostac(m.postac) : undefined;
+      const przed = Object.values(stan.gracze).find(g => norm(g.imie) === norm(imie));
+      const tenSam = przed && (przed.popDev ?? przed.dev) === m.dev;
+      const w = zaloguj(stan, m.dev, imie, zywy, undefined, postac);
       // Powiadomienia też z wersją o jeden wyższą od znanej telefonowi, żeby przeszły regułę wersji.
       const powiadom = faza => siec.wyslij('t/' + m.dev, { faza, wer: (werTelefonu[m.dev] ?? 0) + 1 });
       if (w.przejecie) {
         if (Date.now() - (odrzucone[m.dev] || 0) < 120000) return powiadom('zajete');
         if (!prosby[m.dev] && Object.keys(prosby).length >= 5) return powiadom('zajete');
-        const nowa = !prosby[m.dev] || prosby[m.dev].imie !== imie; prosby[m.dev] = { imie, czas: Date.now() }; if (nowa) pokazProsby();
+        const nowa = !prosby[m.dev] || prosby[m.dev].imie !== imie; prosby[m.dev] = { imie, czas: Date.now(), postac, nowaPostac: !!m.nowaPostac }; if (nowa) pokazProsby();
         return powiadom('prosba');
       }
       if (!w.id) return powiadom(w.zajete ? 'zajete' : 'pelno');
       if (prosby[m.dev]) { delete prosby[m.dev]; pokazProsby(); }
       const swiezy = !zywy(m.dev); slad[m.dev] = Date.now();
-      if (w.zmiana) { rozeslij(); return gracze(); }
+      // Ten sam telefon: postać z jego kreatora. Przejęcie innym telefonem bez świadomej
+      // zmiany w kreatorze zostawia postać zapisaną przy graczu (patrz prosby).
+      const gracz = stan.gracze[w.id], staraPostac = JSON.stringify(gracz.postac);
+      if (postac && w.zmiana && (tenSam || !przed || m.nowaPostac)) gracz.postac = postac;
+      if (w.zmiana || JSON.stringify(gracz.postac) !== staraPostac) { rozeslij(); return gracze(); }
       if (m.wer !== stan.wer) wyslij(w.id);
       if (swiezy) gracze();
       return;
     }
     const id = Object.keys(stan.gracze).find(i => stan.gracze[i].dev === m.dev);
+    if (id && m.typ === 'postac') { slad[m.dev] = Date.now();
+      if (!stan.ktora || !S()?.runda) { stan.gracze[id].postac = walidujPostac(m.postac, stan.gracze[id].postac); rozeslij(); gracze(); }
+      return; }
     if (id && m.typ === 'fw') { slad[m.dev] = Date.now(); if (stan.odl) odlK?.fw(id, m); return; }
     if (!id || !S()?.runda || m.gra !== stan.ktora || m.nr !== S().nr) return;
     slad[m.dev] = Date.now();
@@ -99,7 +109,7 @@ async function ekran() {
   function start() { const ids = Object.keys(stan.gracze); if (ids.length < G().min) return; G().start(S(), ids, api); zmiana(); }
   // Tryb testowy: boty to gracze z dev „bot…”, które same odpowiadają (G().bot zwraca wiadomość albo null).
   const jestBot = g => g?.dev?.startsWith('bot');
-  function boty(n) { let i = 0; while (Object.keys(stan.gracze).length < n && i < 20) { i++; const dev = 'bot' + String(i).padStart(9, '0'); if (Object.values(stan.gracze).some(g => g.dev === dev)) continue; zaloguj(stan, dev, 'Bot ' + i, zywy); slad[dev] = Date.now(); } rozeslij(); gracze(); }
+  function boty(n) { let i = 0; while (Object.keys(stan.gracze).length < n && i < 20) { i++; const dev = 'bot' + String(i).padStart(9, '0'); if (Object.values(stan.gracze).some(g => g.dev === dev)) continue; zaloguj(stan, dev, 'Bot ' + i, zywy, undefined, domyslnaPostac(i + 2)); slad[dev] = Date.now(); } rozeslij(); gracze(); }
   setInterval(() => { for (const g of Object.values(stan.gracze)) if (jestBot(g)) slad[g.dev] = Date.now(); const s = S(); if (!s?.runda || !G().bot) return;
     for (const [id, g] of Object.entries(stan.gracze)) { if (!jestBot(g)) continue; const m = G().bot(s, id, api); if (m && G().odbierz(s, id, { ...m, gra: stan.ktora, nr: s.nr }, api)) zmiana(); } }, 900);
   function usun(id) {
@@ -115,7 +125,7 @@ async function ekran() {
   function qr(kl) { const q = qrcode(0, 'M'); q.addData(link); q.make(); const d = el('div', { class: 'qr ' + kl }); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); d.dataset.link = link; return d; }
   // Podłoga ze stworkami w menu i w ustawieniach.
   const lista = () => el('ul', { class: 'gracze' }, Object.entries(stan.gracze).sort((a, b) => b[1].wyg - a[1].wyg).map(([id, g]) => { const st = !jest(id) ? 'bez połączenia' : S()?.runda ? G().status(S(), id) : '';
-    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (stan.tab.pkt[id] ? stan.tab.pkt[id] + ' pkt' : g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
+    return el('li', {}, stworek(g, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (stan.tab.pkt[id] ? stan.tab.pkt[id] + ' pkt' : g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
   // Dołączający gracz nie przerysowuje ustawień, które ktoś właśnie zmienia.
   function gracze() {
     if (S()?.runda) return rysuj();
@@ -135,7 +145,7 @@ async function ekran() {
   const ids = () => Object.keys(stan.gracze);
   // Ranking wieczoru i nagrody (okno z menu, a przed północą także na ekranie odliczania).
   const tablicaDom = () => { const r = TABLICA.ranking(stan.tab, ids()), n = TABLICA.nagrody(stan.tab, ids()); if (!r.length) return null;
-    return el('div', { class: 'tablica' }, el('h2', {}, 'Tablica wieczoru'), el('ol', { class: 'rank' }, r.map(i => el('li', {}, stworek(stan.gracze[i].kolor), el('b', { class: 'im' }, stan.gracze[i].imie), el('span', {}, (stan.tab.pkt[i] || 0) + ' pkt')))),
+    return el('div', { class: 'tablica' }, el('h2', {}, 'Tablica wieczoru'), el('ol', { class: 'rank' }, r.map(i => el('li', {}, stworek(stan.gracze[i]), el('b', { class: 'im' }, stan.gracze[i].imie), el('span', {}, (stan.tab.pkt[i] || 0) + ' pkt')))),
       n.length ? el('div', { class: 'nagrody' }, n.map(x => el('p', {}, el('b', {}, x.nazwa + ': '), x.ids.map(api.im).join(', '), el('small', {}, ` (${x.wartosc} ${x.za})`)))) : null); };
   function rysuj() {
     odlK?.stop(); odlK = null;
@@ -145,7 +155,7 @@ async function ekran() {
       el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),
       el('nav', { class: 'stopka' }, api.duzy('Odliczanie do północy', () => { stan.odl = ODL.nowe('polnoc', Date.now()); zmiana(); }, { class: 'duzy drugi sredni' }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), el('span', { class: 'testowy' }, 'Tryb testowy z botami: ', [4, 5, 6].map(n => api.link('do ' + n, () => boty(n)))), pelny(), przyciskInstaluj(), api.link('Reset pokoju / nowa gra', resetPokoju))), wejscie(), podloga()));
     if (!S().runda) { const b = el('button', { class: 'duzy', id: 'start', onclick: start }); napisStart(b);
-      return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, api.link('Menu gier', doMenu), api.link('Reset pokoju / nowa gra', resetPokoju), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
+      return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('nav', { class: 'stopka' }, api.link('Menu gier', doMenu), api.link('Reset pokoju / nowa gra', resetPokoju)), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
     app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu), api.link('Reset pokoju', resetPokoju), el('b', {}, G().nazwa), G().naglowek?.(S()),
       api.link('Pokaż kod QR', () => { const d = el('dialog', { onclick: () => d.close(), onclose: () => d.remove() }, qr(''), el('p', {}, 'Zeskanuj i wpisz swoją nazwę. Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), pelny()),
       el('section', { class: 'scena ' + S().runda.faza }, G().ekran(S(), api).flat().filter(Boolean))));
