@@ -25,7 +25,7 @@ async function polacz(pokoj, kanal, naWiadomosc) {
     else if (s === 'laczy') net.textContent = 'Łączę z internetem…';
     else {
       // Komunikat awarii w stylu etykiety; style inline, bo pasek #net ma w styl.css nowrap.
-      net.style.cssText = 'white-space:normal;max-width:min(92vw,560px);text-align:center;border:4px solid var(--papier)';
+      net.style.cssText = 'white-space:normal;max-width:min(92vw,560px);text-align:center;border:4px solid var(--papier)' + (kanal === 'ekran' ? ';left:auto;right:14px;transform:none;max-width:340px;font-size:15px;text-align:left' : '');
       const b = el('button', { class: 'duzy', onclick: ponow }, 'Spróbuj ponownie');
       b.style.cssText = 'display:block;margin:10px auto 2px;background:var(--tlo);color:var(--tusz)';
       net.replaceChildren(el('span', {}, kanal === 'ekran'
