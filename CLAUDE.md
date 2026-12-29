@@ -27,3 +27,12 @@ Nowy plik w `gry/` z `GRY.id = { nazwa, opis, min, jak, rycina, nowy, ustawienia
 
 ## Wygląd
 Etykieta zapałczana: jedno pełne tło na grę (menu żółte, Impostor czerwony, Quiz zielony), czarna kreska 4 px, biały papier, bez zaokrągleń, cieni i gradientów. Nagłówki Dela Gothic One, tekst Onest. Bohaterami są stworki.
+
+## Reguły interfejsu na duży ekran (TV, laptop)
+Sprawdzaj każdy ekran w 1300x800, 1366x768, 1920x1080 (i 1024x640 bez ucinania). Źródło: praktyka gier imprezowych na TV (Jackbox, Kahoot) i wytyczne TV „10-foot UI”.
+- Jedna rzecz na raz, bez przewijania i bez okienek z paskiem. Wszystko mieści się na ekranie; jak nie, skracamy tekst, a nie zmniejszamy go.
+- Tekst czytelny z 3 m: min. 16 px, ważne 24 px+. Zasady maks. 4 krótkie punkty po jednym zdaniu.
+- Ustawienia: lewa kolumna tytuł + zasady + START, prawa biała karta z wierszami „nazwa | wybór”, jeden wiersz na ustawienie, wszystkie wyrównane do prawej. Podpowiedź pod wierszem tylko gdy konieczna, a rzadkie opcje (np. kategorie) zwinięte w jeden wiersz.
+- Jedna główna akcja (START) duża i w stałym miejscu. „Menu gier” i „Reset pokoju” to przyciski w stałym miejscu u góry.
+- Pasek graczy i QR nie zasłaniają treści. Zawsze zostaw im miejsce.
+- Kontrast: ciemny tekst na papierze, biały na tle gry. Kolor nigdy jedynym nośnikiem informacji.

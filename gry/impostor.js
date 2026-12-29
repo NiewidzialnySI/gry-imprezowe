@@ -1,7 +1,7 @@
 // Impostor: wygląd na dużym ekranie i na telefonie. Zasady są w impostor-logika.js, hasła w impostor-hasla.js.
 GRY.impostor = {
   nazwa: 'Impostor', opis: 'Wszyscy znają hasło. Ktoś tylko udaje', min: MIN,
-  jak: ['Wszyscy dostają na telefon to samo hasło, oprócz impostora.', 'Każdy wpisuje skojarzenie. Pokazują się wszystkie naraz.', 'Po dyskusji każdy wybiera na telefonie: głosujemy albo jeszcze jedna kolejka na to samo hasło. Decyduje większość.', 'Głosujecie: kogoś wyrzucacie albo gracie dalej.'],
+  jak: ['Wszyscy dostają na telefon to samo hasło, oprócz impostora.', 'Każdy wpisuje skojarzenie. Pokazują się wszystkie naraz.', 'Po dyskusji telefony wybierają: głosujemy albo jeszcze jedna kolejka. Decyduje większość.', 'Wyrzucacie podejrzanego albo gracie dalej.'],
   rycina: () => [stworek(7), stworek(4, 'imp'), stworek(6)],
   nowy: () => ({ nr: 0, uzyte: [], runda: null, bilans: { ekipa: 0, imp: 0 }, podp: 'slowo', ileImp: 1, znaja: true, szansa: true, sek: 60, wlasne: [], bez: [] }),
   start: (S, ids) => nowaRunda(S, ids),

@@ -578,3 +578,19 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .gra header>b{font-size:clamp(15px,1.2vw,20px);padding-left:6px}
 .kol-scena{height:calc(100dvh - 140px)}
 @media(max-height:700px){.kol-scena{height:calc(100dvh - 130px)}}
+
+/* Ekran ustawień na TV: dwie kolumny. Z lewej tytuł, zasady i START, z prawej biała karta z wierszami „nazwa | wybór”. Bez przewijania. */
+@media(min-width:1100px){
+.lewa:has(>.ustawienia){display:grid;grid-template:"n n" auto "t u" auto "j u" auto "s u" auto/minmax(0,1fr) minmax(0,1.1fr);column-gap:clamp(24px,3.4vw,56px);row-gap:clamp(8px,1.6vh,18px);align-content:center;align-items:start;justify-content:stretch}
+.lewa:has(>.ustawienia)>.stopka{grid-area:n}
+.lewa:has(>.ustawienia)>h1{grid-area:t}
+.lewa:has(>.ustawienia)>.jak{grid-area:j;max-width:none;font-size:clamp(16px,min(1.35vw,2.4vh),22px)}
+.lewa:has(>.ustawienia)>#start{grid-area:s;justify-self:start}
+.lewa:has(>.ustawienia)>.ustawienia{grid-area:1/2/6/3;grid-row:2/5;align-self:start;display:block;overflow:visible;max-width:none;background:var(--papier);color:var(--tusz);border:var(--k);padding:clamp(4px,1vh,12px) clamp(14px,1.6vw,26px)}
+.lewa:has(>.ustawienia)>.ustawienia .ust{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;padding:clamp(6px,1.3vh,14px) 0;border-bottom:3px solid #17130f22;font-size:clamp(16px,min(1.3vw,2.4vh),21px)}
+.lewa:has(>.ustawienia)>.ustawienia .ust>:first-child{flex:1 1 9em}
+.lewa:has(>.ustawienia)>.ustawienia .mini{margin:0;padding:clamp(3px,.6vh,8px) 0;font-size:clamp(12px,1.05vw,15px);opacity:.75;border-bottom:3px solid #17130f22;max-width:none}
+.lewa:has(>.ustawienia)>.ustawienia details{border:0}
+.lewa:has(>.ustawienia)>.ustawienia summary{padding:clamp(6px,1.3vh,14px) 0}
+.lewa:has(>.ustawienia)>.ustawienia>*:last-child{border-bottom:0}
+}
