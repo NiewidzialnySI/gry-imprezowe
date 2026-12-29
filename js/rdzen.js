@@ -7,14 +7,29 @@ const norm = s => String(s).trim().toLocaleLowerCase('pl').replace(/\s+/g, ' ');
 const GRY = {};
 const KOLORY = ['#ff5b45', '#3f8cff', '#19b36b', '#ff9ccf', '#fffdf5', '#9b6bff', '#ff9a1f', '#7fe0ea', '#b9e34b', '#d98a5b'];
 const wolnyKolor = gra => { const z = Object.values(gra.gracze).map(g => g.kolor); return KOLORY.map((_, i) => i).sort((a, b) => z.filter(x => x === a).length - z.filter(x => x === b).length || a - b)[0]; };
-// Logowanie nazwą. Ta sama nazwa z innego telefonu przejmuje gracza, gdy poprzedni telefon zamilkł.
-function zaloguj(gra, dev, imie, zywy) {
+// Widok z dużego ekranu przyjmujemy tylko z rosnącą wersją i bez wielkiego skoku:
+// podrobiony widok z wersją z kosmosu zamroziłby telefon, bo prawdziwe widoki miałyby niższą wersję.
+// Pierwszy widok (obecna = null) może mieć dużą wersję po długim wieczorze, więc tu tylko sanity-cap.
+const czyPrzyjacWer = (obecna, nowa) => Number.isInteger(nowa) && nowa >= 0 &&
+  (obecna == null ? nowa <= 1000000 : nowa > obecna && nowa - obecna <= 1000);
+// Logowanie nazwą. Ten sam telefon (ten sam dev, też po „pa”) wraca od razu.
+// Inny telefon z tą samą nazwą: gdy poprzedni żyje — zajęte, gdy milczy — przejęcie
+// dopiero po zgodzie hosta na dużym ekranie (zatwierdzone), nie automatycznie po ciszy.
+function zaloguj(gra, dev, imie, zywy, zatwierdzone) {
   const jest = Object.entries(gra.gracze).find(([, g]) => norm(g.imie) === norm(imie));
-  if (jest && jest[1].dev !== dev && jest[1].dev && zywy(jest[1].dev)) return { zajete: true };
+  const popDev = jest && (jest[1].popDev ?? jest[1].dev);
+  if (jest && popDev && popDev !== dev && !zatwierdzone)
+    return zywy(jest[1].dev) ? { zajete: true } : { przejecie: true, id: jest[0] };
   if (jest && jest[1].dev === dev) return { id: jest[0] };
+  // Urządzenie przypisane do innego gracza nie przełącza się na inną nazwę, dopóki tamten ślad żyje.
+  // Prawdziwa zmiana nazwy najpierw wysyła „pa” (odpina dev), a zgubione „pa” odblokowuje się po ciszy.
+  const inny = Object.values(gra.gracze).find(g => g.dev === dev && (!jest || g !== jest[1]));
+  if (inny && zywy(dev)) return { zajete: true };
   if (!jest && Object.keys(gra.gracze).length >= 20) return { pelno: true };
   for (const g of Object.values(gra.gracze)) if (g.dev === dev) g.dev = null;
   const id = jest ? jest[0] : 'g' + ++gra.licznik;
-  if (jest) jest[1].dev = dev; else gra.gracze[id] = { imie, wyg: 0, dev, kolor: wolnyKolor(gra) };
+  if (jest) { jest[1].dev = dev; jest[1].popDev = dev; }
+  else gra.gracze[id] = { imie, wyg: 0, dev, popDev: dev, kolor: wolnyKolor(gra) };
   return { id, zmiana: true };
 }
+if (typeof module !== 'undefined') module.exports = { MIN, norm, GRY, KOLORY, czyPrzyjacWer, zaloguj };

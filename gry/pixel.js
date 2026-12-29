@@ -50,13 +50,13 @@
     ekran(S, a) {
       A = a; const r = S.runda, lead = t => el('p', { class: 'lead' }, t), s = P.suma(r), ekipa = () => a.ekipa(r.gracze, i => ({ dopisek: this.status(S, i) }));
       const ob = (i, res) => { const cv = el('canvas', { id: 'pxc', class: 'pxc', width: 512, height: 512, role: 'img', 'aria-label': 'Obraz do odgadnięcia' }); maluj(cv, i, res); return cv; };
-      if (r.faza === 'obraz') { const t = Date.now(), e = P.etap(t - r.start, r.T), ocz = r.odrzucone.filter(x => !r.wyn[x.id]);
+      if (r.faza === 'obraz') { const t = Date.now(), e = P.etap(t - r.start, r.T), ocz = [...new Set(r.odrzucone.filter(x => !r.wyn[x.id]).map(x => x.id))];
         const cv = ob(r.obrazy[r.kol], P.ROZ[e]); cv.dataset.e = e;
         return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(r.start + r.T)), el('div', {}, el('h1', {}, 'Co to jest?'), lead('Wpisz na telefonie. Im szybciej, tym więcej punktów.'))),
           el('div', { class: 'pixel' }, cv, ekipa()),
+          // Host może zaliczyć próbę, ale treść cudzych prób nie pokazuje się na telewizorze.
           el('div', { class: 'dol' }, a.link('Pomiń obraz', () => { koniecRundy(S, a); a.zmiana(); }),
-            a.link((this.pokazProby ? 'Ukryj' : 'Pokaż') + ' próby (tylko host)', () => { this.pokazProby = !this.pokazProby; a.rysuj(); }),
-            ...(this.pokazProby ? ocz.slice(-6).map(x => a.link(`Zalicz: ${a.im(x.id)} „${x.tekst}”`, () => { if (P.zalicz(r, x.id) && P.wszyscy(r)) koniecRundy(S, a); a.zmiana(); })) : []))]; }
+            ...ocz.map(id => a.link(`Zalicz: ${a.im(id)}`, () => { if (P.zalicz(r, id) && P.wszyscy(r)) koniecRundy(S, a); a.zmiana(); })))]; }
       if (r.faza === 'wynik') return [el('div', { class: 'glowa' }, el('h1', {}, dane(r.obrazy[r.kol]).nazwa), lead(r.pierwszy ? `Pierwszy: ${a.im(r.pierwszy)}` : 'Nikt nie zgadł')), el('div', { class: 'pixel' }, ob(r.obrazy[r.kol], 256), a.ekipa(r.gracze, i => ({ dopisek: r.wyn[i] ? '+' + r.wyn[i].pkt : '0' }))),
         el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.obrazy.length ? 'Podsumowanie' : 'Następny obraz', () => { P.nastepny(r, Date.now()); r.wynikOd = 0; a.zmiana(); }))];
       const rank = [...r.gracze].sort((x, y) => (s[y] || 0) - (s[x] || 0)), max = Math.max(1, ...Object.values(s));

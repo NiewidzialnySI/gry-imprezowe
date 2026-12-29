@@ -7,9 +7,11 @@ async function telefon() {
   let imie = pamiec.get('gry-imie') || '', wszedl = pamiec.get('gry-pokoj') === pokoj && !!imie, v = null, podpis = '', info = '', klucz = '', proba = 0;
   const siec = await polacz(pokoj, 't/' + dev, m => {
     if (!wszedl) return;
-    if (m.faza === 'zajete') { v = null; podpis = ''; return rysuj('zajete'); }
+    // Każda wiadomość ekranu, też zajete/prosba/brak/pelno, musi mieć rosnącą wersję bez wielkiego skoku,
+    // inaczej podrobiona wiadomość z wersją z kosmosu zamroziłaby albo wyrzuciła telefon.
+    if (!czyPrzyjacWer(v?.wer ?? null, m.wer)) return;
+    if (m.faza === 'zajete' || m.faza === 'prosba') { v = null; podpis = ''; return rysuj(m.faza); }
     if (m.faza === 'brak' || m.faza === 'pelno') { info = m.faza === 'pelno' ? 'W grze jest już 20 osób.' : 'Usunięto Cię z gry. Możesz wejść ponownie.'; return wyjdz(); }
-    if (v && m.wer <= v.wer) return;
     if (v && m.faza !== 'odl' && (m.gra !== v.gra || m.nr !== v.nr || m.faza !== v.faza)) navigator.vibrate?.(60);
     const k = [m.gra, m.nr, m.kol].join(); if (k !== klucz) { klucz = k; api.szkic = ''; }
     v = m; if (m.zostalo != null) api.koniecCzasu = Date.now() + m.zostalo * 1000;
@@ -34,7 +36,8 @@ async function telefon() {
       const pole = el('input', { id: 'imie', maxlength: 14, autocomplete: 'nickname', required: true, value: imie, enterkeyhint: 'go' });
       t = [el('h1', {}, 'Wpisz swoją nazwę'), info && el('p', { class: 'info', role: 'alert' }, info), el('form', { onsubmit: e => { e.preventDefault(); imie = pole.value.trim(); if (!imie) return; info = ''; wszedl = true; pamiec.set('gry-imie', imie); pamiec.set('gry-pokoj', pokoj); nieGas(); hej(); rysuj(); } },
         el('label', { for: 'imie' }, 'Nazwa'), pole, el('button', { class: 'duzy' }, 'Wchodzę')), el('p', {}, 'Wracasz do gry? Wpisz tę samą nazwę co wcześniej.')];
-    } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie. Wejdziesz automatycznie za kilka sekund.'), wyloguj];
+    } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie i poczekaj kilka sekund.'), wyloguj];
+    else if (stan === 'prosba') t = [el('h1', {}, 'Czekam na zgodę ekranu'), el('p', {}, `Nazwa „${imie}” grała już na innym telefonie. Host musi kliknąć „Zezwól” na dużym ekranie, żeby przejęcie doszło do skutku.`), wyloguj];
     else if (!v) t = [el('h1', {}, 'Łączę z ekranem…'), el('p', {}, 'Sprawdź, czy strona jest otwarta na laptopie.'), wyloguj];
     else if (v.faza === 'menu') t = [stworek(v.ja.kolor), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), wyloguj, przyciskInstaluj()];
     else if (v.faza === 'odl') t = ODL.telefon(v, api);
