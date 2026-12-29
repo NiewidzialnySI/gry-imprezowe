@@ -14,7 +14,7 @@
     rycina: () => [stworek(0), stworek(6, 'out'), stworek(4)],
     nowy: () => ({ nr: 0, runda: null, zycia: 3, paczki: [...PACZKI], uzyte: [], uzyteSpec: [] }),
     ustawienia(S, a) { A = a; const kat = el('div', { class: 'kat' }), rys = () => kat.replaceChildren(...PACZKI.map(k => el('button', { 'aria-pressed': String(S.paczki.includes(k)), onclick: e => { const w = S.paczki.includes(k); if (w && S.paczki.length <= 1) return; S.paczki = w ? S.paczki.filter(x => x !== k) : [...S.paczki, k]; e.currentTarget.setAttribute('aria-pressed', String(!w)); a.zapisz(); } }, k))); rys();
-      return [a.wybor(S, 'zycia', 'Życia na start', [[3, '3'], [5, '5']]), el('details', {}, el('summary', {}, 'Paczki pytań'), kat), el('p', { class: 'mini' }, 'Potrzeba minimum 4 graczy. Pytania łatwe, średnie i trudne są mieszane, po każdym jest krótkie wyjaśnienie.')]; },
+      return [a.wybor(S, 'zycia', 'Życia na start', [[3, '3'], [5, '5']]), el('details', {}, el('summary', {}, 'Paczki pytań'), kat), el('p', { class: 'mini' }, 'Minimum 4 graczy. Pytania łatwe, średnie i trudne są mieszane.')]; },
     start(S, ids, a) {
       A = a || A; const b = PYTANIA, im_ = ids.map(i => S.gracze[i]?.imie || '?'), paczki = S.paczki.length ? S.paczki : PACZKI;
       const paczka = () => Q.losuj(b, paczki, 40, S.uzyte, los, true).map(i => Q.przygotuj(b[i], los, im_)).sort((x, y) => x.t - y.t + (los(3) - 1)); // łagodne mieszanie: od łatwych do trudnych
