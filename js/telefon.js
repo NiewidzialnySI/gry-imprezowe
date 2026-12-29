@@ -54,7 +54,6 @@ async function telefon() {
       rzad('Dodatek', POSTAC.dodatki, 'dodatek', o => stworek({ ...postac, dodatek: o.id })),
       el('div', { class: 'kreator-pomoce' }, pomoc('Losuj', losowa), pomoc('Domyślna', () => domyslnaPostac(0)))];
   }
-  const zmienPostac = () => el('button', { class: 'duzy drugi', onclick: () => { postac = walidujPostac(v.ja.postac); edycja = true; rysuj('edycja'); } }, 'Zmień postać');
 
   function rysuj(stan) {
     if (edycja && !stan && v && ['menu', 'lobby'].includes(v.faza)) return; // nie przerysowuj kreatora spod palca
@@ -69,18 +68,12 @@ async function telefon() {
           el('div', { class: 'kreator-gora' }, podglad, el('div', { class: 'kreator-nazwa' }, el('label', { for: 'imie' }, 'Nazwa'), pole,
             el('p', { class: 'kreator-podpowiedz' }, 'Wracasz? Ta sama nazwa co wcześniej.'))),
           opcje, el('div', { class: 'kreator-dol' }, pomoce, el('button', { class: 'duzy' }, 'Wchodzę')))];
-    } else if (edycja) {
-      const [podglad, ...opcje] = kreator();
-      t = [el('div', { class: 'kreator-gora' }, podglad, el('div', { class: 'kreator-nazwa' }, el('h1', { class: 'mniejszy' }, 'Zmień postać'),
-          el('button', { class: 'duzy', onclick: () => { edycja = false; postacZmieniona = true; pamiec.set('gry-postac', postac); siec.wyslij('ekran', { typ: 'postac', dev, postac }); rysuj(); } }, 'Zapisz postać'),
-          el('button', { class: 'link', onclick: () => { edycja = false; postac = walidujPostac(v?.ja?.postac); pamiec.set('gry-postac', postac); rysuj(); } }, 'Wróć bez zmian'))),
-        opcje];
     } else if (stan === 'zajete') t = [el('h1', {}, `„${imie}” już gra`), el('p', {}, 'Jeśli to Ty, zamknij grę na drugim telefonie albo karcie i poczekaj kilka sekund.'), wyloguj];
     else if (stan === 'prosba') t = [el('h1', {}, 'Czekam na zgodę ekranu'), el('p', {}, `Nazwa „${imie}” grała już na innym telefonie. Host musi kliknąć „Zezwól” na dużym ekranie, żeby przejęcie doszło do skutku.`), wyloguj];
     else if (!v) t = [el('h1', {}, 'Łączę z ekranem…'), el('p', {}, 'Sprawdź, czy strona jest otwarta na laptopie.'), wyloguj];
-    else if (v.faza === 'menu') t = [stworek(v.ja), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), zmienPostac(), wyloguj, przyciskInstaluj()];
+    else if (v.faza === 'menu') t = [stworek(v.ja), el('h1', {}, 'Jesteś w środku!'), el('p', {}, 'To Twój stworek. Grę wybieracie na dużym ekranie, telefon przełączy się sam.'), wyloguj, przyciskInstaluj()];
     else if (v.faza === 'odl') t = ODL.telefon(v, api);
-    else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.'), zmienPostac(), wyloguj];
+    else if (v.faza === 'lobby') t = [el('h1', {}, GRY[v.gra].nazwa), el('ol', { class: 'jak' }, GRY[v.gra].jak.map(x => el('li', {}, x))), el('p', {}, 'Czekamy na start na dużym ekranie.'), wyloguj];
     else if (v.faza === 'czekaj') t = [el('h1', {}, 'Runda już trwa'), el('p', {}, 'Wchodzisz do gry w następnej.')];
     else t = GRY[v.gra].telefon(v, api);
     app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0))), el('section', { class: !wszedl || edycja ? 'kreator' : v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));

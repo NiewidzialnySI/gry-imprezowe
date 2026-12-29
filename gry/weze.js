@@ -166,7 +166,7 @@
       a.wybor(S, 'ile', 'Liczba rund', [[3, '3'], [5, '5'], [8, '8']]),
       a.wybor(S, 'predkosc', 'Prędkość', [[0.8, 'Spokojna'], [1, 'Normalna'], [1.25, 'Szybka']]),
       a.wybor(S, 'bonusy', 'Bonusy', [[1, 'Tak'], [0, 'Nie']]),
-      el('p', { class: 'mini' }, 'Gra dla 3–8 graczy. Przy więcej niż ośmiu osobach gra pierwszych ośmioro połączonych, reszta czeka na następną grę.'),
+      el('p', { class: 'mini' }, '3–8 graczy. Reszta czeka na następną grę.'),
     ]),
     start(S, ids, a) {
       A = a || A;

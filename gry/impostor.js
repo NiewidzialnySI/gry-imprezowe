@@ -26,7 +26,7 @@ GRY.impostor = {
   naglowek: S => el('span', { class: 'bilans' }, 'Ekipa ', el('b', {}, S.bilans.ekipa), ' : ', el('b', {}, S.bilans.imp), ' Impostor'),
   ustawienia(S, a) {
     const lw = (k, t) => a.wybor(S, k, t, [[true, 'tak'], [false, 'nie']]);
-    return [a.wybor(S, 'ileImp', 'Ilu impostorów', [[1, '1'], [2, '2'], [3, '3'], ['los', 'losowo']]), el('p', { class: 'mini' }, 'Dwóch wchodzi od 5 graczy, trzech od 7. Przy mniejszej liczbie gra sama zmniejszy. „Losowo” ukrywa liczbę.'),
+    return [a.wybor(S, 'ileImp', 'Ilu impostorów', [[1, '1'], [2, '2'], [3, '3'], ['los', 'losowo']]), el('p', { class: 'mini' }, '2 impostorów od 5 graczy, 3 od 7. „Losowo” ukrywa liczbę.'),
       a.wybor(S, 'podp', 'Impostor dostaje', [['slowo', 'podpowiedź'], ['kat', 'kategorię'], ['nic', 'nic']]), a.wybor(S, 'sek', 'Czas na dyskusję', [[30, '30 s'], [60, '1 min'], [120, '2 min'], [180, '3 min']]),
       lw('znaja', 'Impostorzy wiedzą o sobie'), lw('szansa', 'Złapany może odgadnąć hasło'), this.hasla(S, a)];
   },

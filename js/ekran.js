@@ -20,6 +20,11 @@ async function ekran() {
     siec.wyslij('t/' + g.dev, { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor, postac: g.postac }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
+  // Kafle menu: zmniejszaj treść, aż mieści się w kaflu; w ostateczności schowaj opis.
+  const dopasujKafle = () => document.querySelectorAll('.kafel').forEach(k => { k.style.removeProperty('--s'); k.classList.remove('bezopisu'); let s = 1; while (k.scrollHeight > k.clientHeight + 1 && s > .7) { s -= .05; k.style.setProperty('--s', s.toFixed(2)); } if (k.scrollHeight > k.clientHeight + 1) k.classList.add('bezopisu'); });
+  const ro = new ResizeObserver(() => dop()); const obs = () => { ro.disconnect(); const f = document.querySelector('.kafle'); f && ro.observe(f); };
+  let dopT = 0; const dop = () => { clearTimeout(dopT); dopT = setTimeout(() => { dopasujKafle(); obs(); }, 30); };
+  new MutationObserver(dop).observe(document.getElementById('app'), { childList: true }); addEventListener('resize', dop); document.fonts?.ready.then(dop);
   const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start, zywy: id => jest(id), rozeslij,
     // Wspólna tablica wieczoru: gry dopisują punkty i odznaki do nagród.
     punkty: (id, gra, n) => { TABLICA.dodaj(stan.tab, id, gra, n); zapisz(); }, odznaka: (k, id, n) => { TABLICA.odznaka(stan.tab, k, id, n); zapisz(); },
