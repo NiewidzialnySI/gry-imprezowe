@@ -135,3 +135,9 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 .telefon .ocena{font:400 30px Dela}.telefon .ocena.zle{color:var(--papier)}.telefon .ocena.blisko{color:var(--akc)}.telefon .ocena:empty{display:none}
 @media(max-width:820px){.pixel{grid-template-columns:1fr}}
 .testowy{font-size:14px;display:flex;gap:10px;align-items:center;opacity:.8}.testowy .link{padding:4px 0}
+
+/* Blef */
+[data-gra=blef]{--tlo:#e0457b;--grunt:#17130f;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+.opcje{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;counter-reset:o}.opcje li{counter-increment:o;background:var(--papier);color:var(--tusz);border:var(--k);padding:12px 16px;font:400 clamp(20px,2.2vw,38px)/1.1 Dela;display:grid;gap:4px}.opcje li::before{content:counter(o);font-size:.6em;opacity:.6}.opcje small{font:600 clamp(14px,1.3vw,22px) Onest}.opcje .prawda{background:var(--akc)}.opcje.wynik-op li::before{content:none}
+[data-gra=zdanie]{--tlo:#ff7a1a;--grunt:#17130f;--napis:#17130f;--akc:#17130f;--na:#fffdf5}[data-gra=zdanie] .duzy{background:var(--tusz);color:var(--papier)}[data-gra=zdanie] .podloga{color:var(--papier)}
+.telefon select{font:600 20px Onest;color:var(--tusz);background:var(--papier);border:var(--k);border-radius:0;padding:12px;min-height:54px;width:100%}.zgad{display:grid;gap:6px;margin-bottom:10px}.telefon textarea{font:600 22px Onest}
