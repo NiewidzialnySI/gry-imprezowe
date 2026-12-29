@@ -7,7 +7,7 @@ async function ekran() {
   if (!stan || Date.now() - stan.czas > 12 * 3600e3) stan = { pokoj: losId(16), gracze: {}, licznik: 0, wer: 1, ktora: null, gry: {} };
   for (const [id, g] of Object.entries(GRY)) { stan.gry[id] = Object.assign(g.nowy(), stan.gry[id]); Object.defineProperty(stan.gry[id], 'gracze', { get: () => stan.gracze }); }
   if (!GRY[stan.ktora]) stan.ktora = null;
-  const slad = {}, link = location.href.split('#')[0] + '#p=' + stan.pokoj;
+  const slad = {}, link = location.origin + location.pathname + '#p=' + stan.pokoj;
   const zywy = d => Date.now() - (slad[d] || 0) < 10000, jest = id => zywy(stan.gracze[id]?.dev);
   const G = () => GRY[stan.ktora], S = () => stan.gry[stan.ktora];
   const zapisz = () => { stan.czas = Date.now(); pamiec.set('gry-ekran', stan); };
