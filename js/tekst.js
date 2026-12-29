@@ -1,4 +1,4 @@
-// Wspólna normalizacja i porównywanie tekstów (Pixel Peek, Zgodność par, Blef…). Bez sieci i ekranu, testy: tests/tekst.test.js.
+// Wspólna normalizacja i porównywanie tekstów (Pixel Peek, Zgodność par…). Bez sieci i ekranu, testy: tests/tekst.test.js.
 const TEKST = (() => {
   const PL = { ł: 'l', Ł: 'l', ß: 'ss' };
   // małe litery, bez polskich znaków i interpunkcji, pojedyncze spacje

@@ -71,7 +71,7 @@ const ODL = (() => {
       const p = probki(tekst, wys, ruch ? 700 : 260), t0 = performance.now();
       for (const [dx, dy] of p) ksztalty.push({ sx: Math.random() * W, sy: H + 20, tx: W / 2 + dx, ty: cy + dy, t0, dl: ruch ? 700 + Math.random() * 500 : 1, hold, kol: Array.isArray(kol) ? kol[Math.floor(Math.random() * kol.length)] : kol, r: Math.max(2, wys / 70) });
     }
-    const ksywki = () => Object.values(stan.gracze).map(x => ({ imie: x.imie, kol: KOLORY[x.kolor] || '#fff' }));
+    const ksywki = () => Object.values(stan.gracze).map(x => ({ imie: x.imie, kol: kolorPostaci(x.postac) }));
     let kolejka = [], start0 = 0;
     function krok(teraz) {
       if (stop) return; raf = requestAnimationFrame(krok); const dt = Math.min(50, teraz - (ost || teraz)); ost = teraz;
@@ -117,7 +117,7 @@ const ODL = (() => {
       fw(id, m) {
         const gr = stan.gracze[id]; if (!gr || faza(ms(o, Date.now())) !== 'polnoc') return;
         const x = Number(m.x), y = Number(m.y); if (!isFinite(x) || !isFinite(y)) return;
-        rakieta(W * (.06 + .88 * Math.max(0, Math.min(100, x)) / 100), H * (.12 + .42 * Math.max(0, Math.min(100, y)) / 100), KOLORY[gr.kolor] || '#fff', gr.imie);
+        rakieta(W * (.06 + .88 * Math.max(0, Math.min(100, x)) / 100), H * (.12 + .42 * Math.max(0, Math.min(100, y)) / 100), kolorPostaci(gr.postac), gr.imie);
       } };
   }
 

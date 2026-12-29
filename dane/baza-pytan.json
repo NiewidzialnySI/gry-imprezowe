@@ -5,21 +5,63 @@
     "data": "2026-12-29",
     "opis": "Oryginalne pytania i prompty inspirowane formatami Kahoot/Wayground/Blooket/Gimkit, polskich stron quizowych oraz Ekipy WK. Bez kopiowania pytań 1:1.",
     "liczby": {
-      "quiz": 171,
+      "quiz": 195,
       "piecSekund": 73,
-      "blef": 40,
       "zgodnoscPar": 26,
-      "razem": 310
+      "razem": 294
     },
     "kategorieQuiz": {
-      "Sylwester": 36,
-      "Ciekawostki": 40,
+      "Sylwester": 49,
+      "Ciekawostki": 49,
       "Influencerzy": 49,
-      "Polskie memy": 46
+      "Polskie memy": 48
     },
     "zrodla": "Zobacz zrodla-i-formaty.md"
   },
   "quiz": [
+    {
+      "id": "quiz-01",
+      "category": "Sylwester",
+      "difficulty": "łatwe",
+      "question": "Ile winogron jedzą Hiszpanie o północy w Sylwestra, po jednym na każde uderzenie zegara?",
+      "answers": [
+        "10",
+        "12",
+        "20",
+        "31"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Po jednym winogronie na każde z 12 uderzeń zegara.",
+      "aliases": [
+        "12",
+        "dwanaście"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
+      "id": "quiz-02",
+      "category": "Sylwester",
+      "difficulty": "łatwe",
+      "question": "Jak Szkoci nazywają noc sylwestrową?",
+      "answers": [
+        "Hogmanay",
+        "Beltane",
+        "Samhain",
+        "Burns Night"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Hogmanay to szkockie obchody końca roku.",
+      "aliases": [
+        "hogmanay"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
     {
       "id": "quiz-03",
       "category": "Sylwester",
@@ -63,6 +105,90 @@
       ]
     },
     {
+      "id": "quiz-05",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Ile razy biją dzwony w japońskich świątyniach w noc sylwestrową?",
+      "answers": [
+        "12",
+        "50",
+        "108",
+        "365"
+      ],
+      "correctIndex": 2,
+      "timeSec": 20,
+      "explanation": "108 uderzeń ma oczyścić z tylu ludzkich pragnień i pokus.",
+      "aliases": [
+        "108"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
+      "id": "quiz-06",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "W Danii na szczęście tłucze się o drzwi znajomych głównie…",
+      "answers": [
+        "talerze",
+        "lustra",
+        "butelki po szampanie",
+        "gliniane garnki"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Stłuczone talerze pod drzwiami oznaczają przyjaźń i szczęście.",
+      "aliases": [
+        "talerze"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
+      "id": "quiz-07",
+      "category": "Sylwester",
+      "difficulty": "łatwe",
+      "question": "W którym mieście słynna kula opada na Times Square o północy?",
+      "answers": [
+        "Londyn",
+        "Nowy Jork",
+        "Sydney",
+        "Paryż"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Ball drop na Times Square w Nowym Jorku.",
+      "aliases": [
+        "nowy jork"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
+      "id": "quiz-08",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Które miasto jako jedno z pierwszych dużych miast wita Nowy Rok pokazem fajerwerków nad zatoką?",
+      "answers": [
+        "Sydney",
+        "Kapsztad",
+        "Rio de Janeiro",
+        "Tokio"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Auckland wita Nowy Rok wcześniej; Sydney, dwie godziny później, słynie z pokazu nad zatoką.",
+      "aliases": [
+        "sydney"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
       "id": "quiz-09",
       "category": "Sylwester",
       "difficulty": "trudne",
@@ -79,6 +205,28 @@
       "aliases": [
         "papiez sylwester",
         "sylwester i"
+      ],
+      "tags": [
+        "sylwester"
+      ]
+    },
+    {
+      "id": "quiz-10",
+      "category": "Sylwester",
+      "difficulty": "trudne",
+      "question": "W Brazylii na Nowy Rok tradycyjnie ubiera się na biało i skacze przez…",
+      "answers": [
+        "siedem fal",
+        "ognisko",
+        "płot",
+        "trzy kałuże"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Przy każdej z siedmiu fal wypowiada się życzenie; zwyczaj wiąże się z kultem Iemanji, oriszy morza.",
+      "aliases": [
+        "siedem fal",
+        "7 fal"
       ],
       "tags": [
         "sylwester"
@@ -152,6 +300,29 @@
       ]
     },
     {
+      "id": "syl-04",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Na czym polega niemiecki zwyczaj Bleigießen?",
+      "answers": [
+        "na wróżeniu z kształtu roztopionej cyny lub wosku wlanego do wody (dawniej używano ołowiu)",
+        "na topieniu monet w szampanie",
+        "na rzucaniu podkową do wiadra",
+        "na gaszeniu świec wodą z rzeki"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Roztopioną cynę lub wosk wlewa się do zimnej wody (dawniej używano ołowiu), a z powstałego kształtu wróży się na nowy rok.",
+      "aliases": [
+        "wrozenie z cyny"
+      ],
+      "tags": [
+        "tradycje świata",
+        "Niemcy",
+        "wróżby"
+      ]
+    },
+    {
       "id": "syl-05",
       "category": "Sylwester",
       "difficulty": "łatwe",
@@ -215,6 +386,28 @@
       "tags": [
         "postanowienia",
         "cele"
+      ]
+    },
+    {
+      "id": "syl-08",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Które państwo jako pierwsze na świecie wita Nowy Rok dzięki strefie UTC+14?",
+      "answers": [
+        "Nowa Zelandia",
+        "Japonia",
+        "Fidżi",
+        "Kiribati"
+      ],
+      "correctIndex": 3,
+      "timeSec": 20,
+      "explanation": "Wyspy Line w Kiribati leżą w strefie UTC+14 i jako pierwsze przekraczają granicę nowego roku.",
+      "aliases": [
+        "Kiribati"
+      ],
+      "tags": [
+        "kalendarz",
+        "strefy czasowe"
       ]
     },
     {
@@ -372,6 +565,50 @@
       "tags": [
         "szampan",
         "wino musujące"
+      ]
+    },
+    {
+      "id": "syl-16",
+      "category": "Sylwester",
+      "difficulty": "łatwe",
+      "question": "Od którego rzymskiego boga pochodzi angielska nazwa stycznia, January?",
+      "answers": [
+        "od Jowisza",
+        "od Marsa",
+        "od Janusa, boga o dwóch twarzach",
+        "od Neptuna"
+      ],
+      "correctIndex": 2,
+      "timeSec": 10,
+      "explanation": "Janus o dwóch twarzach patrzył jednocześnie w przeszłość i przyszłość, co pasuje do początku roku.",
+      "aliases": [
+        "Janus"
+      ],
+      "tags": [
+        "kalendarz",
+        "historia"
+      ]
+    },
+    {
+      "id": "syl-17",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "W którym roku papież Grzegorz XIII wprowadził kalendarz gregoriański?",
+      "answers": [
+        "w 1492 roku",
+        "w 1700 roku",
+        "w 1066 roku",
+        "w 1582 roku"
+      ],
+      "correctIndex": 3,
+      "timeSec": 20,
+      "explanation": "Reforma z 1582 roku skorygowała kalendarz juliański i wprowadziła obecną regułę lat przestępnych.",
+      "aliases": [
+        "1582"
+      ],
+      "tags": [
+        "kalendarz",
+        "historia"
       ]
     },
     {
@@ -595,6 +832,28 @@
       ]
     },
     {
+      "id": "syl-28",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Co w Grecji wiesza się przy drzwiach na Nowy Rok jako symbol wzrostu i odrodzenia?",
+      "answers": [
+        "czosnek",
+        "cebulę",
+        "gałązkę oliwną",
+        "suszony kwiat słonecznika"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Cebula, która wypuszcza nowe pędy mimo przechowywania, symbolizuje w Grecji wzrost i odrodzenie.",
+      "aliases": [
+        "cebula"
+      ],
+      "tags": [
+        "tradycje świata",
+        "Grecja"
+      ]
+    },
+    {
       "id": "syl-29",
       "category": "Sylwester",
       "difficulty": "trudne",
@@ -637,6 +896,28 @@
       "tags": [
         "tradycje świata",
         "jedzenie"
+      ]
+    },
+    {
+      "id": "syl-31",
+      "category": "Sylwester",
+      "difficulty": "średnie",
+      "question": "Co palą Ekwadorczycy w Sylwestra, żegnając stary rok?",
+      "answers": [
+        "listy do Świętego Mikołaja",
+        "stare kalendarze z drewna",
+        "kukły zwane año viejo",
+        "wieńce z kwiatów"
+      ],
+      "correctIndex": 2,
+      "timeSec": 20,
+      "explanation": "Kukły año viejo, często przedstawiające znane postacie, pali się o północy na pożegnanie starego roku.",
+      "aliases": [
+        "kukly ano viejo"
+      ],
+      "tags": [
+        "tradycje świata",
+        "Ekwador"
       ]
     },
     {
@@ -817,6 +1098,71 @@
       ]
     },
     {
+      "id": "quiz-11",
+      "category": "Ciekawostki",
+      "difficulty": "łatwe",
+      "question": "Ile serc ma ośmiornica?",
+      "answers": [
+        "Jedno",
+        "Dwa",
+        "Trzy",
+        "Osiem"
+      ],
+      "correctIndex": 2,
+      "timeSec": 20,
+      "explanation": "Dwa serca pompują krew do skrzeli, trzecie do reszty ciała.",
+      "aliases": [
+        "trzy",
+        "3"
+      ],
+      "tags": [
+        "ciekawostki"
+      ]
+    },
+    {
+      "id": "quiz-13",
+      "category": "Ciekawostki",
+      "difficulty": "średnie",
+      "question": "Z botanicznego punktu widzenia banan jest…",
+      "answers": [
+        "warzywem",
+        "jagodą",
+        "orzechem",
+        "korzeniem"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Botanicznie banan spełnia definicję jagody, a truskawka nie.",
+      "aliases": [
+        "jagoda",
+        "jagoda botaniczna"
+      ],
+      "tags": [
+        "ciekawostki"
+      ]
+    },
+    {
+      "id": "quiz-14",
+      "category": "Ciekawostki",
+      "difficulty": "średnie",
+      "question": "Kupa którego zwierzęcia ma kształt sześcianów?",
+      "answers": [
+        "Koala",
+        "Wombat",
+        "Kangur",
+        "Bóbr"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Kostki powstają w jelicie wombata; ich płaskie boki prawdopodobnie pomagają im nie staczać się z kamieni i pni, na których zwierzę zostawia znaki zapachowe.",
+      "aliases": [
+        "wombat"
+      ],
+      "tags": [
+        "ciekawostki"
+      ]
+    },
+    {
       "id": "quiz-15",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
@@ -945,6 +1291,49 @@
       ]
     },
     {
+      "id": "ciek-01",
+      "category": "Ciekawostki",
+      "difficulty": "łatwe",
+      "question": "Który ssak jako jedyny potrafi aktywnie latać, a nie tylko szybować?",
+      "answers": [
+        "wiewiórka latająca",
+        "nietoperz",
+        "lotopałanka",
+        "kolugo"
+      ],
+      "correctIndex": 1,
+      "timeSec": 10,
+      "explanation": "Nietoperze to jedyne ssaki zdolne do aktywnego, napędzanego lotu.",
+      "aliases": [
+        "nietoperz"
+      ],
+      "tags": [
+        "zwierzęta",
+        "ssaki"
+      ]
+    },
+    {
+      "id": "ciek-02",
+      "category": "Ciekawostki",
+      "difficulty": "średnie",
+      "question": "Które zwierzę ma odciski palców tak podobne do ludzkich, że trudno je odróżnić nawet pod mikroskopem?",
+      "answers": [
+        "panda wielka",
+        "lemur",
+        "szympans",
+        "koala"
+      ],
+      "correctIndex": 3,
+      "timeSec": 20,
+      "explanation": "Odciski palców koali są uderzająco podobne do ludzkich, łącznie z wzorem linii papilarnych.",
+      "aliases": [
+        "koala"
+      ],
+      "tags": [
+        "zwierzęta"
+      ]
+    },
+    {
       "id": "ciek-03",
       "category": "Ciekawostki",
       "difficulty": "łatwe",
@@ -1032,6 +1421,50 @@
       ]
     },
     {
+      "id": "ciek-07",
+      "category": "Ciekawostki",
+      "difficulty": "łatwe",
+      "question": "Ile czasu potrzebuje światło Słońca, by dotrzeć do Ziemi?",
+      "answers": [
+        "około 8 sekund",
+        "około godziny",
+        "około 8 minut",
+        "około doby"
+      ],
+      "correctIndex": 2,
+      "timeSec": 20,
+      "explanation": "Światło pokonuje odległość Słońce–Ziemia w około 8 minut i 20 sekund.",
+      "aliases": [
+        "okolo 8 minut"
+      ],
+      "tags": [
+        "kosmos",
+        "Słońce"
+      ]
+    },
+    {
+      "id": "ciek-08",
+      "category": "Ciekawostki",
+      "difficulty": "średnie",
+      "question": "O ile rocznie Księżyc oddala się od Ziemi?",
+      "answers": [
+        "o około 38 cm",
+        "o około 3,8 cm",
+        "o około 3,8 m",
+        "wcale się nie oddala"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Pomiary laserowe pokazują, że Księżyc oddala się od Ziemi o około 3,8 cm rocznie.",
+      "aliases": [
+        "3,8 cm"
+      ],
+      "tags": [
+        "kosmos",
+        "Księżyc"
+      ]
+    },
+    {
       "id": "ciek-09",
       "category": "Ciekawostki",
       "difficulty": "trudne",
@@ -1095,6 +1528,27 @@
       "tags": [
         "jedzenie",
         "rośliny"
+      ]
+    },
+    {
+      "id": "ciek-12",
+      "category": "Ciekawostki",
+      "difficulty": "łatwe",
+      "question": "Co jest największym organem ludzkiego ciała?",
+      "answers": [
+        "skóra",
+        "wątroba",
+        "płuca",
+        "serce"
+      ],
+      "correctIndex": 0,
+      "timeSec": 20,
+      "explanation": "Skóra jest największym organem człowieka pod względem powierzchni i masy.",
+      "aliases": [
+        "skora"
+      ],
+      "tags": [
+        "ciało człowieka"
       ]
     },
     {
@@ -1449,6 +1903,29 @@
       "tags": [
         "jedzenie",
         "rośliny"
+      ]
+    },
+    {
+      "id": "ciek-29",
+      "category": "Ciekawostki",
+      "difficulty": "trudne",
+      "question": "Czy Wielki Mur Chiński widać gołym okiem z Międzynarodowej Stacji Kosmicznej?",
+      "answers": [
+        "tak, to jedyny taki obiekt",
+        "zwykle nie — jest zbyt wąski i zlewa się z otoczeniem",
+        "tak, ale tylko nocą",
+        "tak, świeci na pomarańczowo"
+      ],
+      "correctIndex": 1,
+      "timeSec": 30,
+      "explanation": "Astronauci potwierdzają, że gołym okiem z niskiej orbity Mur jest praktycznie niedostrzegalny; widać go na zdjęciach z teleobiektywem.",
+      "aliases": [
+        "zwykle nie"
+      ],
+      "tags": [
+        "geografia",
+        "mity",
+        "kosmos"
       ]
     },
     {
@@ -2961,6 +3438,28 @@
       ]
     },
     {
+      "id": "quiz-40",
+      "category": "Polskie memy",
+      "difficulty": "średnie",
+      "question": "Co oznacza memiczne „suchar”?",
+      "answers": [
+        "Zepsuty komputer",
+        "Suszony owoc",
+        "Słaby, suchy żart",
+        "Pusty portfel"
+      ],
+      "correctIndex": 2,
+      "timeSec": 20,
+      "explanation": "Suchar to żart tak słaby, że aż śmieszny.",
+      "aliases": [
+        "slaby zart",
+        "suchar"
+      ],
+      "tags": [
+        "polskie memy"
+      ]
+    },
+    {
       "id": "mem-01",
       "category": "Polskie memy",
       "difficulty": "łatwe",
@@ -3643,6 +4142,28 @@
       "tags": [
         "telewizja",
         "teleturniej"
+      ]
+    },
+    {
+      "id": "mem-32",
+      "category": "Polskie memy",
+      "difficulty": "średnie",
+      "question": "Świstak zawijający sreberka reklamował…",
+      "answers": [
+        "gumę do żucia",
+        "czekoladę Milka",
+        "herbatę",
+        "płatki śniadaniowe"
+      ],
+      "correctIndex": 1,
+      "timeSec": 20,
+      "explanation": "Hasło o świstaku pochodzi z reklamy czekolady Milka.",
+      "aliases": [
+        "czekolade milka"
+      ],
+      "tags": [
+        "reklamy",
+        "cytaty"
       ]
     },
     {
@@ -4601,538 +5122,6 @@
       "tags": [
         "praca",
         "AI"
-      ]
-    }
-  ],
-  "blef": [
-    {
-      "id": "blef-01",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "Nowy Rok jako pierwsi na świecie (spośród zamieszkanych miejsc) witają mieszkańcy wyspy ___.",
-      "correctAnswer": "Kiritimati",
-      "explanation": "Kiritimati w Kiribati leży w strefie UTC+14, więc Nowy Rok zaczyna się tam bardzo wcześnie.",
-      "aliases": [
-        "kiritimati",
-        "wyspa bozego narodzenia",
-        "christmas island",
-        "wyspa christmas",
-        "wyspa kiritimati"
-      ]
-    },
-    {
-      "id": "blef-02",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "factWithBlank": "W Hiszpanii o północy zjada się 12 ___ na szczęście, po jednym przy każdym uderzeniu zegara.",
-      "correctAnswer": "winogron",
-      "explanation": "To hiszpańska tradycja las doce uvas de la suerte, czyli dwanaście winogron szczęścia.",
-      "aliases": [
-        "winogron",
-        "winogrona"
-      ]
-    },
-    {
-      "id": "blef-03",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "factWithBlank": "W Danii na Nowy Rok tradycyjnie rzuca się ___ o drzwi bliskich osób.",
-      "correctAnswer": "talerze",
-      "explanation": "Rozbite talerze i naczynia pod drzwiami mają przynosić szczęście i pokazywać, że ma się wielu przyjaciół.",
-      "aliases": [
-        "talerze",
-        "naczynia",
-        "talerzy",
-        "stare talerze",
-        "porcelane",
-        "szklo"
-      ]
-    },
-    {
-      "id": "blef-04",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "W Szkocji sylwestrowa noc nazywa się ___.",
-      "correctAnswer": "Hogmanay",
-      "explanation": "Hogmanay to szkockie obchody końca roku, znane m.in. z odwiedzin sąsiadów po północy.",
-      "aliases": [
-        "hogmanay"
-      ]
-    },
-    {
-      "id": "blef-05",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "factWithBlank": "W Brazylii na Nowy Rok wiele osób ubiera się na ___, bo ten kolor symbolizuje pokój.",
-      "correctAnswer": "biało",
-      "explanation": "W Brazylii biel na przełomie roku kojarzona jest z pokojem i nowym początkiem.",
-      "aliases": [
-        "bialo",
-        "bialy",
-        "kolor bialy",
-        "biel",
-        "na bialo",
-        "kolorze bialym"
-      ]
-    },
-    {
-      "id": "blef-06",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "W japońskich świątyniach buddyjskich dzwon bije ___ razy na powitanie nowego roku.",
-      "correctAnswer": "108",
-      "explanation": "108 uderzeń ma symbolicznie oczyszczać z ziemskich pragnień i pokus.",
-      "aliases": [
-        "108",
-        "sto osiem"
-      ]
-    },
-    {
-      "id": "blef-07",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "W Grecji na Nowy Rok wiesza się ___ jako symbol szczęścia i odrodzenia.",
-      "correctAnswer": "cebulę",
-      "explanation": "Wiesza się cebulę morską (cebulicę), roślinę z gatunku Drimia maritima; ma symbolizować odrodzenie i szczęście w nowym roku.",
-      "aliases": [
-        "cebule",
-        "cebula",
-        "kremmida",
-        "cebule morska",
-        "cebulice"
-      ]
-    },
-    {
-      "id": "blef-08",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "factWithBlank": "We Włoszech w Sylwestra tradycyjnie je się ___, która ma symbolizować bogactwo i szczęście.",
-      "correctAnswer": "soczewicę",
-      "explanation": "Soczewica przypomina monety, dlatego ma przynosić dobrobyt.",
-      "aliases": [
-        "soczewice",
-        "soczewica"
-      ]
-    },
-    {
-      "id": "blef-09",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "W Ekwadorze o północy pali się kukły symbolizujące stary rok, zwane ___.",
-      "correctAnswer": "año viejo",
-      "explanation": "Palenie kukieł año viejo ma żegnać pecha starego roku.",
-      "aliases": [
-        "ano viejo",
-        "monigotes",
-        "monigote",
-        "anos viejos",
-        "stary rok"
-      ]
-    },
-    {
-      "id": "blef-10",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "W Finlandii w Sylwestra wróży się z lanego ___ wlewanego do zimnej wody.",
-      "correctAnswer": "cyny",
-      "explanation": "Kształt zastygłej cyny ma zapowiadać wydarzenia nadchodzącego roku (dawniej stop z ołowiem, dziś cyna bez ołowiu).",
-      "aliases": [
-        "cyny",
-        "cyna"
-      ]
-    },
-    {
-      "id": "blef-11",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "factWithBlank": "Chiński Nowy Rok księżycowy może wypadać w styczniu albo ___.",
-      "correctAnswer": "lutym",
-      "explanation": "Data zależy od kalendarza księżycowo-słonecznego, więc chiński Nowy Rok wypada między 21 stycznia a 20 lutego.",
-      "aliases": [
-        "lutym",
-        "luty"
-      ]
-    },
-    {
-      "id": "blef-12",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "factWithBlank": "Kalendarz gregoriański wprowadził w 1582 roku papież ___.",
-      "correctAnswer": "Grzegorz XIII",
-      "explanation": "Reforma kalendarza z 1582 roku nosi nazwę od papieża Grzegorza XIII.",
-      "aliases": [
-        "grzegorz xiii",
-        "grzegorz 13",
-        "grzegorz trzynasty",
-        "papiez grzegorz xiii"
-      ]
-    },
-    {
-      "id": "blef-13",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "factWithBlank": "Rok przestępny ma ___ dni.",
-      "correctAnswer": "366",
-      "explanation": "Dodatkowy dzień wypada 29 lutego.",
-      "aliases": [
-        "366",
-        "trzysta szescdziesiat szesc"
-      ]
-    },
-    {
-      "id": "blef-14",
-      "category": "Sylwester",
-      "difficulty": "trudne",
-      "factWithBlank": "Łacińska nazwa stycznia, Ianuarius, pochodzi od rzymskiego boga ___.",
-      "correctAnswer": "Janusa",
-      "explanation": "Janus był bogiem początków i przejść, przedstawianym z dwiema twarzami.",
-      "aliases": [
-        "janusa",
-        "janus"
-      ]
-    },
-    {
-      "id": "blef-15",
-      "category": "Sylwester",
-      "difficulty": "średnie",
-      "factWithBlank": "W Sydney fajerwerki noworoczne wystrzeliwuje się m.in. z mostu ___.",
-      "correctAnswer": "Harbour Bridge",
-      "explanation": "Sydney Harbour Bridge jest centralnym punktem tamtejszego pokazu fajerwerków.",
-      "aliases": [
-        "harbour bridge",
-        "sydney harbour bridge",
-        "most harbour",
-        "sydney harbour",
-        "most sydney harbour bridge"
-      ]
-    },
-    {
-      "id": "blef-16",
-      "category": "Sylwester",
-      "difficulty": "łatwe",
-      "factWithBlank": "W Nowym Jorku o północy na Times Square opuszcza się ___.",
-      "correctAnswer": "kulę",
-      "explanation": "Opuszczanie kuli na Times Square to tradycja sięgająca 1907 roku.",
-      "aliases": [
-        "kule",
-        "kula",
-        "krysztalowa kule",
-        "krysztalowa kula",
-        "swiecaca kule"
-      ]
-    },
-    {
-      "id": "blef-17",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Ośmiornica ma ___ serca.",
-      "correctAnswer": "trzy",
-      "explanation": "Dwa serca pompują krew do skrzeli, a trzecie do reszty ciała.",
-      "aliases": [
-        "trzy",
-        "3"
-      ]
-    },
-    {
-      "id": "blef-18",
-      "category": "Ciekawostki",
-      "difficulty": "trudne",
-      "factWithBlank": "Koala ma odciski palców bardzo podobne do odcisków ___.",
-      "correctAnswer": "ludzkich",
-      "explanation": "Odciski palców koali są na tyle podobne do ludzkich, że mogą mylić nawet przy badaniu pod mikroskopem.",
-      "aliases": [
-        "ludzkich",
-        "czlowieka",
-        "ludzi",
-        "ludzkie",
-        "odciskow czlowieka"
-      ]
-    },
-    {
-      "id": "blef-19",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Miód należy do produktów, które przy szczelnym przechowywaniu bardzo długo się nie ___.",
-      "correctAnswer": "psują",
-      "explanation": "Niska zawartość wody, kwasowość i właściwości chemiczne miodu sprawiają, że bakterie prawie się w nim nie rozwijają.",
-      "aliases": [
-        "psuja",
-        "psuje",
-        "zepsuja"
-      ]
-    },
-    {
-      "id": "blef-20",
-      "category": "Ciekawostki",
-      "difficulty": "trudne",
-      "factWithBlank": "Botanicznie banan jest jagodą, a truskawka ___.",
-      "correctAnswer": "nie jest jagodą",
-      "explanation": "W botanice jagoda to owoc powstający z zalążni jednego kwiatu; truskawka tego warunku nie spełnia.",
-      "aliases": [
-        "nie jest jagoda",
-        "nie jagoda",
-        "to nie jagoda",
-        "nie jest prawdziwa jagoda"
-      ]
-    },
-    {
-      "id": "blef-21",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Rekiny istniały na Ziemi wcześniej niż ___.",
-      "correctAnswer": "drzewa",
-      "explanation": "Rekiny pojawiły się setki milionów lat temu, przed pierwszymi drzewami.",
-      "aliases": [
-        "drzewa",
-        "drzew",
-        "dinozaury",
-        "ssaki",
-        "ptaki"
-      ]
-    },
-    {
-      "id": "blef-22",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "factWithBlank": "Światło Słońca dociera do Ziemi w około ___ minut.",
-      "correctAnswer": "8",
-      "explanation": "Dokładniej to około 8 minut i 20 sekund.",
-      "aliases": [
-        "8",
-        "osiem",
-        "8,3",
-        "8.3"
-      ]
-    },
-    {
-      "id": "blef-23",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "factWithBlank": "Najgorętszą planetą Układu Słonecznego jest ___.",
-      "correctAnswer": "Wenus",
-      "explanation": "Gęsta atmosfera Wenus zatrzymuje ciepło w efekcie cieplarnianym.",
-      "aliases": [
-        "wenus"
-      ]
-    },
-    {
-      "id": "blef-24",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "factWithBlank": "Nietoperze są jedynymi ssakami zdolnymi do prawdziwego, aktywnego ___.",
-      "correctAnswer": "lotu",
-      "explanation": "Inne ssaki potrafią co najwyżej szybować, np. polatuchy.",
-      "aliases": [
-        "lotu",
-        "latania",
-        "lot",
-        "aktywnego lotu"
-      ]
-    },
-    {
-      "id": "blef-25",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Wbrew popularnemu mitowi Wielki Mur Chiński nie jest widoczny gołym okiem z ___.",
-      "correctAnswer": "orbity",
-      "explanation": "Gołym okiem z orbity muru zasadniczo nie widać (NASA); widać go co najwyżej na zdjęciach teleobiektywem.",
-      "aliases": [
-        "orbity",
-        "kosmosu",
-        "przestrzeni kosmicznej",
-        "ksiezyca"
-      ]
-    },
-    {
-      "id": "blef-26",
-      "category": "Ciekawostki",
-      "difficulty": "trudne",
-      "factWithBlank": "Księżyc oddala się od Ziemi o około ___ centymetra rocznie.",
-      "correctAnswer": "3,8",
-      "explanation": "To efekt oddziaływań pływowych; tempo mierzy się laserami odbijanymi od luster na Księżycu.",
-      "aliases": [
-        "3,8",
-        "3.8",
-        "38 milimetrow",
-        "38 mm",
-        "trzy przecinek osiem"
-      ]
-    },
-    {
-      "id": "blef-27",
-      "category": "Ciekawostki",
-      "difficulty": "łatwe",
-      "factWithBlank": "Największym organem ludzkiego ciała jest ___.",
-      "correctAnswer": "skóra",
-      "explanation": "Skóra chroni ciało i waży u dorosłego człowieka kilka kilogramów.",
-      "aliases": [
-        "skora"
-      ]
-    },
-    {
-      "id": "blef-28",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Wombat robi kupę w kształcie ___.",
-      "correctAnswer": "sześcianów",
-      "explanation": "Przypuszcza się, że kostki nie staczają się z kamieni i kłód, na których wombat znaczy teren.",
-      "aliases": [
-        "szescianow",
-        "kostek",
-        "szescianu",
-        "szesciany",
-        "kostki"
-      ]
-    },
-    {
-      "id": "blef-29",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Motyle smakują głównie za pomocą ___.",
-      "correctAnswer": "nóg",
-      "explanation": "Receptory smaku motyli znajdują się na odnóżach.",
-      "aliases": [
-        "nog",
-        "stop",
-        "odnozy",
-        "nogami"
-      ]
-    },
-    {
-      "id": "blef-30",
-      "category": "Ciekawostki",
-      "difficulty": "średnie",
-      "factWithBlank": "Saturn mógłby unosić się na wodzie, bo jego średnia gęstość jest mniejsza niż gęstość ___.",
-      "correctAnswer": "wody",
-      "explanation": "Saturn jest gazowym olbrzymem o średniej gęstości mniejszej od wody.",
-      "aliases": [
-        "wody",
-        "woda"
-      ]
-    },
-    {
-      "id": "blef-31",
-      "category": "Polskie memy",
-      "difficulty": "średnie",
-      "factWithBlank": "Słynne zdanie o świstaku, który siedzi i zawija je w te sreberka, pochodzi z reklamy czekolady ___.",
-      "correctAnswer": "Milka",
-      "explanation": "To cytat z polskiej reklamy Milki, który wszedł do języka memów.",
-      "aliases": [
-        "milka"
-      ]
-    },
-    {
-      "id": "blef-32",
-      "category": "Polskie memy",
-      "difficulty": "średnie",
-      "factWithBlank": "Zdanie „Ciemność, widzę ciemność” pochodzi z polskiego filmu ___.",
-      "correctAnswer": "Seksmisja",
-      "explanation": "To kultowa kwestia z komedii Juliusza Machulskiego (produkcja 1983, premiera 1984).",
-      "aliases": [
-        "seksmisja"
-      ]
-    },
-    {
-      "id": "blef-33",
-      "category": "Polskie memy",
-      "difficulty": "łatwe",
-      "factWithBlank": "Memowy typowy Janusz nosi sandały i obowiązkowo ___.",
-      "correctAnswer": "skarpety",
-      "explanation": "To stereotypowy, memowy wizerunek, a nie opis prawdziwych ludzi.",
-      "aliases": [
-        "skarpety",
-        "skarpetki",
-        "biale skarpety",
-        "biale skarpetki"
-      ]
-    },
-    {
-      "id": "blef-34",
-      "category": "Polskie memy",
-      "difficulty": "łatwe",
-      "factWithBlank": "W polskim slangu suchar to żart, który jest ___.",
-      "correctAnswer": "słaby",
-      "explanation": "Suchar ma być tak nieśmieszny, że aż śmieszny.",
-      "aliases": [
-        "slaby",
-        "niesmieszny",
-        "kiepski",
-        "zenujacy",
-        "suchy",
-        "marny",
-        "banalny",
-        "nieudany"
-      ]
-    },
-    {
-      "id": "blef-35",
-      "category": "Polskie memy",
-      "difficulty": "łatwe",
-      "factWithBlank": "W polskim slangu internetowym beka oznacza coś bardzo ___.",
-      "correctAnswer": "śmiesznego",
-      "explanation": "Słowo beka weszło do slangu jako określenie ubawu.",
-      "aliases": [
-        "smiesznego",
-        "smieszne",
-        "zabawnego",
-        "zabawne",
-        "komicznego"
-      ]
-    },
-    {
-      "id": "blef-36",
-      "category": "Influencerzy",
-      "difficulty": "średnie",
-      "factWithBlank": "Instagram uruchomiono w roku ___.",
-      "correctAnswer": "2010",
-      "explanation": "Instagram wystartował w październiku 2010 roku.",
-      "aliases": [
-        "2010"
-      ]
-    },
-    {
-      "id": "blef-37",
-      "category": "Influencerzy",
-      "difficulty": "trudne",
-      "factWithBlank": "Chiński odpowiednik TikToka nazywa się ___.",
-      "correctAnswer": "Douyin",
-      "explanation": "Douyin i TikTok to bliźniacze aplikacje tego samego właściciela, działające na różnych rynkach; Douyin powstał pierwszy (2016), TikTok rok później.",
-      "aliases": [
-        "douyin"
-      ]
-    },
-    {
-      "id": "blef-38",
-      "category": "Influencerzy",
-      "difficulty": "łatwe",
-      "factWithBlank": "YouTube założono w roku ___.",
-      "correctAnswer": "2005",
-      "explanation": "YouTube powstał w 2005 roku, a rok później kupiło go Google.",
-      "aliases": [
-        "2005"
-      ]
-    },
-    {
-      "id": "blef-39",
-      "category": "Influencerzy",
-      "difficulty": "średnie",
-      "factWithBlank": "Pierwszy film opublikowany na YouTube nosi tytuł „Me at the ___”.",
-      "correctAnswer": "zoo",
-      "explanation": "Film z zoo w San Diego opublikował współzałożyciel serwisu Jawed Karim.",
-      "aliases": [
-        "zoo"
-      ]
-    },
-    {
-      "id": "blef-40",
-      "category": "Influencerzy",
-      "difficulty": "średnie",
-      "factWithBlank": "Hashtag jako sposób oznaczania tematów spopularyzowano na platformie ___.",
-      "correctAnswer": "Twitter",
-      "explanation": "Propozycję używania znaku # zgłosił Chris Messina w 2007 roku na Twitterze, dziś X.",
-      "aliases": [
-        "twitter",
-        "twitterze"
       ]
     }
   ],
