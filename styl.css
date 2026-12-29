@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .podloga{grid-area:p;border-top:var(--k);background:var(--grunt);color:var(--papier);padding:0 clamp(16px,3vw,52px) 14px;min-height:118px}
 [data-gra=kto] .podloga{color:var(--tusz)}
 #ilu{font-size:clamp(18px,1.6vw,26px);font-weight:700;padding-top:38px}#ilu:empty{display:none}
-.gracze{display:flex;flex-wrap:wrap;gap:6px clamp(14px,1.8vw,34px)}.gracze li{position:relative;width:104px;text-align:center;line-height:1.2}.gracze .stworek{height:100px;margin-top:-26px;padding:0 6px}.gracze .im{display:block;font-size:17px;margin-top:4px}.gracze small{font-size:15px;font-weight:600}
+.gracze{display:flex;flex-wrap:wrap;gap:6px clamp(14px,1.8vw,34px)}.gracze li{position:relative;width:104px;text-align:center;line-height:1.2}.gracze .stworek{height:100px;margin-top:-26px;padding:0 6px}.gracze .im{display:block;font-size:17px;margin-top:4px}.gracze small{font-size:15px;font-weight:600}.gracze .ping,.ekipa .ping{display:block;font-size:13px;font-weight:700;opacity:.75;font-variant-numeric:tabular-nums;min-height:0}
 .x{position:absolute;right:0;top:-22px;width:30px;height:30px;background:var(--papier);color:var(--tusz);border:3px solid var(--tusz);font-weight:800;font-size:18px;line-height:1;opacity:0}.gracze li:hover .x,.x:focus-visible{opacity:1}@media(hover:none){.x{opacity:1}}
 .ustawienia{display:grid;gap:10px;width:100%;max-width:780px}
 .ust{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;font-weight:700}

@@ -5,7 +5,20 @@ async function telefon() {
   if (!/^[\w-]{22}$/.test(pokoj)) return app.replaceChildren(el('section', {}, el('h1', {}, 'Zły kod'), el('p', {}, 'Zeskanuj kod z ekranu jeszcze raz.')));
   const dev = pamiec.get('gry-dev') || losId(9); pamiec.set('gry-dev', dev);
   let imie = pamiec.get('gry-imie') || '', wszedl = pamiec.get('gry-pokoj') === pokoj && !!imie, v = null, podpis = '', info = '', klucz = '', proba = 0;
+  let transport = null;
   const siec = await polacz(pokoj, 't/' + dev, m => {
+    if (m.typ === 'rtc') return transport?.sygnalizacja(m);
+    if (m.typ === 'ping') return siec.wyslij('ekran', { typ: 'pong', dev, id: m.id, t: m.t });
+    odbierzWidok(m);
+  });
+  // WebRTC do dużego ekranu (sygnalizacja i zapas przez MQTT). Widoki przychodzą kanałem pewnym
+  // albo MQTT, akcje wychodzą kanałem według klasyfikacji w js/transport.js.
+  transport = TRANSPORT.telefon({
+    sygnal: m => siec.wyslij('ekran', { typ: 'rtc', dev, ...m }),
+    naWidok: m => odbierzWidok(m),
+  });
+  window.__rtc = transport;
+  function odbierzWidok(m) {
     if (!wszedl) return;
     // Każda wiadomość ekranu, też zajete/prosba/brak/pelno, musi mieć rosnącą wersję bez wielkiego skoku,
     // inaczej podrobiona wiadomość z wersją z kosmosu zamroziłaby albo wyrzuciła telefon.
@@ -17,12 +30,16 @@ async function telefon() {
     v = m; if (m.zostalo != null) api.koniecCzasu = Date.now() + m.zostalo * 1000;
     // Nie odświeżaj, gdy nic się dla gracza nie zmieniło (np. właśnie pisze).
     const { wer, zostalo, ...reszta } = m, p = JSON.stringify(reszta); if (p !== podpis) { podpis = p; rysuj(); }
-  });
+  }
   const hej = () => wszedl && siec.wyslij('ekran', { typ: 'hej', dev, imie, wer: v?.wer ?? 0 });
-  const wyjdz = () => { wszedl = false; v = null; podpis = ''; pamiec.set('gry-pokoj', null); rysuj(); };
-  const api = { szkic: '', koniecCzasu: 0, wyslij: t => siec.wyslij('ekran', { ...t, dev }),
-    // Wysyła ponownie, aż ekran potwierdzi nowym stanem.
-    pewnie(tresc, ok) { const { gra, nr, kol } = v, moja = ++proba; let n = 0; const f = () => { if (moja !== proba || !v || v.gra !== gra || v.nr !== nr || v.kol !== kol || ok(v) || n++ > 20) return; siec.wyslij('ekran', { ...tresc, dev, gra, nr, kol }); setTimeout(f, 1500); }; f(); },
+  const wyjdz = () => { wszedl = false; v = null; podpis = ''; transport.zamknij(); pamiec.set('gry-pokoj', null); rysuj(); };
+  // Akcja jednorazowa idzie WebRTC i MQTT naraz (ekran deduplikuje po _aid, wygrywa szybsza droga,
+  // zerwanie kanału nie gubi akcji). Sterowanie ciągłe tylko jedną drogą: WebRTC, a bez niego MQTT.
+  const wyslijAkcje = m => { const poszlo = transport.wyslijAkcje(m); if (!poszlo || TRANSPORT.kanalAkcji(m) === 'pewny') siec.wyslij('ekran', m); };
+  const api = { szkic: '', koniecCzasu: 0, wyslij: t => wyslijAkcje({ ...t, dev, _aid: losId(6) }),
+    // Wysyła ponownie, aż ekran potwierdzi nowym stanem. Ten sam _aid przy ponowieniach,
+    // więc ekran wykona akcję raz, którąkolwiek drogą dojdzie najpierw.
+    pewnie(tresc, ok) { const { gra, nr, kol } = v, moja = ++proba, aid = losId(6); let n = 0; const f = () => { if (moja !== proba || !v || v.gra !== gra || v.nr !== nr || v.kol !== kol || ok(v) || n++ > 20) return; wyslijAkcje({ ...tresc, dev, gra, nr, kol, _aid: aid }); setTimeout(f, 1500); }; f(); },
     nastepna: () => el('button', { class: 'duzy', onclick: e => { e.currentTarget.disabled = true; api.pewnie({ typ: 'nastepna' }, x => x.faza !== 'koniec'); } }, 'Następna runda'),
     // Lista odpowiedzi do dotknięcia: [[id, tekst, dopisek, klasa]]
     odpowiedzi: (l, wybrane, wyslij, kl = '') => el('div', { class: 'wybor ' + kl }, l.map(([i, n, d, k, kol]) => el('button', { class: k || '', 'aria-pressed': String(wybrane === i), onclick: e => { e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); wyslij(i); } }, kol != null && stworek(kol), el('span', {}, n, d && el('small', {}, d))))) };
@@ -47,5 +64,7 @@ async function telefon() {
     app.replaceChildren(...[v?.ja && el('header', {}, stworek(v.ja.kolor), el('b', {}, v.ja.imie), el('span', {}, wygrane(v.ja.wyg || 0))), el('section', { class: v?.faza || '' }, t.flat().filter(Boolean))].filter(Boolean));
   }
   rysuj(); hej();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && wszedl) nieGas(); });
+  setTimeout(() => { if (wszedl) transport.wznow(); }, 1000); // reload telefonu: poproś o nową ofertę
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && wszedl) { nieGas(); transport.wznow(); hej(); } });
+  addEventListener('online', () => { if (wszedl) { transport.wznow(); hej(); } });
 }

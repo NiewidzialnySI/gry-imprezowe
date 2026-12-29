@@ -13,11 +13,26 @@ async function ekran() {
   const zywy = d => Date.now() - (slad[d] || 0) < 10000, jest = id => zywy(stan.gracze[id]?.dev);
   const G = () => GRY[stan.ktora], S = () => stan.gry[stan.ktora];
   const zapisz = () => { stan.czas = Date.now(); pamiec.set('gry-ekran', stan); };
+  let transport = null;
   const siec = await polacz(stan.pokoj, 'ekran', odbierz);
+  // WebRTC do każdego telefonu (sygnalizacja i zapas przez MQTT). Akcje z kanału dostają dev
+  // z połączenia, widoki idą tylko do właściciela kanału, ping i droga pokazują się przy graczu.
+  transport = TRANSPORT.ekran({
+    sygnal: (dev, m) => siec.wyslij('t/' + dev, { typ: 'rtc', ...m }),
+    wyslijMqtt: (dev, m) => siec.wyslij('t/' + dev, m),
+    naAkcje: (dev, m, zRtc) => odbierz({ ...m, dev }, zRtc),
+    naZywy: dev => { slad[dev] = Date.now(); },
+    naStan: () => odswiezPing(),
+  });
+  window.__rtc = transport;
+  const pingEl = g => !g?.dev || g.dev.startsWith('bot') ? null
+    : el('small', { class: 'ping', 'data-ping': g.dev }, transport.etykieta(g.dev));
+  function odswiezPing() { document.querySelectorAll('[data-ping]').forEach(e => { e.textContent = transport.etykieta(e.dataset.ping); }); }
   // Telefon odrzuca skoki wersji o ponad 1000, więc telefonowi daleko w tyle wysyłamy wersję
   // tylko o jeden wyższą od ostatniej znanej — treść widoku i tak jest bieżąca.
   const wyslij = id => { const g = stan.gracze[id]; if (!g?.dev) return; const wer = Math.min(stan.wer, (werTelefonu[g.dev] ?? stan.wer - 1) + 1); werTelefonu[g.dev] = wer;
-    siec.wyslij('t/' + g.dev, { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
+    const widok = { wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) };
+    if (!transport.wyslijWidok(g.dev, widok)) siec.wyslij('t/' + g.dev, widok); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
   const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start, zywy: id => jest(id), rozeslij,
@@ -26,7 +41,7 @@ async function ekran() {
     // Gracze jako stworki. opis(id) zwraca { stan, slowa, dopisek, znak }.
     ekipa: (ids, opis = () => ({})) => el('ul', { class: 'ekipa' + (ids.length > 8 ? ' tlum' : '') }, ids.map(i => { const g = stan.gracze[i], o = opis(i) || {}; return el('li', { class: o.stan || '' },
       o.slowa?.length ? el('div', { class: 'dymek' }, o.slowa.map(s => el('span', {}, s))) : null,
-      stworek(g?.kolor, o.stan || (jest(i) ? '' : 'spi')), el('b', { class: 'im' }, g?.imie || '?'), el('small', {}, jest(i) || o.stan === 'out' ? o.dopisek || '' : 'bez połączenia')); })),
+      stworek(g?.kolor, o.stan || (jest(i) ? '' : 'spi')), el('b', { class: 'im' }, g?.imie || '?'), el('small', {}, jest(i) || o.stan === 'out' ? o.dopisek || '' : 'bez połączenia'), pingEl(g)); })),
     duzy: (t, f, a = {}) => el('button', { class: 'duzy', onclick: f, ...a }, t), link: (t, f, a = {}) => el('button', { class: 'link', onclick: f, ...a }, t),
     wybor: (o, k, t, l) => el('div', { class: 'ust' }, el('span', {}, t), el('div', { class: 'seg', role: 'group', 'aria-label': t }, l.map(([v, n]) => el('button', { 'aria-pressed': String(o[k] === v), onclick: e => { o[k] = v; zapisz(); e.currentTarget.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); } }, n)))) };
 
@@ -58,6 +73,7 @@ async function ekran() {
   function resetPokoju() {
     potwierdz('Reset pokoju / nowa gra', 'Usunąć graczy, przerwać rundę i wyzerować wyniki? Kod QR zostaje ten sam, telefony będą musiały wejść od nowa.', 'Resetuj pokój', () => {
       for (const g of Object.values(stan.gracze)) if (g.dev) siec.wyslij('t/' + g.dev, { faza: 'brak', wer: (werTelefonu[g.dev] ?? stan.wer) + 1 });
+      transport.zamknijWszystkie();
       stan.gracze = {}; stan.ktora = null; stan.odl = null; stan.tab = TABLICA.nowa();
       for (const [id, g] of Object.entries(GRY)) { stan.gry[id] = g.nowy(); Object.defineProperty(stan.gry[id], 'gracze', { get: () => stan.gracze }); }
       for (const k of Object.keys(slad)) delete slad[k];
@@ -66,9 +82,11 @@ async function ekran() {
     });
   }
 
-  function odbierz(m) {
+  function odbierz(m, zRtc) {
     if (typeof m.dev !== 'string' || !/^[\w-]{12}$/.test(m.dev)) return;
-    if (m.typ === 'pa') { delete slad[m.dev]; const g = Object.values(stan.gracze).find(g => g.dev === m.dev); if (g) { g.popDev = g.popDev ?? m.dev; g.dev = null; gracze(); zapisz(); } return; }
+    if (m.typ === 'rtc') return transport?.sygnalizacja(m);
+    if (m.typ === 'pong') return transport?.pongMqtt(m);
+    if (m.typ === 'pa') { transport.zamknij(m.dev); delete slad[m.dev]; const g = Object.values(stan.gracze).find(g => g.dev === m.dev); if (g) { g.popDev = g.popDev ?? m.dev; g.dev = null; gracze(); zapisz(); } return; }
     if (m.typ === 'hej') {
       const imie = String(m.imie || '').trim().replace(/\s+/g, ' ').slice(0, 14); if (!imie) return;
       if (Number.isInteger(m.wer) && m.wer >= 0 && m.wer <= 1000000) werTelefonu[m.dev] = m.wer;
@@ -83,15 +101,16 @@ async function ekran() {
       }
       if (!w.id) return powiadom(w.zajete ? 'zajete' : 'pelno');
       if (prosby[m.dev]) { delete prosby[m.dev]; pokazProsby(); }
-      const swiezy = !zywy(m.dev); slad[m.dev] = Date.now();
+      const swiezy = !zywy(m.dev); slad[m.dev] = Date.now(); transport.polacz(m.dev);
       if (w.zmiana) { rozeslij(); return gracze(); }
       if (m.wer !== stan.wer) wyslij(w.id);
       if (swiezy) gracze();
       return;
     }
     const id = Object.keys(stan.gracze).find(i => stan.gracze[i].dev === m.dev);
-    if (id && m.typ === 'fw') { slad[m.dev] = Date.now(); if (stan.odl) odlK?.fw(id, m); return; }
+    if (id && m.typ === 'fw') { if (!transport.przyjmij(m.dev, m)) return; slad[m.dev] = Date.now(); if (stan.odl) odlK?.fw(id, m); return; }
     if (!id || !S()?.runda || m.gra !== stan.ktora || m.nr !== S().nr) return;
+    if (!(zRtc && transport.szybka(m.typ)) && !transport.przyjmij(m.dev, m)) return;
     slad[m.dev] = Date.now();
     if (m.typ === 'nastepna') { if (S().runda.faza === 'koniec') start(); }
     else if (G().odbierz(S(), id, m, api)) zmiana();
@@ -105,7 +124,7 @@ async function ekran() {
   function usun(id) {
     const r = S()?.runda, wGrze = r && r.faza !== 'koniec' && r.gracze.includes(id);
     potwierdz(`Usunąć gracza ${stan.gracze[id].imie}?`, wGrze ? 'Ta runda zostanie przerwana.' : '', 'Usuń gracza', () => {
-      const d = stan.gracze[id].dev; delete stan.gracze[id];
+      const d = stan.gracze[id].dev; delete stan.gracze[id]; if (d) transport.zamknij(d);
       if (d) siec.wyslij('t/' + d, { faza: 'brak', wer: (werTelefonu[d] ?? stan.wer) + 1 });
       // Skończone rundy trzymają identyfikatory graczy, więc też je czyścimy.
       for (const s of Object.values(stan.gry)) if (s.runda?.gracze.includes(id)) s.runda = null;
@@ -115,7 +134,7 @@ async function ekran() {
   function qr(kl) { const q = qrcode(0, 'M'); q.addData(link); q.make(); const d = el('div', { class: 'qr ' + kl }); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); d.dataset.link = link; return d; }
   // Podłoga ze stworkami w menu i w ustawieniach.
   const lista = () => el('ul', { class: 'gracze' }, Object.entries(stan.gracze).sort((a, b) => b[1].wyg - a[1].wyg).map(([id, g]) => { const st = !jest(id) ? 'bez połączenia' : S()?.runda ? G().status(S(), id) : '';
-    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (stan.tab.pkt[id] ? stan.tab.pkt[id] + ' pkt' : g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
+    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (stan.tab.pkt[id] ? stan.tab.pkt[id] + ' pkt' : g.wyg ? wygrane(g.wyg) : '')), pingEl(g), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
   // Dołączający gracz nie przerysowuje ustawień, które ktoś właśnie zmienia.
   function gracze() {
     if (S()?.runda) return rysuj();
@@ -152,6 +171,7 @@ async function ekran() {
   }
   zapisz(); siec.start = () => Object.keys(stan.gracze).forEach(wyslij); siec.start(); rysuj(); nieGas();
   setInterval(() => { if (S()?.runda && G().tik?.(S(), api)) zmiana(); }, 250);
+  setInterval(odswiezPing, 1000);
   let bylo = ''; setInterval(() => { const t = Object.keys(stan.gracze).map(jest).join(); if (t !== bylo) { bylo = t; gracze(); }
     if (Object.values(prosby).some(p => Date.now() - p.czas >= 60000)) { for (const [d, p] of Object.entries(prosby)) if (Date.now() - p.czas >= 60000) delete prosby[d]; pokazProsby(); } }, 2000);
   document.addEventListener('visibilitychange', () => document.hidden || nieGas());
