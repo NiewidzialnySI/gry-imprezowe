@@ -174,14 +174,9 @@
     return grupa;
   }
 
-  // Trzy wyglądy sceny do wyboru (?styl=a|b|c w adresie albo localStorage „gry-kolory-styl”).
-  // a: papierowa makieta, b: neonowa arena, c: płaski widok z góry z grubym obrysem.
-  const STYLE = {
-    a: { kamY: 1.12, kamZ: .98, tilt: -.62, kafel: .92, rim: 1.0, rimKol: PAPIER, plyta: 0x241d16, tlo: 'rgba(23,19,15,.28)', basic: false, hemi: [0xfffdf5, 0x7a6a58, 1.5], slonce: 1.35 },
-    b: { kamY: 1.35, kamZ: .78, tilt: -.85, kafel: .84, rim: .86, rimKol: 0x000000, plyta: 0x07041a, tlo: '#150b3a', basic: true, hemi: [0xffffff, 0x8888ff, 1.4], slonce: 1.0 },
-    c: { kamY: 1.7, kamZ: .22, tilt: -1.28, kafel: .94, rim: 1.04, rimKol: TUSZ, plyta: 0xfffdf5, tlo: '#fffdf5', basic: false, hemi: [0xffffff, 0xcfc6b4, 1.9], slonce: .5 },
-  };
-  const stylSceny = () => { let k = 'a'; try { k = new URLSearchParams(location.search).get('styl') || localStorage.getItem('gry-kolory-styl') || 'a'; } catch {} return STYLE[k] || STYLE.a; };
+  // Wygląd sceny: neonowa arena (ciemne tło, jednolite kafle bez cieniowania).
+  const STYL = { kamY: 1.35, kamZ: .78, tilt: -.85, kafel: .84, rim: .86, rimKol: 0x000000, plyta: 0x07041a, tlo: '#150b3a', basic: true, hemi: [0xffffff, 0x8888ff, 1.4], slonce: 1.0 };
+  const stylSceny = () => STYL;
 
   function initSceny(pudelko, S) {
     if (scena?.pudelko === pudelko && scena.kolumny === S.runda.kolumny && scena.wiersze === S.runda.wiersze) return;
