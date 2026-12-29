@@ -680,3 +680,38 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .odl-imiona{display:none}
 .odl[data-f=min] .odl-pasek,.odl[data-f=fin] .odl-pasek{bottom:150px}
 @media(max-width:1000px){.odl-ster{flex-wrap:wrap}}
+[data-gra=wyscig]{--tlo:#241647;--grunt:#ff2e88;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+[data-gra=wyscig] .scena.odliczanie,[data-gra=wyscig] .scena.bieg,[data-gra=wyscig] .scena.wynik{grid-template-rows:1fr;align-items:center}
+.wys-scena{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,25vw,370px);gap:clamp(14px,2.4vw,36px);align-items:center;min-height:0}
+.wys-canvas{display:block;width:100%;height:min(80vh,54vw);border:var(--k);background:#241647}
+.wys-panel{display:grid;gap:12px;align-content:center;min-height:0}
+.wys-lead{font:400 clamp(22px,2.6vw,38px)/1.12 Dela}
+.wys-lista{display:grid;gap:6px;max-width:760px}
+.wys-lista li{display:grid;grid-template-columns:auto auto 1fr auto;gap:4px 10px;align-items:center;background:var(--papier);color:var(--tusz);border:var(--k);padding:4px 12px}
+.wys-lista .stworek{height:42px;aspect-ratio:9/10}
+.wys-miejsce{font:400 20px/1 Dela}
+.wys-kto{display:grid;line-height:1.15}.wys-kto .im{font-size:clamp(16px,1.5vw,22px)}.wys-kto small{font-weight:600;font-size:14px}
+.wys-pkt{font-weight:800;white-space:nowrap}
+.wys-mistrz{display:flex;gap:22px;align-items:center}
+.wys-mistrz .stworek{height:min(20vh,170px);aspect-ratio:9/10}
+@media(max-width:900px){.wys-scena{grid-template-columns:1fr}.wys-canvas{height:min(52vh,92vw)}}
+/* Wyścig na telefonie: duży SKOK, ŚLIZG i PCHNIJ, pion i poziom, bez przewijania */
+.wys-pad,.wys-ja{width:100%}
+.wys-ja{display:flex;align-items:center;gap:12px;font-weight:700}
+.wys-ja .stworek{height:48px;aspect-ratio:9/10}
+.wys-ja .im{font-size:22px}.wys-ja .wys-pkt{margin-left:auto}
+.wys-status{font:400 22px/1.1 Dela;text-align:center;margin:6px 0}
+.wys-ster{display:flex;gap:14px;align-items:stretch;justify-content:space-between}
+.wys-lewa{display:grid;gap:12px;flex:1;min-width:0}
+.wys-przycisk{border:var(--k);font:400 clamp(18px,5.4vw,30px)/1.05 Dela;white-space:nowrap;min-height:96px;padding:8px 4px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.wys-przycisk.skok{background:#19b36b;color:#fffdf5;flex:1.15;min-height:204px;font-size:clamp(26px,8vw,44px)}
+.wys-przycisk.slizg{background:#3f8cff;color:#fffdf5}
+.wys-przycisk.pchnij{background:#ff2e88;color:#fffdf5}
+.wys-przycisk.wcisniety{filter:brightness(1.35);transform:scale(.97)}
+.wys-sciaga{font-size:15px;font-weight:600;text-align:center;margin-top:10px}
+.wys-lista.tel{width:100%}
+@media(orientation:landscape) and (max-height:500px){
+  .wys-przycisk{min-height:56px}.wys-przycisk.skok{min-height:124px}
+  .wys-ja .stworek{height:34px}.wys-status{font-size:18px;margin:2px 0}
+  .wys-sciaga{font-size:13px;margin-top:4px}
+}
