@@ -98,7 +98,9 @@ async function ekran() {
       const postac = m.postac ? walidujPostac(m.postac) : undefined;
       const przed = Object.values(stan.gracze).find(g => norm(g.imie) === norm(imie));
       const tenSam = przed && (przed.popDev ?? przed.dev) === m.dev;
-      const w = zaloguj(stan, m.dev, imie, zywy, undefined, postac);
+      let w = zaloguj(stan, m.dev, imie, zywy, undefined, postac);
+      // Stary ślad jeszcze „żyje” (karta dopiero co zamknięta): zamiast „poczekaj” od razu baner zgody dla hosta.
+      if (w.zajete && przed && !tenSam && przed.dev !== m.dev) w = { przejecie: true, id: Object.keys(stan.gracze).find(i => stan.gracze[i] === przed) };
       // Powiadomienia też z wersją o jeden wyższą od znanej telefonowi, żeby przeszły regułę wersji.
       const powiadom = faza => siec.wyslij('t/' + m.dev, { faza, wer: (werTelefonu[m.dev] ?? 0) + 1 });
       if (w.przejecie) {

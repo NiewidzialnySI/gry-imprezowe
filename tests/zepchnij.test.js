@@ -218,18 +218,18 @@ test('remis przy jednoczesnym wypadnięciu ostatnich graczy', () => {
   assert.deepEqual(r.historia.at(-1), { zwyciezca: null, remis: true });
 });
 
-test('gra do 3 wygranych przez nastepna', () => {
+test('gra do CEL wygranych przez nastepna', () => {
   const r = Z.nowa(['a', 'b', 'c'], 0, () => 0);
   assert.equal(Z.nastepna(r, 0, () => 0), null); // poza fazą wynik
   let teraz = 0;
-  for (let runda = 1; runda <= 3; runda++) {
+  for (let runda = 1; runda <= Z.CEL; runda++) {
     Z.krok(r, teraz + Z.START_MS, 16);
     r.postacie.b.x = 105; r.postacie.c.x = -105;
     Z.krok(r, teraz + Z.START_MS + 16, 16);
     assert.equal(r.faza, 'wynik'); assert.equal(r.wygrane.a, runda);
     teraz += 10000;
     const wynik = Z.nastepna(r, teraz, () => 0);
-    if (runda < 3) {
+    if (runda < Z.CEL) {
       assert.equal(wynik, 'gra');
       assert.equal(r.kol, runda); assert.equal(r.faza, 'start'); assert.equal(r.czas, 0);
       assert.ok(r.gracze.every(id => r.postacie[id].zyje && Math.abs(Math.hypot(r.postacie[id].x, r.postacie[id].y) - 60) < 0.001));
@@ -239,7 +239,7 @@ test('gra do 3 wygranych przez nastepna', () => {
       assert.equal(r.faza, 'koniec');
     }
   }
-  assert.equal(r.historia.length, 3);
+  assert.equal(r.historia.length, Z.CEL);
   assert.ok(!Z.krok(r, teraz + 1000, 16)); // po końcu krok nic nie robi
   assert.equal(Z.nastepna(r, teraz + 1000, () => 0), null);
 });
@@ -315,4 +315,11 @@ test('symulacja pełnej gry 8 botów kończy się czyjąś trzecią wygraną', (
   assert.ok(kroki < 60000);
   assert.equal(Math.max(...Object.values(r.wygrane)), Z.CEL);
   assert.ok(r.historia.length >= Z.CEL);
+});
+
+test('domyślnie do 2 wygranych, a przy 6+ graczach arena kurczy się szybciej', () => {
+  assert.equal(Z.CEL, 2);
+  const a = Z.nowa(['a', 'b', 'c'], 0, () => 0), b = Z.nowa(['a', 'b', 'c', 'd', 'e', 'f'], 0, () => 0);
+  for (const r of [a, b]) { Z.krok(r, Z.START_MS, 16); Z.krok(r, Z.START_MS + 16, 1000 / 1000); r.czas = 0; Z.krok(r, Z.START_MS + 100, 0.1); }
+  assert.ok(b.czas > a.czas * 1.4);
 });

@@ -3,7 +3,7 @@
 // więc przy podanym los cała gra jest deterministyczna. Jednostki: arena ma promień 100, stworek 7,
 // prędkości w jednostkach na sekundę.
 const ZEPCHNIJ = (() => {
-  const ARENA_R = 100, MIN_R = 34, GRACZ_R = 7, CEL = 3, LADOWANIE = 3500, SZARZA_MS = 450, START_MS = 3000;
+  const ARENA_R = 100, MIN_R = 34, GRACZ_R = 7, CEL = 2, LADOWANIE = 3500, SZARZA_MS = 450, START_MS = 3000;
   // Fizyka: drążek na maksa daje prędkość graniczną PRZYSPIESZENIE/TARCIE = 80 j/s,
   // po puszczeniu stworek staje w ok. 0,75 s (prędkość spada do ~5%). Impuls szarży 135 j/s
   // sam z siebie niesie na 135/4 ≈ 34 j, więc ze środka (i z promienia startowego 60) nie wyrzuca
@@ -118,7 +118,7 @@ const ZEPCHNIJ = (() => {
     }
     if (r.faza !== 'gra') return false;
     const dt = ogranicz(dtMs, 0, 50) / 1000;
-    r.czas += dt * 1000;
+    r.czas += dt * 1000 * (r.gracze.length >= 6 ? 1.5 : 1);
     for (const id of r.gracze) {
       const p = r.postacie[id];
       if (!p.zyje) continue;

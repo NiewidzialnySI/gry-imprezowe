@@ -19,7 +19,7 @@
     tik(S, a) {
       A = a || A; const r = S.runda, t = Date.now(); if (!r) return false;
       if (r.faza === 'pisz') { const z = document.getElementById('zegar'); if (z) { z.textContent = minuty(czas(r)); z.classList.toggle('malo', czas(r) - t < 5000); } if (t >= czas(r) + 800 || P.gotowa(r, i => a.zywy(i))) { zamknij(S, a); return true; } }
-      else if (r.faza === 'wynik' && t - (r.wynikOd ||= t) > 20000) { dalej(S, a); return true; }
+      else if (r.faza === 'wynik' && t - (r.wynikOd ||= t) > 10000) { dalej(S, a); return true; }
       return false;
     },
     status(S, id) { const r = S.runda; if (!r.gracze.includes(id)) return 'od następnej'; if (r.faza === 'koniec') return r.suma[id] + ' pkt'; if (r.wolny === id) return 'sędzia'; if (r.faza === 'pisz') return r.odp[id] != null ? '✓' : '…'; return r.suma[id] + ' pkt'; },

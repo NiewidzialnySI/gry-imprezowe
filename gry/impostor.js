@@ -15,7 +15,7 @@ GRY.impostor = {
   },
   tik(S) { const r = S.runda; if (!r) return false; if (uplynal(S)) return true;
     if (r.faza === 'gadka' && Date.now() >= r.koniecCzasu) { doDecyzji(r); return true; }
-    const koniec = r.faza === 'gadka' ? r.koniecCzasu : r.faza === 'decyzja' ? terminDecyzji(r) : r.faza === 'pisz' ? terminPisz(r) : r.faza === 'strzal' ? terminStrzal(r) : 0;
+    const koniec = r.faza === 'gadka' ? r.koniecCzasu : r.faza === 'decyzja' ? terminDecyzji(r) : r.faza === 'glos' ? terminGlosu(r) : r.faza === 'pisz' ? terminPisz(r) : r.faza === 'strzal' ? terminStrzal(r) : 0;
     const z = koniec && document.getElementById('zegar'); if (z) { z.textContent = minuty(koniec); z.classList.toggle('malo', koniec - Date.now() < 10000); } return false; },
   // Tryb testowy: bot pisze skojarzenie (nigdy hasła, impostor też), głosuje i strzela, gdy sam wypadnie.
   bot(S, id) { const r = S.runda; if (!r || !r.gracze.includes(id) || Math.random() < .5) return null;
@@ -56,7 +56,7 @@ GRY.impostor = {
     if (r.faza === 'decyzja') { const c = z.filter(i => r.decyzje[i] === ZA_GLOSEM).length, k = z.filter(i => r.decyzje[i] === ZA_KOLEJKA).length;
       return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(terminDecyzji(r) || Date.now() + DECYZJA_SEK * 1000)), el('div', {}, el('h1', {}, 'Głosujemy czy jeszcze jedna kolejka?'), lead(`Wybierzcie na telefonach. Głosujemy: ${c} · Jeszcze kolejka: ${k} · oddano ${c + k} z ${z.length}. Remis to jeszcze jedna kolejka.`))),
         st, el('div', { class: 'dol' }, a.duzy('Host: głosujemy', () => { zamknijDecyzje(S, Date.now(), ZA_GLOSEM); a.zmiana(); }), a.duzy('Host: jeszcze kolejka', () => { zamknijDecyzje(S, Date.now(), ZA_KOLEJKA); a.zmiana(); }, { class: 'duzy drugi' }))]; }
-    if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Wyrzucamy kogoś?'), lead('Głosujcie na telefonach.' + (moznaDalej(r) ? ' Przy remisie nikt nie wypada.' : ' Ostatnia szansa: przy remisie impostor ucieka.'))), st, el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { zamknijGlosy(S); a.zmiana(); }, { disabled: !Object.keys(r.glosy).length }))];
+    if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Wyrzucamy kogoś?'), lead('Głosujcie na telefonach.' + (moznaDalej(r) ? ' Przy remisie nikt nie wypada.' : ' Ostatnia szansa: przy remisie impostor ucieka.'))), st, el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { zamknijGlosy(S); a.zmiana(); }))];
     if (r.faza === 'strzal') return [el('div', { class: 'glowa czas' }, el('div', { class: 'zegar', id: 'zegar' }, minuty(terminStrzal(r) || Date.now() + STRZAL_SEK * 1000)), el('div', {}, el('h1', {}, `Mamy impostora: ${a.im(r.wyrzucony)}`), lead('Ostatnia szansa: wybiera na telefonie, jakie było hasło.'))),
       st, el('div', { class: 'dol' }, a.link('Pomiń strzał', () => { if (r.faza !== 'strzal') return; poWyrzuceniu(S, a.im(r.wyrzucony)); a.zmiana(); }))];
     return [el('div', { class: 'glowa' }, el('h1', {}, NAPIS[r.wynik]), el('p', { class: 'haslo' }, 'Hasło: ', el('b', {}, r.haslo)), r.strzal && r.strzal !== r.haslo && lead(`Strzał impostora: ${r.strzal}`)), st, el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
