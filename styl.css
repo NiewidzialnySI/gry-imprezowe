@@ -158,3 +158,8 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 .kahoot.tel{grid-template-columns:1fr 1fr;flex:1;min-height:60dvh}.kahoot.tel .ka{flex-direction:column;justify-content:center;text-align:center;font-size:20px;min-height:0;height:100%}.kahoot.tel .ksz{font-size:3.4em}
 .wyb{display:flex;align-items:center;gap:14px;padding:18px;border:var(--k);color:var(--papier);font:400 28px Dela}.wyb.k2{color:var(--tusz)}
 .ranking.maly{font-size:clamp(16px,1.6vw,26px);gap:4px}.slupki.podium{align-items:end}.slupki small{font-weight:700}
+
+/* 5 sekund */
+[data-gra=piec]{--tlo:#17130f;--grunt:#e8352b;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+#zegar5{font:400 min(clamp(100px,18vw,300px),36vh)/.9 Dela;color:var(--akc);font-variant-numeric:tabular-nums}
+.telefon .mow{font:400 22vw/1 Dela;color:var(--akc);text-align:center}.telefon .start5{min-height:34dvh;font-size:14vw}.telefon .serca{font-size:26px;color:var(--akc);text-align:center}

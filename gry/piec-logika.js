@@ -1,0 +1,57 @@
+// Zasady „5 sekund” bez sieci i ekranu (testy: tests/piec.test.js).
+const PIEC = (() => {
+  const OPISY = {
+    wspolpraca: ['Współpraca nie popłaca', 'Aktywny gracz wybiera drugą osobę. Razem mają 10 sekund na 6 różnych odpowiedzi. Jeśli ekipa nie zaliczy, oboje tracą życie.'],
+    ryzyko: ['Podwójne ryzyko', 'Sześć odpowiedzi w 10 sekund. Sukces pozwala odebrać życie wybranemu przeciwnikowi, porażka kosztuje jedno życie.'],
+    zamiana: ['Zamiana', 'Aktywny gracz zamienia się miejscami z wybraną osobą i to ona odpowiada na kategorię.'],
+    kradziez: ['Kradzież życia', 'Po zaliczonej odpowiedzi możesz odebrać życie przeciwnikowi zamiast wyznaczać następnego gracza.'],
+  };
+  const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000;
+  const nowa = (ids, zycia, teraz) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [] });
+  const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
+  const nastepnyPo = (r, id) => { const z = zywi(r); if (!z.length) return null; for (let k = 1; k <= r.n; k++) { const c = r.gracze[(r.gracze.indexOf(id) + k) % r.n]; if (r.zycia[c] > 0) return c; } return z[0]; };
+  function kartaLosowa(r, los) {
+    if (r.tura < 2 || los(100) >= 30) return null; const z = zywi(r).length, o = [];
+    if (z >= 3) o.push('wspolpraca', 'zamiana'); if (z >= 2) o.push('ryzyko', 'kradziez'); return o.length ? o[los(o.length)] : null;
+  }
+  // Nowa tura dla danego gracza. Kategoria „Sześć” (6 odpowiedzi) tylko do kart na 10 sekund.
+  function tura(r, id, baza, los, teraz, karta) {
+    r.aktywny = id; r.tura++; r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz;
+    r.karta = karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
+    const w = baza.map((k, i) => i).filter(i => (baza[i].kategoria === 'Sześć') === dluga); let sw = w.filter(i => !r.uzyteKat.includes(i)); if (!sw.length) { r.uzyteKat = r.uzyteKat.filter(i => !w.includes(i)); sw = w; }
+    const i = sw[los(sw.length)]; r.uzyteKat.push(i); r.kat = i; r.faza = r.karta === 'wspolpraca' || r.karta === 'zamiana' ? 'karta' : 'gotowy';
+  }
+  function cel(r, id, cel_) { // gracz wskazuje osobę dla karty (współpraca / zamiana)
+    if (r.faza !== 'karta' || id !== r.aktywny || cel_ === id || !(r.zycia[cel_] > 0)) return false;
+    if (r.karta === 'wspolpraca') r.partner = cel_; else r.aktywny = cel_; r.faza = 'gotowy'; return true;
+  }
+  const mow = (r, teraz) => { r.faza = 'mow'; r.start = teraz; r.koniecCzasu = teraz + r.T * 1000; r.pauza = null; };
+  const glosujacy = r => r.gracze.filter(i => i !== r.aktywny && i !== r.partner);
+  function glosuj(r, id, tak) { if (r.faza !== 'glos' || !glosujacy(r).includes(id) || r.glosy[id] != null) return false; r.glosy[id] = !!tak; return true; }
+  const policz = r => { const v = Object.values(r.glosy); return { tak: v.filter(x => x).length, nie: v.filter(x => !x).length }; };
+  const werdykt = r => { const { tak, nie } = policz(r); return tak > nie ? true : nie > tak ? false : null; };
+  function strata(r, id) { if (!(r.zycia[id] > 0)) return; r.zycia[id]--; if (r.zycia[id] === 0) r.odpadl.push(id); if (zywi(r).length <= 1) { r.faza = 'koniec'; r.miejsca = [...zywi(r), ...[...r.odpadl].reverse()]; } }
+  // Zastosowanie werdyktu (głosowanie albo decyzja hosta).
+  function rozstrzygnij(r, ok) {
+    r.wynik = ok; const a = r.aktywny;
+    if (r.karta === 'wspolpraca') { if (ok) { r.faza = 'wybor'; r.chooser = a; } else { strata(r, a); strata(r, r.partner); if (r.faza !== 'koniec') { r.faza = 'wybor'; r.chooser = null; } } return; }
+    if (r.karta === 'ryzyko') { if (ok) { r.faza = 'cel'; r.chooser = a; } else { strata(r, a); if (r.faza !== 'koniec') { r.faza = 'wybor'; r.chooser = null; } } return; }
+    if (ok) { r.faza = 'wybor'; r.chooser = a; } else { strata(r, a); if (r.faza !== 'koniec') { r.faza = 'wybor'; r.chooser = null; } }
+  }
+  const mozliwi = r => zywi(r).filter(i => i !== r.aktywny);
+  // Wybór następnego gracza (lub kradzież życia). kto: wybierający albo null dla hosta.
+  function wybierz(r, kto, cel_, baza, los, teraz, kradnij = false) {
+    if (r.faza !== 'wybor' || (kto !== null && kto !== r.chooser)) return false; const mozl = zywi(r).filter(i => i !== r.aktywny || zywi(r).length === 1);
+    if (!(r.zycia[cel_] > 0) || (cel_ === r.aktywny && zywi(r).length > 1)) return false;
+    if (kradnij) { if (r.karta !== 'kradziez' || !r.wynik) return false; strata(r, cel_); if (r.faza === 'koniec') return true; if (!(r.zycia[cel_] > 0)) cel_ = nastepnyPo(r, r.aktywny); }
+    tura(r, cel_, baza, los, teraz); return true;
+  }
+  function zabierz(r, kto, cel_, baza, los, teraz) { // „Podwójne ryzyko”: sukces → odebranie życia
+    if (r.faza !== 'cel' || kto !== r.aktywny || cel_ === r.aktywny || !(r.zycia[cel_] > 0)) return false; strata(r, cel_); if (r.faza === 'koniec') return true;
+    tura(r, r.zycia[cel_] > 0 ? cel_ : nastepnyPo(r, r.aktywny), baza, los, teraz); return true;
+  }
+  const pomin = (r, baza, los, teraz) => { tura(r, nastepnyPo(r, r.aktywny), baza, los, teraz); };
+  const PKT = [10, 6, 4, 3, 2, 1];
+  return { OPISY, T, GLOSOWANIE, PKT, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin };
+})();
+if (typeof module !== 'undefined') module.exports = PIEC;
