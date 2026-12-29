@@ -7,15 +7,18 @@ async function ekran() {
   if (!stan || Date.now() - stan.czas > 12 * 3600e3) stan = { pokoj: losId(16), gracze: {}, licznik: 0, wer: 1, ktora: null, gry: {} };
   for (const [id, g] of Object.entries(GRY)) { stan.gry[id] = Object.assign(g.nowy(), stan.gry[id]); Object.defineProperty(stan.gry[id], 'gracze', { get: () => stan.gracze }); }
   if (!GRY[stan.ktora]) stan.ktora = null;
+  stan.tab ||= TABLICA.nowa();
   const slad = {}, link = location.origin + location.pathname + '#p=' + stan.pokoj;
   const zywy = d => Date.now() - (slad[d] || 0) < 10000, jest = id => zywy(stan.gracze[id]?.dev);
   const G = () => GRY[stan.ktora], S = () => stan.gry[stan.ktora];
   const zapisz = () => { stan.czas = Date.now(); pamiec.set('gry-ekran', stan); };
   const siec = await polacz(stan.pokoj, 'ekran', odbierz);
-  const wyslij = id => { const g = stan.gracze[id]; if (g?.dev) siec.wyslij('t/' + g.dev, { wer: stan.wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
+  const wyslij = id => { const g = stan.gracze[id]; if (g?.dev) siec.wyslij('t/' + g.dev, { wer: stan.wer, gra: stan.ktora, ja: { imie: g.imie, wyg: g.wyg, kolor: g.kolor }, nr: 0, kol: 0, ...(stan.odl ? ODL.widok(stan.odl, Date.now()) : S() ? G().widok(S(), id) : { faza: 'menu' }) }); };
   const rozeslij = () => { stan.wer++; zapisz(); Object.keys(stan.gracze).forEach(wyslij); };
   const zmiana = () => { rozeslij(); rysuj(); };
   const api = { zmiana, zapisz, rysuj: () => rysuj(), im: i => stan.gracze[i]?.imie || '?', start, zywy: id => jest(id), rozeslij,
+    // Wspólna tablica wieczoru: gry dopisują punkty i odznaki do nagród.
+    punkty: (id, gra, n) => { TABLICA.dodaj(stan.tab, id, gra, n); zapisz(); }, odznaka: (k, id, n) => { TABLICA.odznaka(stan.tab, k, id, n); zapisz(); },
     // Gracze jako stworki. opis(id) zwraca { stan, slowa, dopisek, znak }.
     ekipa: (ids, opis = () => ({})) => el('ul', { class: 'ekipa' + (ids.length > 8 ? ' tlum' : '') }, ids.map(i => { const g = stan.gracze[i], o = opis(i) || {}; return el('li', { class: o.stan || '' },
       o.slowa?.length ? el('div', { class: 'dymek' }, o.slowa.map(s => el('span', {}, s))) : null,
@@ -37,6 +40,7 @@ async function ekran() {
       return;
     }
     const id = Object.keys(stan.gracze).find(i => stan.gracze[i].dev === m.dev);
+    if (id && m.typ === 'fw') { slad[m.dev] = Date.now(); if (stan.odl) odlK?.fw(id, m); return; }
     if (!id || !S()?.runda || m.gra !== stan.ktora || m.nr !== S().nr) return;
     slad[m.dev] = Date.now();
     if (m.typ === 'nastepna') { if (S().runda.faza === 'koniec') start(); }
@@ -54,7 +58,7 @@ async function ekran() {
   function qr(kl) { const q = qrcode(0, 'M'); q.addData(link); q.make(); const d = el('div', { class: 'qr ' + kl }); d.innerHTML = q.createSvgTag({ cellSize: 4, margin: 3, scalable: true }); d.dataset.link = link; return d; }
   // Podłoga ze stworkami w menu i w ustawieniach.
   const lista = () => el('ul', { class: 'gracze' }, Object.entries(stan.gracze).sort((a, b) => b[1].wyg - a[1].wyg).map(([id, g]) => { const st = !jest(id) ? 'bez połączenia' : S()?.runda ? G().status(S(), id) : '';
-    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
+    return el('li', {}, stworek(g.kolor, jest(id) ? '' : 'spi'), el('b', { class: 'im' }, g.imie), el('small', {}, st || (stan.tab.pkt[id] ? stan.tab.pkt[id] + ' pkt' : g.wyg ? wygrane(g.wyg) : '')), el('button', { class: 'x', 'aria-label': 'Usuń: ' + g.imie, title: 'Usuń gracza', onclick: () => usun(id) }, '×')); }));
   // Dołączający gracz nie przerysowuje ustawień, które ktoś właśnie zmienia.
   function gracze() {
     if (S()?.runda) return rysuj();
@@ -69,11 +73,19 @@ async function ekran() {
   const pelny = () => document.fullscreenEnabled ? api.link('Pełny ekran', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()) : null;
   const doMenu = () => { const r = S()?.runda; if (r && r.faza !== 'koniec' && !confirm('Przerwać rundę i wrócić do menu?')) return; if (S()) S().runda = null; stan.ktora = null; zmiana(); };
 
+  let odlK = null;
+  const ids = () => Object.keys(stan.gracze);
+  // Ranking wieczoru i nagrody (okno z menu, a przed północą także na ekranie odliczania).
+  const tablicaDom = () => { const r = TABLICA.ranking(stan.tab, ids()), n = TABLICA.nagrody(stan.tab, ids()); if (!r.length) return null;
+    return el('div', { class: 'tablica' }, el('h2', {}, 'Tablica wieczoru'), el('ol', { class: 'rank' }, r.map(i => el('li', {}, stworek(stan.gracze[i].kolor), el('b', { class: 'im' }, stan.gracze[i].imie), el('span', {}, (stan.tab.pkt[i] || 0) + ' pkt')))),
+      n.length ? el('div', { class: 'nagrody' }, n.map(x => el('p', {}, el('b', {}, x.nazwa + ': '), x.ids.map(api.im).join(', '), el('small', {}, ` (${x.wartosc} ${x.za})`)))) : null); };
   function rysuj() {
+    odlK?.stop(); odlK = null;
+    if (stan.odl) { document.body.dataset.gra = 'odl'; odlK = ODL.ekran(stan, api, { wyjdz: () => { stan.odl = null; zmiana(); }, nagrody: () => tablicaDom() }); return app.replaceChildren(odlK.dom); }
     document.body.dataset.gra = stan.ktora || '';
     if (!stan.ktora) return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
       el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),
-      el('nav', { class: 'stopka' }, pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), wejscie(), podloga()));
+      el('nav', { class: 'stopka' }, api.duzy('Odliczanie do północy', () => { stan.odl = ODL.nowe('polnoc', Date.now()); zmiana(); }, { class: 'duzy drugi sredni' }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), wejscie(), podloga()));
     if (!S().runda) { const b = el('button', { class: 'duzy', id: 'start', onclick: start }); napisStart(b);
       return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, api.link('Menu gier', doMenu), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
     app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu), el('b', {}, G().nazwa), G().naglowek?.(S()),

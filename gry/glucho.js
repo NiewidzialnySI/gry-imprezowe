@@ -18,6 +18,12 @@
 
   function zakoncz(S) { L.zamknijEtap(S.runda, zywy(), Date.now(), imiona(S), zapas(S), los); }
   const poWyslaniu = S => { if (L.gotowe(S.runda, zywy(), Date.now())) zakoncz(S); };
+  // Koniec głosowania: punkty dla uczestników zwycięskich łańcuchów (po 1 za kategorię) i odznaka rysownika.
+  function koniecGlosow(S, a) {
+    const r = S.runda; if (r.faza === 'koniec') return; r.faza = 'koniec'; if (r.punktyDane) return; r.punktyDane = true;
+    L.wyniki(r).forEach((w, k) => w.top.forEach(c => { const uczestnicy = new Set(r.lancuchy[c].etapy.filter(e => e.a && !e.puste).map(e => e.a)); uczestnicy.forEach(id => a?.punkty(id, 'glucho', 1));
+      if (k === 1) r.lancuchy[c].etapy.filter(e => e.t === 'r' && e.a && !e.puste).forEach(e => a?.odznaka('rysownik', e.a, w.max)); }));
+  }
   const doGlosowania = r => { r.faza = 'glos'; r.glosy = {}; r.auto = false; };
 
   GRY.glucho = {
@@ -38,7 +44,7 @@
     odbierz(S, id, m, a) {
       A = a || A; const r = S.runda; if (m.kol !== r.kol) return false;
       if ((m.typ === 'haslo' && r.faza === 'haslo') || (m.typ === 'etap' && r.faza === 'etap')) { if (!L.wyslij(r, id, m.d, Date.now())) return false; poWyslaniu(S); return true; }
-      if (m.typ === 'glos') { if (!L.glosuj(r, id, m.g)) return false; if (L.wszyscyGlosowali(r)) r.faza = 'koniec'; return true; }
+      if (m.typ === 'glos') { if (!L.glosuj(r, id, m.g)) return false; if (L.wszyscyGlosowali(r)) koniecGlosow(S, A); return true; }
       return false;
     },
     tik(S, a) {
@@ -91,7 +97,7 @@
             a.link('Następny łańcuch', () => { if (L.lancuchNastepny(r)) a.zmiana(); }, { disabled: r.pc >= r.n - 1 }), a.link(r.auto ? 'Zatrzymaj odtwarzanie' : 'Odtwarzaj automatycznie', () => { r.auto = !r.auto; r.nast = Date.now() + 6500; a.zmiana(); }),
             !koniec && a.link('Do głosowania', () => { doGlosowania(r); a.zmiana(); }))];
       }
-      if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Głosujcie na telefonach'), lead('Trzy kategorie, głos na łańcuch. Na własny łańcuch głosować nie można.'), el('ol', { class: 'jak' }, L.KATEGORIE.map(k => el('li', {}, k)))), ekipa(), el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { r.faza = 'koniec'; a.zmiana(); }))];
+      if (r.faza === 'glos') return [el('div', { class: 'glowa' }, el('h1', {}, 'Głosujcie na telefonach'), lead('Trzy kategorie, głos na łańcuch. Na własny łańcuch głosować nie można.'), el('ol', { class: 'jak' }, L.KATEGORIE.map(k => el('li', {}, k)))), ekipa(), el('div', { class: 'dol' }, a.link('Zakończ głosowanie', () => { koniecGlosow(S, a); a.zmiana(); }))];
       const w = L.wyniki(r), final = c => { const e = r.lancuchy[c].etapy; return e[e.length - 1]; };
       return [el('div', { class: 'glowa' }, el('h1', {}, 'Wyniki')), el('div', { class: 'wyniki' }, w.map(x => el('section', { class: 'wynik' }, el('h2', {}, x.nazwa),
         x.top.length ? x.top.map(c => el('div', { class: 'zwyciezca' }, stworek(S.gracze[r.lancuchy[c].wlasc]?.kolor), el('div', {}, el('b', {}, '„' + r.lancuchy[c].etapy[0].d + '”'), el('small', {}, glosow(x.max) + (x.top.length > 1 ? ' (remis)' : ''))), zawartosc(final(c), 'maly'))) : el('p', {}, 'Nikt nie zagłosował')))),
