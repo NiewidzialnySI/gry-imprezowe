@@ -5,12 +5,13 @@ Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i
 
 ## Pliki
 - `js/rdzen.js`: losowanie, `GRY`, kolory, logowanie nazwą (`zaloguj`).
-- `js/stworki.js`: papierowe stworki graczy, stany: `''`, `spi`, `out`, `imp`.
+- `js/stworki.js`: papierowe stworki graczy i kreator postaci (`POSTAC`, `walidujPostac`, `domyslnaPostac`), stany: `''`, `spi`, `out`, `imp`. Postać gracza to `{ ksztalt, kolor, oczy, dodatek }` ze stabilnymi id opcji; telefon wybiera ją przy dołączaniu i w lobby, host waliduje id i trzyma postać przy graczu. `stworek(gracz, stan)` rysuje postać wszędzie, te same pola budują postacie 3D w Kolorach (`gry/kolory-model.js`).
 - `js/lacze.js`: MQTT przez trzy publiczne brokery naraz, AES-GCM kluczem z kodu QR, `el()`, `pamiec`.
 - `js/ekran.js`: pokój, menu, ustawienia, wysyłanie widoków. `js/telefon.js`: telefon. `js/start.js`: PWA i wybór roli.
 - `js/tekst.js` (porównywanie odpowiedzi), `js/tablica.js` (tablica wieczoru i nagrody), `js/odliczanie.js` (północ, fajerwerki), `js/dzwiek.js`.
 - Nowsze gry: `gry/<gra>-logika.js` (czysta logika, testy w `tests/`) + `gry/<gra>.js` (ekran i telefon). Pytania: `gry/pytania.js` (Quiz, Teleturniej, Podłoga).
 - Zarezerwowane `faza` widoku: `menu`, `lobby`, `czekaj`, `odl`. Gra ma `bot(S,id)` dla trybu z botami.
+- `gry/kolory-logika.js` (logika), `gry/kolory-model.js` (postać kreatora → parametry modelu 3D) i `gry/kolory.js` (scena Three.js tylko na hoście, telefon nie pobiera `vendor/three.module.min.js`).
 - `gry/impostor*.js`, `gry/kto.js`: gry. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
 
 ## Nowa gra

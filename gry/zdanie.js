@@ -44,7 +44,7 @@
         if (r.pominiete || r.odp.length < 3) return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, q), lead('Za mało odpowiedzi, więc pomijamy to pytanie. Autorzy zostają anonimowi.')), ekipa(), dalej];
         return [el('div', { class: 'glowa' }, el('h1', { class: 'pyt' }, q)), el('ol', { class: 'opcje wynik-op' }, r.odp.map((o, i) => el('li', {}, el('b', {}, '„' + o.t + '”'), el('small', {}, `${a.im(o.a)} · trafili: ${Z.ktoTrafil(r, i).map(a.im).join(', ') || 'nikt'}`)))), ekipa(), dalej]; }
       const s = Z.suma(r), rank = [...r.gracze].sort((x, y) => (s[y] || 0) - (s[x] || 0)), max = Math.max(1, ...Object.values(s));
-      return [el('div', { class: 'glowa' }, el('h1', {}, `Najlepszy detektyw: ${a.im(rank[0])}`)), el('div', { class: 'slupki' }, rank.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]?.kolor), el('span', { class: 'slup', style: `--h:${(s[i] || 0) / max}` }, s[i] || 0), el('b', { class: 'im' }, a.im(i))))), el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
+      return [el('div', { class: 'glowa' }, el('h1', {}, `Najlepszy detektyw: ${a.im(rank[0])}`)), el('div', { class: 'slupki' }, rank.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]), el('span', { class: 'slup', style: `--h:${(s[i] || 0) / max}` }, s[i] || 0), el('b', { class: 'im' }, a.im(i))))), el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
     },
     telefon(v, a) {
       const zegar = el('div', { class: 'zegar', id: 'zegar' }, minuty(a.koniecCzasu));

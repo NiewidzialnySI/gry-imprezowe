@@ -144,3 +144,22 @@ test('determinizm przy tym samym ziarnie', () => {
   K.nowaFala(a, 0); K.nowaFala(b, 0);
   assert.deepEqual(a.kafle, b.kafle);
 });
+
+test('model 3D: mapowanie postaci z kreatora na bryłę, oczy i dodatek', () => {
+  const M = require('../gry/kolory-model.js');
+  const { POSTAC } = require('../js/stworki.js');
+  for (const ks of POSTAC.ksztalty) {
+    const m = M.modelPostaci({ ksztalt: ks.id, kolor: 'czerwony', oczy: 'zwykle', dodatek: 'brak' }, '#ff5b45');
+    assert.equal(m.ksztalt, ks.id); assert.ok(m.cialo.bryla); assert.ok(m.wysokosc > 0);
+  }
+  for (const o of POSTAC.oczy) assert.equal(M.modelPostaci({ oczy: o.id }, '#fffdf5').oczy, o.id);
+  for (const d of POSTAC.dodatki) assert.equal(M.modelPostaci({ dodatek: d.id }, '#fffdf5').dodatek, d.id);
+  assert.equal(M.modelPostaci({ oczy: 'jedno' }, '#fffdf5').oczyPar.liczba, 1);
+  assert.ok(M.modelPostaci({ oczy: 'zez' }, '#fffdf5').oczyPar.zrenica > 0);
+  // Nieznane id i zły kolor wracają do bezpiecznych domyślnych.
+  const zly = M.modelPostaci({ ksztalt: 'smok', oczy: 'laser', dodatek: 'skrzydla' }, 'red;}</style>');
+  assert.equal(zly.ksztalt, 'kropla'); assert.equal(zly.oczy, 'zwykle'); assert.equal(zly.dodatek, 'brak');
+  assert.match(zly.kolor, /^#[0-9a-f]{6}$/);
+  assert.notEqual(M.modelPostaci({ ksztalt: 'klocek', kolor: 'zielony' }, '#19b36b').podpis,
+    M.modelPostaci({ ksztalt: 'klocek', kolor: 'rozowy' }, '#ff9ccf').podpis);
+});
