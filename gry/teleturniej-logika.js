@@ -1,13 +1,24 @@
 // Zasady „Teleturnieju żyć” (silnik pytań z quiz-logika.js) bez sieci i ekranu (testy: tests/teleturniej.test.js).
 const TELE = (() => {
   const T = { wsz: 15, jeden: 15, final: 10 }, PKT = [10, 6, 4, 3, 2, 1];
-  const nowa = (ids, zycia, pyt, spec, teraz) => ({ gracze: ids, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], pyt, spec, kol: 0, licznik: 0, faza: 'pyt', tryb: 'wsz', kto: ids, ofiara: null, chooser: null, odp: {}, start: teraz, T: T.wsz * 1000, wynik: null, miejsca: [], special: false, specKol: -1, ostatni: null });
+  const nowa = (ids, zycia, pyt, spec, teraz, dolosuj = null) => ({ gracze: ids, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], pyt, spec, dolosuj, kol: 0, licznik: 0, faza: 'pyt', tryb: 'wsz', kto: ids, ofiara: null, chooser: null, odp: {}, start: teraz, T: T.wsz * 1000, wynik: null, miejsca: [], special: false, specKol: -1, ostatni: null });
   const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
   const aktualne = r => r.special ? r.spec[r.specKol] : r.pyt[r.kol];
+  // Kolejne pytanie z puli; po wyczerpaniu dolosuj kolejną paczkę (r.dolosuj), a bez niej przetasuj pulę od nowa.
+  // Pierwsze pytanie nowej puli nie może być tym samym co ostatnie zadane (jeśli pula ma coś innego).
+  function nastepne(r) {
+    if (r.kol + 1 < r.pyt.length) { r.kol++; return; }
+    const poprz = r.pyt[r.kol], niePoprz = l => { if (l[0]?.q !== poprz?.q) return; const j = l.findIndex(p => p.q !== poprz.q); if (j > 0) [l[0], l[j]] = [l[j], l[0]]; };
+    const nowe = r.dolosuj ? r.dolosuj() : null;
+    if (nowe?.length) { niePoprz(nowe); r.kol = r.pyt.length; r.pyt.push(...nowe); return; }
+    for (let i = r.pyt.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r.pyt[i], r.pyt[j]] = [r.pyt[j], r.pyt[i]]; }
+    niePoprz(r.pyt);
+    r.kol = 0;
+  }
   function pytanie(r, kto, tryb, teraz, ofiara = null) {
     r.faza = 'pyt'; r.tryb = tryb; r.kto = kto; r.ofiara = ofiara; r.odp = {}; r.start = teraz; r.wynik = null; r.chooser = null; r.licznik++;
     const spec = tryb === 'wsz' && zywi(r).length >= 3 && r.licznik % 5 === 0 && r.specKol + 1 < r.spec.length;
-    r.special = spec; if (spec) { r.specKol++; r.kto = r.gracze.slice(); } else if (r.licznik > 1) r.kol = Math.min(r.kol + 1, r.pyt.length - 1);
+    r.special = spec; if (spec) { r.specKol++; r.kto = r.gracze.slice(); } else if (r.licznik > 1) nastepne(r);
     r.T = (tryb === 'final' ? T.final : tryb === 'wsz' ? T.wsz : T.jeden) * 1000;
   }
   const odp = (r, id, i, teraz) => { const p = aktualne(r); if (r.faza !== 'pyt' || !r.kto.includes(id) || r.odp[id] || !Number.isInteger(i) || i < 0 || i >= p.opcje.length) return false; r.odp[id] = { i, t: teraz - r.start }; return true; };

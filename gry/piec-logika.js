@@ -7,17 +7,17 @@ const PIEC = (() => {
     kradziez: ['Kradzież życia', 'Po zaliczonej odpowiedzi możesz odebrać życie przeciwnikowi zamiast wyznaczać następnego gracza.'],
   };
   const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000;
-  const nowa = (ids, zycia, teraz) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [] });
+  const nowa = (ids, zycia, teraz, karty = true) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, karty: karty !== false, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [] });
   const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
   const nastepnyPo = (r, id) => { const z = zywi(r); if (!z.length) return null; for (let k = 1; k <= r.n; k++) { const c = r.gracze[(r.gracze.indexOf(id) + k) % r.n]; if (r.zycia[c] > 0) return c; } return z[0]; };
   function kartaLosowa(r, los) {
-    if (r.tura < 2 || los(100) >= 30) return null; const z = zywi(r).length, o = [];
+    if (r.karty === false || r.tura < 2 || los(100) >= 30) return null; const z = zywi(r).length, o = [];
     if (z >= 3) o.push('wspolpraca', 'zamiana'); if (z >= 2) o.push('ryzyko', 'kradziez'); return o.length ? o[los(o.length)] : null;
   }
   // Nowa tura dla danego gracza. Kategoria „Sześć” (6 odpowiedzi) tylko do kart na 10 sekund.
   function tura(r, id, baza, los, teraz, karta) {
     r.aktywny = id; r.tura++; r.glosy = {}; r.partner = null; r.chooser = null; r.wynik = null; r.pauza = null; r.start = teraz;
-    r.karta = karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
+    r.karta = r.karty === false ? null : karta === undefined ? kartaLosowa(r, los) : karta; const dluga = r.karta === 'wspolpraca' || r.karta === 'ryzyko'; r.T = dluga ? T.dluga : T.zwykla;
     const w = baza.map((k, i) => i).filter(i => (baza[i].kategoria === 'Sześć') === dluga); let sw = w.filter(i => !r.uzyteKat.includes(i)); if (!sw.length) { r.uzyteKat = r.uzyteKat.filter(i => !w.includes(i)); sw = w; }
     const i = sw[los(sw.length)]; r.uzyteKat.push(i); r.kat = i; r.faza = r.karta === 'wspolpraca' || r.karta === 'zamiana' ? 'karta' : 'gotowy';
   }

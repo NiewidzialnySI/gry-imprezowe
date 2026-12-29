@@ -2,7 +2,7 @@
 (() => {
   const P = PIEC, KAT = PIEC_KATEGORIE; let A = null;
   const zy = (r, id) => r.zycia[id] || 0, serca = (r, id, max) => '♥'.repeat(zy(r, id)) + '♡'.repeat(Math.max(0, max - zy(r, id)));
-  const nowaTura = (S, id) => { const r = S.runda; P.tura(r, id, KAT, los, Date.now(), S.karty ? undefined : null); r.fs = Date.now(); };
+  const nowaTura = (S, id) => { const r = S.runda; P.tura(r, id, KAT, los, Date.now()); r.fs = Date.now(); };
   const koniecGry = (S, a) => { const r = S.runda; if (r.faza !== 'koniec' || r.zapisano) return; r.zapisano = true; r.miejsca.forEach((id, i) => a?.punkty(id, 'piec', P.PKT[i] ?? 1)); if (r.miejsca[0]) a?.odznaka('zyciowy', r.miejsca[0], 1); };
   const werdyktHosta = (S, ok, a) => { const r = S.runda; P.rozstrzygnij(r, ok); r.fs = Date.now(); koniecGry(S, a); };
   const los_ = l => l[los(l.length)];
@@ -14,7 +14,7 @@
     rycina: () => [stworek(5), stworek(2, 'out'), stworek(8)],
     nowy: () => ({ nr: 0, runda: null, zycia: 3, karty: true, dzwiek: true }),
     ustawienia: (S, a) => (A = a, [a.wybor(S, 'zycia', 'Życia na start', [[3, '3'], [5, '5']]), a.wybor(S, 'karty', 'Karty specjalne', [[true, 'tak'], [false, 'nie']]), a.wybor(S, 'dzwiek', 'Dźwięk odliczania', [[true, 'tak'], [false, 'nie']]), el('p', { class: 'mini' }, `Potrzeba minimum 4 graczy. Przy ${6 + 1} i więcej gra się nadal, ale radzimy zostać przy 4–6.`)]),
-    start(S, ids, a) { A = a || A; DZWIEK.wl = S.dzwiek; DZWIEK.wlacz(); S.nr++; const g = tasuj(ids); S.runda = P.nowa(g, S.zycia, Date.now()); nowaTura(S, g[0]); },
+    start(S, ids, a) { A = a || A; DZWIEK.wl = S.dzwiek; DZWIEK.wlacz(); S.nr++; const g = tasuj(ids); S.runda = P.nowa(g, S.zycia, Date.now(), S.karty); nowaTura(S, g[0]); },
     odbierz(S, id, m, a) {
       A = a || A; const r = S.runda; if (m.kol !== r.tura) return false;
       if (m.typ === 'start' && r.faza === 'gotowy' && id === r.aktywny) { P.mow(r, Date.now()); return true; }
@@ -58,7 +58,7 @@
       const ekipa = () => a.ekipa(r.gracze, i => ({ dopisek: this.status(S, i), stan: zy(r, i) ? '' : 'out' }));
       const karta = r.karta && r.faza !== 'koniec' ? el('p', { class: 'info' }, el('b', {}, P.OPISY[r.karta][0] + ': '), P.OPISY[r.karta][1]) : null;
       const hostWybor = (f) => el('div', { class: 'dol' }, el('span', {}, 'Host wskazuje:'), P.mozliwi(r).map(i => a.link(im(i), () => { f(i); a.zmiana(); })), a.link('Następny po kolei', () => { pomin(); a.zmiana(); }));
-      const pomin = () => { P.pomin(r, KAT, los, Date.now()); r.karta = S.karty ? r.karta : null; r.fs = Date.now(); };
+      const pomin = () => { P.pomin(r, KAT, los, Date.now()); r.fs = Date.now(); };
       const gdzie = r.partner ? `${im(r.aktywny)} i ${im(r.partner)}` : im(r.aktywny);
       if (r.faza === 'karta') return [el('div', { class: 'glowa' }, el('h1', {}, P.OPISY[r.karta][0]), lead(P.OPISY[r.karta][1]), lead(`${im(r.aktywny)} wybiera osobę na telefonie.`)), ekipa(), el('div', { class: 'dol' }, a.link('Pomiń gracza', () => { pomin(); a.zmiana(); }))];
       if (r.faza === 'gotowy') return [el('div', { class: 'glowa' }, el('h1', {}, `Teraz: ${gdzie}`), lead('Kategoria pojawi się po starcie. Naciśnij START na telefonie albo tutaj.'), karta), ekipa(), el('div', { class: 'dol' }, a.duzy('Pokaż kategorię i start', () => { DZWIEK.wlacz(); P.mow(r, Date.now()); a.zmiana(); }), a.link('Pomiń gracza', () => { pomin(); a.zmiana(); }))];

@@ -11,7 +11,7 @@ const PIXEL = (() => {
     const t = teraz - r.start, o = TEKST.ocen(tekst, aliasy);
     r.proby[id] = (r.proby[id] || 0) + 1; r.ost = r.ost || {}; r.ost[id] = o;
     if (o === 'ok') { r.wyn[id] = { t, pkt: punkty(t, r.T) }; if (!r.pierwszy) r.pierwszy = id; return { ocena: o, zm: true }; }
-    r.blok[id] = teraz + BLOKADA; r.odrzucone.push({ id, tekst: String(tekst).slice(0, 40), t });
+    r.blok[id] = teraz + BLOKADA; r.odrzucone.push({ id, t }); // treść próby nie jest nigdzie pokazywana, więc jej nie trzymamy
     return { ocena: o, zm: true };
   }
   // Host: zalicz odpowiedź mimo wszystko (z czasem tej próby).
