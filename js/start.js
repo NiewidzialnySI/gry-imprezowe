@@ -26,6 +26,7 @@ const PLIKI = [
   ['gry/weze-logika.js'], ['gry/weze.js'],
   ['gry/zepchnij-logika.js'], ['gry/zepchnij.js'],
   ['gry/kolory-logika.js'], ['gry/kolory-model.js'], ['gry/kolory.js'],
+  ['gry/bijatyka-logika.js'], ['gry/bijatyka.js'],
   ['js/tablica.js'], ['js/odliczanie.js'], ['js/ekran.js'], ['js/telefon.js'],
 ];
 const czyTelefon = /^#p=/.test(location.hash);

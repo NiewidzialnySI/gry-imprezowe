@@ -609,3 +609,53 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .zep-tel{width:auto;max-width:100%;box-sizing:border-box}
 .zep-drazek{width:min(48vw,34dvh);min-width:150px}
 .zep-ster{gap:12px}
+/* Bijatyka: neonowa arena, ciemna etykieta z różem i błękitem */
+[data-gra=bijatyka]{--tlo:#1b0b3d;--grunt:#ff2e88;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+[data-gra=bijatyka] .scena.obstawianie,[data-gra=bijatyka] .scena.walka,[data-gra=bijatyka] .scena.wynik{grid-template-rows:1fr;align-items:center}
+.bij-scena{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,26vw,380px);gap:clamp(14px,2.4vw,36px);align-items:center;min-height:0}
+.bij-canvas{display:block;width:100%;height:min(78vh,56vw);border:var(--k);background:#12082e}
+.bij-panel{display:grid;gap:12px;align-content:center;min-height:0}
+.bij-lead{font:400 clamp(22px,2.6vw,38px)/1.12 Dela}
+.bij-drabinka{display:grid;gap:10px}
+.bij-runda h3{font:400 clamp(16px,1.5vw,22px)/1.1 Dela;margin:0 0 4px;color:var(--akc)}
+.bij-para{margin:0;padding:4px 10px;background:var(--papier);color:var(--tusz);border:var(--k);font-weight:700;font-size:clamp(15px,1.3vw,20px)}
+.bij-para.teraz{background:var(--akc);color:var(--na)}
+.bij-lista{display:grid;gap:6px;max-width:760px}
+.bij-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;background:var(--papier);color:var(--tusz);border:var(--k);padding:4px 12px}
+.bij-lista .stworek{height:42px;aspect-ratio:9/10}
+.bij-kto{display:grid;line-height:1.15}.bij-kto .im{font-size:clamp(16px,1.5vw,22px)}.bij-kto small{font-weight:600;font-size:14px}
+.bij-pkt{font-weight:800;white-space:nowrap}
+.bij-mistrz{display:flex;gap:22px;align-items:center}
+.bij-mistrz .stworek{height:min(20vh,170px);aspect-ratio:9/10}
+.bij-koniec{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+@media(max-width:900px){.bij-scena{grid-template-columns:1fr}.bij-canvas{height:min(52vh,92vw)}.bij-koniec{grid-template-columns:1fr}}
+/* Bijatyka na telefonie: pad pod dwa kciuki, pion i poziom, bez przewijania */
+.bij-pad,.bij-ja{width:100%}
+.bij-ja{display:flex;align-items:center;gap:12px;font-weight:700}
+.bij-ja .stworek{height:48px;aspect-ratio:9/10}
+.bij-ja .im{font-size:22px}.bij-ja .bij-pkt{margin-left:auto}
+.bij-status{font:400 22px/1.1 Dela;text-align:center;margin:6px 0}
+.bij-ster{display:flex;gap:14px;align-items:stretch;justify-content:space-between}
+.bij-drazek{position:relative;flex:none;width:min(40vw,36dvh);min-width:140px;aspect-ratio:1;border:var(--k);border-radius:50%;background:var(--papier);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bij-drazek::before{content:"";position:absolute;inset:15%;border:3px dashed var(--tusz);border-radius:50%;opacity:.4}
+.bij-galka{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;border:var(--k);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.bij-przyciski{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:0}
+.bij-przycisk{border:var(--k);font:400 clamp(15px,4.6vw,26px)/1.05 Dela;white-space:nowrap;min-height:84px;padding:8px 2px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bij-przycisk.cios{background:#ff2e88;color:#fffdf5}
+.bij-przycisk.kopniak{background:#00b8d9;color:#17130f}
+.bij-przycisk.blok{background:var(--akc);color:var(--na);grid-column:1/-1;min-height:64px}
+.bij-przycisk.wcisniety{filter:brightness(1.35);transform:scale(.97)}
+.bij-sciaga{font-size:15px;font-weight:600;text-align:center;margin-top:10px}
+.bij-obstawianie{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.bij-obstaw{display:grid;justify-items:center;gap:6px;border:var(--k);background:var(--papier);color:var(--tusz);padding:12px;font-size:20px;min-height:120px;touch-action:manipulation}
+.bij-obstaw .stworek{height:72px;aspect-ratio:9/10;pointer-events:none}
+.bij-obstaw[aria-pressed=true]{background:var(--akc);color:var(--na)}
+.bij-obstaw:disabled{opacity:.6}
+.bij-lista.tel{width:100%}
+/* Telefon poziomo: pad na całą szerokość, ściąga pod spodem */
+@media(orientation:landscape) and (max-height:500px){
+  .bij-drazek{width:min(38dvh,30vw);min-width:130px}
+  .bij-przycisk{min-height:56px}.bij-przycisk.blok{min-height:48px}
+  .bij-ja .stworek{height:34px}.bij-status{font-size:18px;margin:2px 0}
+  .bij-sciaga{font-size:13px;margin-top:4px}
+}
