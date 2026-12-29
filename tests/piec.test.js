@@ -125,3 +125,10 @@ test('pominięcie gracza nie liczy się jako rozegrana tura', () => {
   const r = gra(); assert.equal(r.tura, 1); P.pomin(r, baza, los, 1000);
   assert.equal(r.tura, 1); assert.equal(r.aktywny, 'b'); assert.equal(r.faza, 'gotowy');
 });
+
+test('nowa tura czyści głosy, partnera, pauzę i wynik poprzedniej', () => {
+  const r = gra(); r.faza = 'glos'; P.glosuj(r, 'b', false); P.glosuj(r, 'c', false); r.partner = 'c'; r.pauza = 1234; r.wynik = false; r.chooser = 'a';
+  P.tura(r, 'b', baza, los, 10, null);
+  assert.deepEqual(r.glosy, {}); assert.equal(r.partner, null); assert.equal(r.pauza, null); assert.equal(r.wynik, null); assert.equal(r.chooser, null);
+  r.faza = 'glos'; assert.ok(P.glosuj(r, 'a', true)); assert.equal(P.policz(r).nie, 0);
+});
