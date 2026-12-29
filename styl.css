@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .qr{background:#fff}.qr svg{display:block;width:100%;height:auto}.duzyqr{border:var(--k);width:100%;max-width:46vh}
 .podloga{grid-area:p;border-top:var(--k);background:var(--grunt);color:var(--papier);padding:0 clamp(16px,3vw,52px) 14px;min-height:118px}
 #ilu{font-size:clamp(18px,1.6vw,26px);font-weight:700;padding-top:38px}#ilu:empty{display:none}
-.gracze{display:flex;flex-wrap:wrap;gap:6px clamp(14px,1.8vw,34px)}.gracze li{position:relative;width:104px;text-align:center;line-height:1.2}.gracze .stworek{height:100px;margin-top:-26px;padding:0 6px}.gracze .im{display:block;font-size:17px;margin-top:4px}.gracze small{font-size:15px;font-weight:600}
+.gracze{display:flex;flex-wrap:wrap;gap:6px clamp(14px,1.8vw,34px)}.gracze li{position:relative;width:104px;text-align:center;line-height:1.2}.gracze .stworek{height:100px;margin-top:-26px;padding:0 6px}.gracze .im{display:block;font-size:17px;margin-top:4px}.gracze small{font-size:15px;font-weight:600}.gracze .ping,.ekipa .ping{display:block;font-size:13px;font-weight:700;opacity:.75;font-variant-numeric:tabular-nums;min-height:0}
 .x{position:absolute;right:0;top:-22px;width:30px;height:30px;background:var(--papier);color:var(--tusz);border:3px solid var(--tusz);font-weight:800;font-size:18px;line-height:1;opacity:0}.gracze li:hover .x,.x:focus-visible{opacity:1}@media(hover:none){.x{opacity:1}}
 .ustawienia{display:grid;gap:10px;width:100%;max-width:780px}
 .ust{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between;font-weight:700}
@@ -504,3 +504,24 @@ dialog{max-height:92dvh;overflow-y:auto}
 .ustawienia .mini{font-size:15px;line-height:1.3;opacity:.9;max-width:62em}
 @media(max-height:800px){.ust{padding-bottom:2px}.ustawienia{row-gap:3px}.ustawienia .mini{font-size:14px}}
 @media(max-height:700px){.ustawienia .mini{display:none}}
+
+/* przegląd ekranów: telefon i TV */
+/* telefon: krótkie ekrany oczekiwania i wyników są na środku, a nie przyklejone do góry */
+.telefon section:not(:has(input,textarea,canvas,.wybor,.plotno,.narzedzia,.pl-plansza,.telefon-rys,.start5,.kahoot)),
+.telefon section.etap:not(:has(input,textarea,canvas,.wybor,.plotno,.narzedzia,.pl-plansza,.telefon-rys,.start5,.kahoot)),
+.telefon section.glos:not(:has(.wybor)){justify-content:safe center}
+.telefon section:not(:has(input,textarea,canvas,.wybor,.plotno,.narzedzia,.pl-plansza,.telefon-rys,.start5,.kahoot)) h1{font-size:clamp(32px,10vw,48px)}
+.telefon section:not(:has(input,textarea,canvas,.wybor,.plotno,.narzedzia,.pl-plansza,.telefon-rys,.start5,.kahoot)) p{font-size:19px}
+/* Głuchy telefon: odtwarzanie łańcucha wypełnia ekran */
+.galeria{grid-template-columns:minmax(0,1fr) minmax(190px,25vw);align-items:center}
+.galeria .duza{justify-items:center}
+.galeria .rys.duzy{height:min(56vh,44vw)}
+.mini-etap{width:clamp(96px,10vw,170px)}
+.mini-etap small{font-size:clamp(13px,1.1vw,18px)}.mini-etap .napis{font-size:clamp(12px,1vw,17px)}
+/* Podłoga: pytanie nie spycha odpowiedzi poza ekran */
+.gra .pl-pyt h1{font-size:clamp(20px,min(2.3vw,4.2vh),34px);line-height:1.1}
+/* linki pod grą: jedna wielkość */
+.gra .dol .link{font-size:clamp(15px,1.15vw,20px)}
+.zep-ja small{display:none}
+.pl-plansza{grid-template-columns:repeat(4,minmax(0,1fr))}.pl-pole{min-width:0;aspect-ratio:auto}
+.kol-probka b{overflow-wrap:normal;font-size:clamp(17px,1.6vw,28px)}

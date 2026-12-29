@@ -141,7 +141,7 @@
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(zostalo), W.SZER / 2, W.WYS / 2);
       ctx.fillStyle = '#fffdf5'; ctx.font = '700 34px Onest, sans-serif';
-      ctx.fillText('Znajdź swojego węża. Trzymaj lewo albo prawo, żeby skręcać.', W.SZER / 2, W.WYS - 52);
+      ctx.fillText('Znajdź swojego węża. Trzymaj lewo lub prawo.', W.SZER / 2, W.WYS - 52);
     }
   }
 
