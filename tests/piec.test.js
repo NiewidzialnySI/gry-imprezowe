@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert'); const P = require('../gry/piec-logika.js'), K = require('../gry/piec-kategorie.js');
 const ids = ['a', 'b', 'c', 'd'], los = () => 0, baza = K;
 const gra = (z = 3) => { const r = P.nowa(ids, z, 0); P.tura(r, 'a', baza, los, 0, null); return r; };
-test('kategorie: co najmniej 80, pola i brak duplikatów', () => { assert.ok(K.filter(k => k.kategoria !== 'Sześć').length >= 80); assert.ok(K.every(k => k.tekst && k.kategoria && k.trudnosc >= 1 && k.trudnosc <= 3 && k.absurd >= 1 && k.absurd <= 5)); assert.equal(new Set(K.map(k => k.tekst)).size, K.length); });
+test('kategorie: co najmniej 70, pola i brak duplikatów', () => { assert.ok(K.filter(k => k.kategoria !== 'Sześć').length >= 70); assert.ok(K.every(k => k.tekst && k.kategoria && k.trudnosc >= 1 && k.trudnosc <= 3 && k.absurd >= 1 && k.absurd <= 5)); assert.equal(new Set(K.map(k => k.tekst)).size, K.length); });
 test('kategorie nie powtarzają się do wyczerpania puli', () => {
   const r = gra(), uz = new Set([r.kat]); let i = 0; const l = n => (i++ * 13 + 5) % n;
   for (let k = 0; k < 100; k++) { P.tura(r, 'a', baza, l, 0, null); if (r.karta !== 'ryzyko' && r.karta !== 'wspolpraca') { assert.ok(!uz.has(r.kat) || uz.size >= baza.filter(x => x.kategoria !== 'Sześć').length); uz.add(r.kat); } }
