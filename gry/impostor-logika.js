@@ -1,5 +1,5 @@
 // Zasady Impostora bez sieci i ekranu, żeby dało się je testować.
-const MAX_POMIN = 3, DALEJ = 'dalej', PISZ_SEK = 45, STRZAL_SEK = 30;
+const MAX_POMIN = 3, DALEJ = 'dalej', PISZ_SEK = 45, STRZAL_SEK = 30, DECYZJA_SEK = 20, ZA_GLOSEM = 'glos', ZA_KOLEJKA = 'kolejka';
 const maxImp = n => Math.max(1, Math.floor((n - 1) / 2));
 const baza = gra => { const b = gra.wlasne?.length ? { ...HASLA, 'Własne': gra.wlasne } : HASLA, w = Object.entries(b).filter(([k]) => !gra.bez?.includes(k)); return w.length ? w : Object.entries(HASLA); };
 // Własne hasła: jedno w linii, „hasło | podpowiedź” (podpowiedź nieobowiązkowa).
@@ -29,11 +29,33 @@ const terminStrzal = r => r.strzalOd ? r.strzalOd + STRZAL_SEK * 1000 : 0;
 function uplynal(gra, teraz = Date.now()) {
   const r = gra.runda; if (!r) return false;
   if (r.faza === 'pisz') { if (!r.piszOd) { r.piszOd = teraz; return true; } if (teraz >= terminPisz(r)) { dyskusja(r, gra.sek, teraz); return true; } }
+  if (r.faza === 'decyzja') { if (!r.decyzjaOd) { r.decyzjaOd = teraz; return true; } if (teraz >= terminDecyzji(r)) { zamknijDecyzje(gra, teraz); return true; } }
   if (r.faza === 'strzal') { if (!r.strzalOd) { r.strzalOd = teraz; return true; } if (teraz >= terminStrzal(r)) { poWyrzuceniu(gra, gra.gracze[r.wyrzucony]?.imie || '?', teraz); return true; } }
   return false;
 }
 const glosowanie = r => { if (r.faza === 'gadka') { r.faza = 'glos'; r.glosy = {}; } };
 const moznaDalej = r => r.pominiete < MAX_POMIN;
+// Po dyskusji każdy żywy gracz wybiera na telefonie: głosujemy albo jeszcze jedna kolejka na to samo hasło.
+// Gdy limit kolejek (MAX_POMIN) jest wyczerpany, wyboru nie ma i od razu jest głosowanie.
+function doDecyzji(r, teraz = Date.now()) {
+  if (r.faza !== 'gadka') return;
+  if (!moznaDalej(r)) return glosowanie(r);
+  r.faza = 'decyzja'; r.decyzje = {}; r.decyzjaOd = teraz;
+}
+function decyduj(r, kto, co) {
+  if (r.faza !== 'decyzja' || !zywi(r).includes(kto) || ![ZA_GLOSEM, ZA_KOLEJKA].includes(co)) return false;
+  r.decyzje[kto] = co; return true;
+}
+const terminDecyzji = r => r.decyzjaOd ? r.decyzjaOd + DECYZJA_SEK * 1000 : 0;
+// Większość decyduje, remis to jeszcze jedna kolejka. Bez żadnego wyboru (upływ czasu) idziemy do głosowania.
+// `wymus` ('glos' albo 'kolejka') to decyzja hosta, która przesądza.
+function zamknijDecyzje(gra, teraz = Date.now(), wymus = null) {
+  const r = gra.runda; if (!r || r.faza !== 'decyzja') return;
+  const z = zywi(r), za = z.filter(i => r.decyzje[i] === ZA_GLOSEM).length, kol = z.filter(i => r.decyzje[i] === ZA_KOLEJKA).length;
+  const kolejkaTak = wymus ? wymus === ZA_KOLEJKA : kol > 0 && kol >= za;
+  if (kolejkaTak && moznaDalej(r)) { r.pominiete++; return kolejka(r, 'Ekipa chce jeszcze jedną kolejkę na to samo hasło.', teraz); }
+  r.faza = 'glos'; r.glosy = {};
+}
 function glosuj(r, kto, na) {
   if (r.faza !== 'glos' || kto === na || !zywi(r).includes(kto) || !(na === DALEJ ? moznaDalej(r) : zywi(r).includes(na))) return false;
   r.glosy[kto] = na; return true;
@@ -86,6 +108,7 @@ function widok(gra, id) {
   if (r.faza === 'pisz') { w.moje = r.slowa[r.kol - 1][id] || null; w.zostalo = terminPisz(r) ? Math.max(0, Math.ceil((terminPisz(r) - Date.now()) / 1000)) : PISZ_SEK; }
   if (r.faza === 'gadka') w.zostalo = Math.max(0, Math.ceil((r.koniecCzasu - Date.now()) / 1000));
   if (r.faza === 'strzal') w.zostalo = terminStrzal(r) ? Math.max(0, Math.ceil((terminStrzal(r) - Date.now()) / 1000)) : STRZAL_SEK;
+  if (r.faza === 'decyzja') Object.assign(w, { moj: r.decyzje[id] || null, zostalo: terminDecyzji(r) ? Math.max(0, Math.ceil((terminDecyzji(r) - Date.now()) / 1000)) : DECYZJA_SEK, oddane: Object.keys(r.decyzje).length, uprawnieni: zywi(r).length });
   if (r.faza === 'glos') Object.assign(w, { moj: r.glosy[id] || null, dalej: moznaDalej(r), kto: zywi(r).filter(i => i !== id).map(i => [i, im(i), gra.gracze[i]?.postac]) });
   if (r.faza === 'strzal') { w.kto = im(r.wyrzucony); if (id === r.wyrzucony) w.opcje = r.opcje; }
   if (r.faza === 'koniec') Object.assign(w, { haslo: r.haslo, kat: r.kat, kto: r.imp.map(im).join(', '), ilu: r.imp.length, wynik: r.wynik, wygrana: imp === (r.wynik !== 'zlapany') });

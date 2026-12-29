@@ -20,7 +20,7 @@ function impostor() {
     los: () => 0, tasuj: t => [...t], norm: s => String(s).trim().toLowerCase(),
     Math: Object.assign(Object.create(Math), { random: () => 0.9 }) };
   vm.createContext(ctx);
-  const L = vm.runInContext(kod('gry/impostor-logika.js') + '\n;({ nowaRunda, dyskusja, glosowanie, zamknijGlosy, poWyrzuceniu, widok, uplynal, terminPisz, terminStrzal, PISZ_SEK, STRZAL_SEK })', ctx);
+  const L = vm.runInContext(kod('gry/impostor-logika.js') + '\n;({ nowaRunda, dyskusja, glosowanie, doDecyzji, decyduj, zamknijDecyzje, zamknijGlosy, poWyrzuceniu, widok, uplynal, terminPisz, terminStrzal, PISZ_SEK, STRZAL_SEK })', ctx);
   vm.runInContext(kod('gry/impostor.js'), ctx);
   return { L, G: ctx.GRY.impostor };
 }
@@ -115,4 +115,39 @@ test('pixel: ekran nie pokazuje prób ani ich treści, „Zalicz” zostaje raz 
   assert.equal(G.pokazProby, undefined);
   const zalicz = przyciski(ekran, 'Zalicz: Ala'); assert.equal(zalicz.length, 1);
   zalicz[0].attrs.onclick(); assert.ok(r.wyn.a); assert.equal(r.wyn.a.t, 4000);
+});
+
+// Decyzja po dyskusji: głosujemy czy jeszcze jedna kolejka na to samo hasło.
+function doDecyzji(L, G) { const S = graImp(L), r = S.runda; for (const id of ids) G.odbierz(S, id, { typ: 'slowo', kol: 1, slowo: 'x' + id }); assert.equal(r.faza, 'gadka'); L.doDecyzji(r, 5000); return { S, r }; }
+test('impostor: po dyskusji jest wybór, większość za głosowaniem otwiera głosowanie', () => {
+  const { L, G } = impostor(), { S, r } = doDecyzji(L, G); assert.equal(r.faza, 'decyzja');
+  assert.ok(G.odbierz(S, 'a', { typ: 'decyzja', kol: 1, co: 'glos' })); assert.ok(G.odbierz(S, 'b', { typ: 'decyzja', kol: 1, co: 'glos' }));
+  assert.ok(G.odbierz(S, 'c', { typ: 'decyzja', kol: 1, co: 'kolejka' })); assert.equal(r.faza, 'decyzja');
+  assert.equal(L.widok(S, 'a').moj, 'glos'); assert.equal(L.widok(S, 'd').oddane, 3);
+  G.odbierz(S, 'd', { typ: 'decyzja', kol: 1, co: 'glos' }); assert.equal(r.faza, 'glos'); assert.equal(r.kol, 1);
+});
+test('impostor: większość za kolejką i remis dają nową kolejkę z tym samym hasłem', () => {
+  const { L, G } = impostor(); let { S, r } = doDecyzji(L, G);
+  for (const id of ['a', 'b', 'c']) G.odbierz(S, id, { typ: 'decyzja', kol: 1, co: 'kolejka' }); G.odbierz(S, 'd', { typ: 'decyzja', kol: 1, co: 'glos' });
+  assert.equal(r.faza, 'pisz'); assert.equal(r.kol, 2); assert.equal(r.haslo, 'kot'); assert.equal(r.pominiete, 1);
+  ({ S, r } = doDecyzji(L, G));
+  for (const id of ['a', 'b']) G.odbierz(S, id, { typ: 'decyzja', kol: 1, co: 'glos' }); for (const id of ['c', 'd']) G.odbierz(S, id, { typ: 'decyzja', kol: 1, co: 'kolejka' });
+  assert.equal(r.faza, 'pisz'); assert.equal(r.kol, 2); // remis = jeszcze kolejka
+});
+test('impostor: host przesądza, czas bez wyborów prowadzi do głosowania, limit kolejek omija decyzję', () => {
+  const { L, G } = impostor(); let { S, r } = doDecyzji(L, G);
+  G.odbierz(S, 'a', { typ: 'decyzja', kol: 1, co: 'glos' }); L.zamknijDecyzje(S, 6000, 'kolejka'); assert.equal(r.faza, 'pisz');
+  ({ S, r } = doDecyzji(L, G)); assert.equal(L.uplynal(S, 5000 + 19000), false); assert.ok(L.uplynal(S, 5000 + 20000)); assert.equal(r.faza, 'glos');
+  ({ S, r } = doDecyzji(L, G)); L.zamknijDecyzje(S, 6000, 'glos'); assert.equal(r.faza, 'glos');
+  const S2 = graImp(L), r2 = S2.runda; for (const id of ids) G.odbierz(S2, id, { typ: 'slowo', kol: 1, slowo: 'y' + id }); r2.pominiete = 3; L.doDecyzji(r2, 1); assert.equal(r2.faza, 'glos');
+  const S3 = graImp(L), r3 = S3.runda; for (const id of ids) G.odbierz(S3, id, { typ: 'slowo', kol: 1, slowo: 'z' + id }); L.doDecyzji(r3, 1);
+  assert.equal(G.odbierz(S3, 'a', { typ: 'decyzja', kol: 1, co: 'zle' }), false); assert.equal(G.odbierz(S3, 'a', { typ: 'glos', kol: 1, na: 'b' }), false);
+});
+test('impostor: bot wybiera w fazie decyzji, ekran i telefon mają przyciski wyboru', () => {
+  const { L, G } = impostor(), { S, r } = doDecyzji(L, G);
+  const m = G.bot(S, 'b'); assert.equal(m.typ, 'decyzja'); assert.ok(['glos', 'kolejka'].includes(m.co));
+  const ek = G.ekran(S, api()); assert.ok(przyciski(ek, 'Host: głosujemy').length && przyciski(ek, 'Host: jeszcze kolejka').length);
+  const tel = G.telefon(L.widok(S, 'b'), { odpowiedzi: (lista) => el('div', {}, lista.map(([i, n]) => el('button', {}, n))), pewnie() {}, koniecCzasu: 0, szkic: '' });
+  assert.ok(przyciski(tel, 'Głosujemy').length && przyciski(tel, 'Jeszcze jedna kolejka').length);
+  przyciski(ek, 'Host: jeszcze kolejka')[0].attrs.onclick(); assert.equal(r.faza, 'pisz');
 });
