@@ -8,9 +8,14 @@ const PIEC = (() => {
   };
   const T = { zwykla: 5, dluga: 10 }, GLOSOWANIE = 15000, SPOR = 30000;
   // Faza czytania polecenia przed odliczaniem: czas na przeczytanie zależy od długości tekstu (3–6 s),
-  // a przy czytaniu na głos obowiązuje twardy limit, żeby gra nie wisiała, gdy mowa nie zgłosi końca.
+  // a przy odtwarzaniu nagrania obowiązuje twardy limit, żeby gra nie wisiała, gdy nagranie nie zgłosi końca.
   const LIMIT_CZYTANIA = 12000;
   const czasCzytania = tekst => Math.min(6000, Math.max(3000, 1800 + String(tekst || '').length * 70));
+  // Nagranie polecenia (tylko duży ekran): zwykłe kategorie (0–72) mają jeden plik, a karty „Sześć”
+  // (73–80) osobny dla współpracy i ryzyka, bo nagranie zaczyna się od nazwy karty. Pliki to base64 MP3.
+  // Po zmianie puli wygeneruj nagrania od nowa (gry/piec-glos/generuj.py) i zaktualizuj PIERWSZA_SZESC.
+  const PIERWSZA_SZESC = 73;
+  const plikNagrania = (kat, karta) => `gry/piec-glos/${String(kat).padStart(3, '0')}${kat >= PIERWSZA_SZESC && (karta === 'wspolpraca' || karta === 'ryzyko') ? '-' + karta : ''}.mp3.b64`;
   const nowa = (ids, zycia, teraz, karty = true) => ({ gracze: ids, n: ids.length, zycia: Object.fromEntries(ids.map(i => [i, zycia])), odpadl: [], aktywny: ids[0], kat: null, faza: 'gotowy', start: teraz, koniecCzasu: 0, T: 5, glosy: {}, karta: null, karty: karty !== false, partner: null, tura: 0, uzyteKat: [], pauza: null, chooser: null, wynik: null, miejsca: [], czytanie: null, czytanieNr: 0, grupy: [] });
   const zywi = r => r.gracze.filter(i => r.zycia[i] > 0);
   const nastepnyPo = (r, id) => { const z = zywi(r); if (!z.length) return null; for (let k = 1; k <= r.n; k++) { const c = r.gracze[(r.gracze.indexOf(id) + k) % r.n]; if (r.zycia[c] > 0) return c; } return z[0]; };
@@ -31,16 +36,22 @@ const PIEC = (() => {
     if (r.karta === 'wspolpraca') r.partner = cel_; else r.aktywny = cel_; r.faza = 'gotowy'; return true;
   }
   const mow = (r, teraz) => { r.faza = 'mow'; r.start = teraz; r.koniecCzasu = teraz + r.T * 1000; r.pauza = null; r.czytanie = null; };
-  // Start fazy czytania (też „Czytaj jeszcze raz” i powtórka kategorii). mowa=true: czekamy na koniec
-  // syntezy mowy, ale nie dłużej niż LIMIT_CZYTANIA; mowa=false: cichy czas na przeczytanie 3–6 s.
-  // Zwraca numer czytania; tylko zakończenie z bieżącym numerem startuje odliczanie, więc spóźnione
-  // onend po timeoutcie albo po ponownym czytaniu nie ruszy czasu drugi raz.
+  // Start fazy czytania (też „Czytaj jeszcze raz” i powtórka kategorii). mowa=true: gra nagranie
+  // i czekamy na jego koniec, ale nie dłużej niż LIMIT_CZYTANIA; mowa=false: cichy czas na przeczytanie 3–6 s.
+  // Zwraca numer czytania; tylko zakończenie z bieżącym numerem startuje odliczanie, więc spóźniony
+  // koniec nagrania po timeoutcie albo po ponownym czytaniu nie ruszy czasu drugi raz.
   function rozpocznijCzytanie(r, teraz, tekst, mowa) {
     if (!['gotowy', 'czyta', 'mow'].includes(r.faza)) return null;
-    const nr = ++r.czytanieNr; // monotoniczny przez całą rundę: spóźnione onend z poprzedniej tury nie ruszy czasu
+    const nr = ++r.czytanieNr; // monotoniczny przez całą rundę: spóźniony koniec nagrania z poprzedniej tury nie ruszy czasu
     r.faza = 'czyta'; r.pauza = null;
     r.czytanie = { nr, od: teraz, mowa: !!mowa, do: teraz + (mowa ? LIMIT_CZYTANIA : czasCzytania(tekst)) };
     return nr;
+  }
+  // Błąd nagrania (brak pliku, dekodowanie, zablokowane odtwarzanie): bieżące czytanie przechodzi
+  // na cichy czas na przeczytanie 3–6 s liczony od błędu. Spóźniony błąd poprzedniego czytania nic nie robi.
+  function cicheCzytaniePoBledzie(r, teraz, tekst, nr) {
+    if (r.faza !== 'czyta' || !r.czytanie || r.czytanie.nr !== nr || !r.czytanie.mowa) return false;
+    r.czytanie.mowa = false; r.czytanie.do = teraz + czasCzytania(tekst); return true;
   }
   const koniecCzytania = (r, teraz) => r.faza === 'czyta' && r.czytanie != null && teraz >= r.czytanie.do;
   function zakonczCzytanie(r, teraz, nr) {
@@ -81,6 +92,6 @@ const PIEC = (() => {
   const PKT = [10, 6, 4, 3, 2, 1];
   // Skład nowej rundy: bez rozłączonych „duchów”, o ile zostaje co najmniej min połączonych.
   const sklad = (ids, zywy, min) => { const pol = ids.filter(zywy); return pol.length >= min ? pol : ids; };
-  return { OPISY, T, GLOSOWANIE, SPOR, PKT, LIMIT_CZYTANIA, czasCzytania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
+  return { OPISY, PIERWSZA_SZESC, T, GLOSOWANIE, SPOR, PKT, LIMIT_CZYTANIA, czasCzytania, plikNagrania, nowa, zywi, nastepnyPo, kartaLosowa, tura, cel, mow, rozpocznijCzytanie, cicheCzytaniePoBledzie, koniecCzytania, zakonczCzytanie, glosujacy, glosuj, policz, werdykt, strata, rozstrzygnij, mozliwi, wybierz, zabierz, pomin, punkty, miejsce, sklad };
 })();
 if (typeof module !== 'undefined') module.exports = PIEC;

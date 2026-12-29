@@ -39,23 +39,23 @@ test('czytanie: czas na przeczytanie zależy od długości tekstu, granice 3–6
   assert.equal(P.czasCzytania('x'.repeat(500)), 6000);
   assert.ok(P.czasCzytania('Wymień 3 miasta w Polsce') < P.czasCzytania('Wymień 3 rzeczy, które kojarzą się z wakacjami nad morzem'));
 });
-test('czytanie: odliczanie rusza dopiero po końcu mowy, bez podwójnego startu', () => {
+test('czytanie: odliczanie rusza dopiero po końcu nagrania, bez podwójnego startu', () => {
   const r = gra(); const nr = P.rozpocznijCzytanie(r, 1000, baza[r.kat].tekst, true);
   assert.equal(r.faza, 'czyta'); assert.equal(r.czytanie.do, 1000 + P.LIMIT_CZYTANIA); assert.ok(!P.koniecCzytania(r, 5000));
   assert.ok(P.zakonczCzytanie(r, 5000, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, 5000 + 5000);
-  assert.ok(!P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.koniecCzasu, 10000); // spóźnione onend nic nie robi
+  assert.ok(!P.zakonczCzytanie(r, 6000, nr)); assert.equal(r.koniecCzasu, 10000); // spóźniony koniec nagrania nic nie robi
 });
-test('czytanie: brak onend kończy się timeoutem, gra się nie zawiesza', () => {
+test('czytanie: brak końca nagrania kończy się timeoutem, gra się nie zawiesza', () => {
   const r = gra(); const nr = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
   assert.ok(!P.koniecCzytania(r, P.LIMIT_CZYTANIA - 1)); assert.ok(P.koniecCzytania(r, P.LIMIT_CZYTANIA));
   assert.ok(P.zakonczCzytanie(r, P.LIMIT_CZYTANIA, nr)); assert.equal(r.faza, 'mow');
 });
-test('czytanie wyłączone albo bez głosu: cichy czas na przeczytanie, potem 5 s', () => {
+test('czytanie wyłączone: cichy czas na przeczytanie, potem 5 s', () => {
   const r = gra(), tekst = baza[r.kat].tekst; const nr = P.rozpocznijCzytanie(r, 2000, tekst, false);
   assert.equal(r.czytanie.do, 2000 + P.czasCzytania(tekst)); assert.ok(!P.koniecCzytania(r, r.czytanie.do - 1));
   assert.ok(P.zakonczCzytanie(r, r.czytanie.do, nr)); assert.equal(r.koniecCzasu, r.start + 5000);
 });
-test('czytanie: „Czytaj jeszcze raz” resetuje czas i unieważnia poprzednie onend', () => {
+test('czytanie: „Czytaj jeszcze raz” resetuje czas i unieważnia poprzednie nagranie', () => {
   const r = gra(); const nr1 = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
   const nr2 = P.rozpocznijCzytanie(r, 4000, baza[r.kat].tekst, true);
   assert.ok(nr2 > nr1); assert.equal(r.czytanie.do, 4000 + P.LIMIT_CZYTANIA);
@@ -70,7 +70,7 @@ test('czytanie: karta specjalna ma 10 s dopiero po przeczytaniu polecenia', () =
   const nr2 = P.rozpocznijCzytanie(r2, 0, baza[r2.kat].tekst, false);
   assert.ok(P.zakonczCzytanie(r2, 3000, nr2)); assert.equal(r2.koniecCzasu, 3000 + 10000);
 });
-test('czytanie: numer rośnie przez całą rundę, spóźnione onend z poprzedniej tury nie rusza czasu', () => {
+test('czytanie: numer rośnie przez całą rundę, spóźniony koniec nagrania z poprzedniej tury nie rusza czasu', () => {
   const r = gra(); const nr1 = P.rozpocznijCzytanie(r, 0, baza[r.kat].tekst, true);
   P.pomin(r, baza, los, 1000); const nr2 = P.rozpocznijCzytanie(r, 2000, baza[r.kat].tekst, true);
   assert.ok(nr2 > nr1); assert.ok(!P.zakonczCzytanie(r, 3000, nr1)); assert.equal(r.faza, 'czyta');
@@ -131,4 +131,68 @@ test('nowa tura czyści głosy, partnera, pauzę i wynik poprzedniej', () => {
   P.tura(r, 'b', baza, los, 10, null);
   assert.deepEqual(r.glosy, {}); assert.equal(r.partner, null); assert.equal(r.pauza, null); assert.equal(r.wynik, null); assert.equal(r.chooser, null);
   r.faza = 'glos'; assert.ok(P.glosuj(r, 'a', true)); assert.equal(P.policz(r).nie, 0);
+});
+
+test('nagranie: zwykła kategoria ma jeden plik, numer trzycyfrowy', () => {
+  assert.equal(P.plikNagrania(0, null), 'gry/piec-glos/000.mp3.b64');
+  assert.equal(P.plikNagrania(5, null), 'gry/piec-glos/005.mp3.b64');
+  assert.equal(P.plikNagrania(72, null), 'gry/piec-glos/072.mp3.b64');
+});
+test('nagranie: „Sześć” ma osobny plik dla współpracy i ryzyka', () => {
+  const pierwsza = K.findIndex(k => k.kategoria === 'Sześć'), ostatnia = K.length - 1;
+  assert.equal(pierwsza, P.PIERWSZA_SZESC); // indeks w logice musi zgadzać się z pulą
+  assert.equal(P.plikNagrania(pierwsza, 'wspolpraca'), 'gry/piec-glos/073-wspolpraca.mp3.b64');
+  assert.equal(P.plikNagrania(pierwsza, 'ryzyko'), 'gry/piec-glos/073-ryzyko.mp3.b64');
+  assert.equal(P.plikNagrania(ostatnia, 'wspolpraca'), 'gry/piec-glos/080-wspolpraca.mp3.b64');
+  assert.equal(P.plikNagrania(ostatnia, 'ryzyko'), 'gry/piec-glos/080-ryzyko.mp3.b64');
+});
+test('nagranie: „Sześć” bez karty współpracy/ryzyka i zwykła kategoria z inną kartą mają zwykły plik', () => {
+  assert.equal(P.plikNagrania(76, null), 'gry/piec-glos/076.mp3.b64');
+  assert.equal(P.plikNagrania(76, undefined), 'gry/piec-glos/076.mp3.b64');
+  assert.equal(P.plikNagrania(10, 'zamiana'), 'gry/piec-glos/010.mp3.b64');
+  assert.equal(P.plikNagrania(10, 'kradziez'), 'gry/piec-glos/010.mp3.b64');
+  assert.equal(P.plikNagrania(10, 'wspolpraca'), 'gry/piec-glos/010.mp3.b64'); // współpraca zawsze losuje „Sześć”, tu tylko kontrakt ścieżki
+});
+test('nagranie: błąd przechodzi na cichy czas 3–6 s liczony od błędu, potem odliczanie', () => {
+  const r = gra(), tekst = baza[r.kat].tekst; const nr = P.rozpocznijCzytanie(r, 1000, tekst, true);
+  assert.equal(r.czytanie.mowa, true); assert.equal(r.czytanie.do, 1000 + P.LIMIT_CZYTANIA);
+  assert.ok(P.cicheCzytaniePoBledzie(r, 2500, tekst, nr));
+  assert.equal(r.czytanie.mowa, false); assert.equal(r.czytanie.do, 2500 + P.czasCzytania(tekst));
+  assert.ok(r.czytanie.do - 2500 >= 3000 && r.czytanie.do - 2500 <= 6000);
+  assert.ok(!P.koniecCzytania(r, r.czytanie.do - 1)); assert.ok(P.koniecCzytania(r, r.czytanie.do));
+  assert.ok(P.zakonczCzytanie(r, r.czytanie.do, nr)); assert.equal(r.faza, 'mow'); assert.equal(r.koniecCzasu, r.start + 5000);
+});
+test('nagranie: cichy czas po błędzie trzyma granice 3 i 6 s', () => {
+  let r = gra(); let nr = P.rozpocznijCzytanie(r, 0, 'x', true);
+  assert.ok(P.cicheCzytaniePoBledzie(r, 1000, 'x', nr)); assert.equal(r.czytanie.do, 1000 + 3000);
+  r = gra(); nr = P.rozpocznijCzytanie(r, 0, 'x'.repeat(500), true);
+  assert.ok(P.cicheCzytaniePoBledzie(r, 1000, 'x'.repeat(500), nr)); assert.equal(r.czytanie.do, 1000 + 6000);
+});
+test('nagranie: spóźniony błąd poprzedniego czytania nie rusza bieżącego, drugi błąd nie przedłuża', () => {
+  const r = gra(), tekst = baza[r.kat].tekst;
+  const nr1 = P.rozpocznijCzytanie(r, 0, tekst, true);
+  const nr2 = P.rozpocznijCzytanie(r, 4000, tekst, true); // „Czytaj jeszcze raz”
+  assert.ok(!P.cicheCzytaniePoBledzie(r, 5000, tekst, nr1));
+  assert.equal(r.czytanie.mowa, true); assert.equal(r.czytanie.do, 4000 + P.LIMIT_CZYTANIA);
+  assert.ok(P.cicheCzytaniePoBledzie(r, 5000, tekst, nr2));
+  const do_ = r.czytanie.do;
+  assert.ok(!P.cicheCzytaniePoBledzie(r, 6000, tekst, nr2)); assert.equal(r.czytanie.do, do_);
+  assert.ok(P.zakonczCzytanie(r, do_, nr2)); assert.ok(!P.cicheCzytaniePoBledzie(r, do_ + 1, tekst, nr2)); // już faza mow
+});
+test('nagrania: komplet plików .mp3.b64 dla całej puli dekoduje się do MP3, bez przestarzałych', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  // Oczekiwany komplet wyprowadzony z puli: zwykła kategoria = 1 plik, „Sześć” = 2 warianty z prefiksem.
+  const sciezki = K.flatMap((k, i) => k.kategoria === 'Sześć'
+    ? [P.plikNagrania(i, 'wspolpraca'), P.plikNagrania(i, 'ryzyko')]
+    : [P.plikNagrania(i, null)]);
+  const zwykle = K.filter(k => k.kategoria !== 'Sześć').length, szesc = K.length - zwykle;
+  assert.equal(zwykle, 73); assert.equal(szesc, 8);
+  assert.equal(sciezki.length, zwykle + 2 * szesc); assert.equal(new Set(sciezki).size, sciezki.length);
+  const naDysku = fs.readdirSync(path.join(__dirname, '..', 'gry/piec-glos')).filter(f => f.endsWith('.mp3.b64')).map(f => 'gry/piec-glos/' + f).sort();
+  assert.deepEqual(naDysku, [...sciezki].sort()); // żaden brakujący ani przestarzały plik po zmianie puli
+  for (const s of sciezki) {
+    const b = Buffer.from(fs.readFileSync(path.join(__dirname, '..', s), 'utf8'), 'base64');
+    assert.ok(b.length > 10000, s);
+    assert.ok(b.subarray(0, 3).toString() === 'ID3' || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0), s);
+  }
 });
