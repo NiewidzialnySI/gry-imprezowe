@@ -636,7 +636,7 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .bij-ja .im{font-size:22px}.bij-ja .bij-pkt{margin-left:auto}
 .bij-status{font:400 22px/1.1 Dela;text-align:center;margin:6px 0}
 .bij-ster{display:flex;gap:14px;align-items:stretch;justify-content:space-between}
-.bij-drazek{position:relative;flex:none;width:min(40vw,36dvh);min-width:140px;aspect-ratio:1;border:var(--k);border-radius:50%;background:var(--papier);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bij-drazek{align-self:center;position:relative;flex:none;width:min(40vw,36dvh);min-width:140px;aspect-ratio:1;border:var(--k);border-radius:50%;background:var(--papier);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .bij-drazek::before{content:"";position:absolute;inset:15%;border:3px dashed var(--tusz);border-radius:50%;opacity:.4}
 .bij-galka{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;border:var(--k);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
 .bij-przyciski{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-width:0}
