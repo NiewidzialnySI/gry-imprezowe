@@ -111,7 +111,7 @@ function widok(gra, id) {
   if (r.faza === 'gadka') w.zostalo = Math.max(0, Math.ceil((r.koniecCzasu - Date.now()) / 1000));
   if (r.faza === 'strzal') w.zostalo = terminStrzal(r) ? Math.max(0, Math.ceil((terminStrzal(r) - Date.now()) / 1000)) : STRZAL_SEK;
   if (r.faza === 'decyzja') Object.assign(w, { moj: r.decyzje[id] || null, zostalo: terminDecyzji(r) ? Math.max(0, Math.ceil((terminDecyzji(r) - Date.now()) / 1000)) : DECYZJA_SEK, oddane: Object.keys(r.decyzje).length, uprawnieni: zywi(r).length });
-  if (r.faza === 'glos') Object.assign(w, { moj: r.glosy[id] || null, dalej: moznaDalej(r), kto: zywi(r).filter(i => i !== id).map(i => [i, im(i), gra.gracze[i]?.postac]) });
+  if (r.faza === 'glos') Object.assign(w, { moj: r.glosy[id] || null, zostalo: terminGlosu(r) ? Math.max(0, Math.ceil((terminGlosu(r) - Date.now()) / 1000)) : GLOS_SEK, dalej: moznaDalej(r), kto: zywi(r).filter(i => i !== id).map(i => [i, im(i), gra.gracze[i]?.postac]) });
   if (r.faza === 'strzal') { w.kto = im(r.wyrzucony); if (id === r.wyrzucony) w.opcje = r.opcje; }
   if (r.faza === 'koniec') Object.assign(w, { haslo: r.haslo, kat: r.kat, kto: r.imp.map(im).join(', '), ilu: r.imp.length, wynik: r.wynik, wygrana: imp === (r.wynik !== 'zlapany') });
   return w;

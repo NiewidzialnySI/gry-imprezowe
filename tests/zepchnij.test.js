@@ -323,3 +323,12 @@ test('domyślnie do 2 wygranych, a przy 6+ graczach arena kurczy się szybciej',
   for (const r of [a, b]) { Z.krok(r, Z.START_MS, 16); Z.krok(r, Z.START_MS + 16, 1000 / 1000); r.czas = 0; Z.krok(r, Z.START_MS + 100, 0.1); }
   assert.ok(b.czas > a.czas * 1.4);
 });
+
+test('cel gry: domyślnie 2 wygrane, host może ustawić 3', () => {
+  assert.equal(Z.CEL, 2);
+  assert.equal(Z.nowa(['a', 'b', 'c'], 0, () => 0).cel, 2);
+  const r = Z.nowa(['a', 'b', 'c'], 0, () => 0, 3);
+  assert.equal(r.cel, 3);
+  r.faza = 'wynik'; r.wygrane.a = 2;
+  assert.equal(Z.nastepna(r, 0, () => 0), 'gra'); // przy celu 3 dwie wygrane to jeszcze nie koniec
+});

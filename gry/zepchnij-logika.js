@@ -33,11 +33,11 @@ const ZEPCHNIJ = (() => {
     return r;
   }
 
-  function nowa(ids, teraz, los = Math.random) {
+  function nowa(ids, teraz, los = Math.random, cel = CEL) {
     const gracze = ids.slice(0, 8);
     const r = {
       gracze, kol: 0, faza: 'start',
-      wygrane: {}, pkt: {}, historia: [],
+      wygrane: {}, pkt: {}, historia: [], cel: cel === 3 ? 3 : 2,
       zwyciezca: null, remis: false, czas: 0, doStartu: teraz + START_MS, wynikOd: 0,
       postacie: {}, zdarzenia: [],
     };
@@ -163,7 +163,7 @@ const ZEPCHNIJ = (() => {
 
   function nastepna(r, teraz, los = Math.random) {
     if (r.faza !== 'wynik') return null;
-    if (r.gracze.some(id => r.wygrane[id] >= CEL)) { r.faza = 'koniec'; return 'koniec'; }
+    if (r.gracze.some(id => r.wygrane[id] >= (r.cel || CEL))) { r.faza = 'koniec'; return 'koniec'; }
     r.kol++;
     rozstaw(r, teraz, los);
     return 'gra';

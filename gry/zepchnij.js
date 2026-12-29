@@ -12,7 +12,8 @@
   // Stan modułu telefonu: przerysowanie widoku zeruje wychylony drążek poprzedniego widoku.
   let telGen = 0, telDrazek = null, telWibracja = '';
 
-  const kropki = n => { const k = Math.max(0, Math.min(Z.CEL, n || 0)); return '●'.repeat(k) + '○'.repeat(Z.CEL - k); };
+  const kropki = (n, cel = Z.CEL) => { const k = Math.max(0, Math.min(cel, n || 0)); return '●'.repeat(k) + '○'.repeat(cel - k); };
+  const celRundy = r => r?.cel || Z.CEL;
   const imie = (S, id) => S.gracze[id]?.imie || '?';
   const kolor = (S, id) => ((S.gracze[id]?.kolor ?? 0) % 10 + 10) % 10;
   const pokazStat = () => { if (typeof window !== 'undefined') window.__zepchnijStat = stat; };
@@ -218,35 +219,35 @@
       const stan = !polaczony ? 'bez połączenia' : zyje ? 'na arenie' : 'wypadł';
       return el('li', { class: zyje ? '' : 'out' }, stworek(kolor(S, id), !polaczony && zyje ? 'spi' : zyje ? '' : 'out'),
         el('span', { class: 'zep-kto' }, el('b', { class: 'im' }, imie(S, id)), el('small', {}, stan)),
-        el('span', { class: 'zep-kropki', title: `Wygrane rundy: ${r.wygrane?.[id] || 0} z ${Z.CEL}` }, kropki(r.wygrane?.[id])),
+        el('span', { class: 'zep-kropki', title: `Wygrane rundy: ${r.wygrane?.[id] || 0} z ${celRundy(r)}` }, kropki(r.wygrane?.[id], celRundy(r))),
         zPkt ? el('span', { class: 'zep-pkt' }, (r.pkt?.[id] || 0) + ' pkt') : null);
     }));
   }
   const tabelaTel = v => el('ol', { class: 'zep-lista tel' }, (v.tabela || []).map(t =>
     el('li', { class: t.zyje ? '' : 'out' }, stworek(t.kolor, t.zyje ? '' : 'out'),
       el('span', { class: 'zep-kto' }, el('b', { class: 'im' }, t.imie), el('small', {}, t.zyje ? 'na arenie' : 'wypadł')),
-      el('span', { class: 'zep-kropki' }, kropki(t.wygrane)))));
+      el('span', { class: 'zep-kropki' }, kropki(t.wygrane, v.cel)))));
   const jaTel = v => el('div', { class: 'zep-ja' }, stworek(v.ja.kolor), el('b', { class: 'im' }, v.ja.imie),
-    el('span', { class: 'zep-kropki' }, kropki(v.mojeWygrane)), el('small', {}, `${v.mojeWygrane || 0}/${Z.CEL} wygranych`));
+    el('span', { class: 'zep-kropki' }, kropki(v.mojeWygrane, v.cel)), el('small', {}, `${v.mojeWygrane || 0}/${v.cel || Z.CEL} wygranych`));
 
   GRY.zepchnij = {
     nazwa: 'Zepchnij', opis: 'Zepchnij wszystkich z areny. Ostatni wygrywa rundę', min: MIN,
     jak: ['Wszyscy stoją na okrągłej arenie. Zepchnij innych za krawędź — kto wypadnie, odpada z rundy.',
       'Telefon trzymaj w pionie: drążek pod kciukiem porusza stworkiem, przycisk „Szarża” daje rozpęd i mocniej odpycha.',
       'Szarża po użyciu musi się naładować, a arena co jakiś czas się kurczy. Nie ma gdzie uciekać.',
-      'Wygrywa rundę ostatni na arenie. Pierwszy z 3 wygranymi rundami wygrywa grę.'],
+      'Wygrywa rundę ostatni na arenie. Pierwszy z 2 wygranymi rundami wygrywa grę (host może ustawić 3).'],
     rycina: () => [stworek(0), stworek(4), stworek(1)],
-    nowy: () => ({ nr: 0, runda: null }),
+    nowy: () => ({ nr: 0, runda: null, cel: 2 }),
     ustawienia(S, a) {
       A = a;
-      return [el('p', { class: 'mini' }, 'Arena się kurczy. Kto wypadnie, odpada. Na arenie jest miejsce dla 8, reszta kibicuje.'),
+      return [a.wybor(S, 'cel', 'Wygrane rundy do zwycięstwa', [[2, '2'], [3, '3']]), el('p', { class: 'mini' }, 'Arena się kurczy, przy 6+ graczach szybciej. Kto wypadnie, odpada. Na arenie jest miejsce dla 8, reszta kibicuje.'),
         el('p', { class: 'mini' }, `Telefon w pionie: drążek pod jednym kciukiem, „Szarża” pod drugim. Szarża leci tam, gdzie drążek, mocniej odpycha i ładuje się ${(Z.LADOWANIE / 1000).toLocaleString('pl')} s po użyciu.`),
-        el('p', { class: 'mini' }, `Punkty: +1 za eliminację, +3 za wygraną rundę. Gramy do ${Z.CEL} wygranych.`)];
+        el('p', { class: 'mini' }, `Punkty: +1 za eliminację, +3 za wygraną rundę. Gramy do ${S.cel || Z.CEL} wygranych.`)];
     },
     start(S, ids, a) {
       A = a || A; generacja++; ostatniKrok = 0; komunikat = null; wynikOdMod = 0; startOdKol = -1; migawkaKol = -1;
       stat.wiadomosci = 0; stat.klatki = 0; stat.fps = 0; fpsOd = 0; pokazStat();
-      S.nr++; S.runda = Z.nowa(ids.slice(0, 8), Date.now(), Math.random); migawka(S.runda);
+      S.nr++; S.runda = Z.nowa(ids.slice(0, 8), Date.now(), Math.random, S.cel); migawka(S.runda);
     },
     // Ruch i szarża nie rozsyłają widoków ani nie przerysowują TV: symulacja i tak biegnie na hoście.
     odbierz(S, id, m, a) {
@@ -264,21 +265,21 @@
       const r = S.runda; if (!r.gracze.includes(id)) return 'ogląda';
       if (r.faza === 'koniec') return '';
       if (!r.postacie?.[id]?.zyje && r.faza !== 'start') return 'wypadł';
-      const n = r.wygrane?.[id] || 0; return n ? `${n}/${Z.CEL} wygranych rund` : '';
+      const n = r.wygrane?.[id] || 0; return n ? `${n}/${celRundy(r)} wygranych rund` : '';
     },
     naglowek(S) {
       const r = S.runda; if (!r || r.faza === 'koniec') return null;
       const max = Math.max(0, ...r.gracze.map(id => r.wygrane?.[id] || 0));
       const liderzy = r.gracze.filter(id => max > 0 && (r.wygrane?.[id] || 0) === max);
-      const dopisek = liderzy.length === 1 ? ` · prowadzi ${imie(S, liderzy[0])} (${max}/${Z.CEL})`
-        : max > 0 ? ` · po ${max}/${Z.CEL} wygranych` : ` · pierwszy do ${Z.CEL} wygranych`;
+      const dopisek = liderzy.length === 1 ? ` · prowadzi ${imie(S, liderzy[0])} (${max}/${celRundy(r)})`
+        : max > 0 ? ` · po ${max}/${celRundy(r)} wygranych` : ` · pierwszy do ${celRundy(r)} wygranych`;
       return el('span', { class: 'bilans' }, 'Runda ', el('b', {}, r.kol + 1), dopisek);
     },
     widok(S, id) {
       const r = S.runda; if (!r) return { faza: 'lobby', nr: S.nr };
       if (!r.gracze.includes(id)) return { faza: 'czekaj', nr: S.nr };
       return { nr: S.nr, kol: r.kol, faza: r.faza, zyje: !!r.postacie?.[id]?.zyje,
-        mojeWygrane: r.wygrane?.[id] || 0, ladunek: Math.round(Z.ladunek(r, id, Date.now()) * 1000) / 1000, ladowanie: Z.LADOWANIE,
+        mojeWygrane: r.wygrane?.[id] || 0, cel: celRundy(r), ladunek: Math.round(Z.ladunek(r, id, Date.now()) * 1000) / 1000, ladowanie: Z.LADOWANIE,
         zwyciezca: r.zwyciezca ? imie(S, r.zwyciezca) : null, remis: !!r.remis,
         tabela: Z.ranking(r).map(i => ({ imie: imie(S, i), kolor: kolor(S, i), wygrane: r.wygrane?.[i] || 0, zyje: !!r.postacie?.[i]?.zyje })) };
     },
@@ -288,7 +289,7 @@
         odznakaKoniec(a, r);
         const zw = r.zwyciezca || Z.ranking(r)[0];
         return [el('div', { class: 'zep-zwyciezca' }, stworek(kolor(S, zw)), el('div', {}, el('h1', {}, `${imie(S, zw)} wygrywa grę!`),
-            el('p', { class: 'lead' }, `Król areny: pierwszy z ${Z.CEL} wygranymi rundami.`))),
+            el('p', { class: 'lead' }, `Król areny: pierwszy z ${celRundy(r)} wygranymi rundami.`))),
           listaTV(S, a, r, true),
           el('div', { class: 'dol' }, a.duzy('Jeszcze raz', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
       }

@@ -47,7 +47,7 @@ test('ping: wygładzanie i mediana próbek', () => {
 test('etykieta drogi przy graczu', () => {
   assert.equal(T.etykietaDrogi('bezposrednio', 12.4), '12 ms · bezpośrednio');
   assert.equal(T.etykietaDrogi('broker', 87.6), '88 ms · przez broker');
-  assert.equal(T.etykietaDrogi('laczy', null), 'łączę bezpośrednio…');
+  assert.equal(T.etykietaDrogi('laczy', null), 'połączony (broker)');
   assert.equal(T.etykietaDrogi('broker', null), '… · przez broker');
 });
 

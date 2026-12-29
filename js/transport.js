@@ -31,7 +31,7 @@ class WidzianeAkcje {
   }
 }
 const etykietaDrogi = (droga, ping) => droga === 'bezposrednio' ? `${ping == null ? '…' : Math.round(ping) + ' ms'} · bezpośrednio`
-  : droga === 'laczy' ? (ping == null ? 'łączę bezpośrednio…' : Math.round(ping) + ' ms · połączony (broker)') : `${ping == null ? '…' : Math.round(ping) + ' ms'} · przez broker`;
+  : droga === 'laczy' ? 'połączony (broker)' : `${ping == null ? '…' : Math.round(ping) + ' ms'} · przez broker`;
 
 const RTC_DOSTEPNE = typeof window !== 'undefined' && !window.__BEZ_RTC && typeof RTCPeerConnection !== 'undefined';
 // Darmowe publiczne STUN. window.__STUN pozwala podmienić listę (testy lokalne: pusta lista,
