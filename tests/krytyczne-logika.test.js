@@ -20,6 +20,8 @@ test('5 sekund: karty wyłączone nie pojawiają się przez wiele tur (wybór, p
 test('5 sekund: karty włączone nadal się losują', () => {
   const r = P.nowa(ids, 3, 0, true);
   P.tura(r, 'a', KAT, los0, 0); P.tura(r, 'b', KAT, los0, 0);
+  assert.equal(r.karta, null); // karty dopiero od 3. tury
+  P.tura(r, 'c', KAT, los0, 0);
   assert.ok(r.karta && P.OPISY[r.karta]);
 });
 
