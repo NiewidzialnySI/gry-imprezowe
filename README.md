@@ -9,6 +9,8 @@ Laptop lub telewizor pokazuje kod QR, telefony są kontrolerami. Łączycie się
 - **5 sekund**, **Teleturniej żyć**, **Podłoga**, **Zgodność par** (od 4): formaty z życiami, drużynami i parami.
 - **Odliczanie do północy** z fajerwerkami i **Tablica wieczoru** z nagrodami (w menu).
 
+Przy dołączaniu każdy wybiera na telefonie swoją postać: kształt stworka, kolor, oczy i dodatek. Wybór pamięta telefon, postać widać w lobby i w grach, a zmienić ją można w lobby przyciskiem „Zmień postać”.
+
 Po zerwaniu połączenia wystarczy zeskanować kod i wpisać tę samą nazwę. Z innego telefonu przejęcie gracza wymaga zgody hosta na dużym ekranie.
 
 ## Hasła

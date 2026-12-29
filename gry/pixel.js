@@ -60,7 +60,7 @@
       if (r.faza === 'wynik') return [el('div', { class: 'glowa' }, el('h1', {}, dane(r.obrazy[r.kol]).nazwa), lead(r.pierwszy ? `Pierwszy: ${a.im(r.pierwszy)}` : 'Nikt nie zgadł')), el('div', { class: 'pixel' }, ob(r.obrazy[r.kol], 256), a.ekipa(r.gracze, i => ({ dopisek: r.wyn[i] ? '+' + r.wyn[i].pkt : '0' }))),
         el('div', { class: 'dol' }, a.duzy(r.kol + 1 >= r.obrazy.length ? 'Podsumowanie' : 'Następny obraz', () => { P.nastepny(r, Date.now()); r.wynikOd = 0; a.zmiana(); }))];
       const rank = [...r.gracze].sort((x, y) => (s[y] || 0) - (s[x] || 0)), max = Math.max(1, ...Object.values(s));
-      return [el('div', { class: 'glowa' }, el('h1', {}, `Wygrywa ${a.im(rank[0])}`)), el('div', { class: 'slupki' }, rank.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]?.kolor), el('span', { class: 'slup', style: `--h:${(s[i] || 0) / max}` }, s[i] || 0), el('b', { class: 'im' }, a.im(i))))),
+      return [el('div', { class: 'glowa' }, el('h1', {}, `Wygrywa ${a.im(rank[0])}`)), el('div', { class: 'slupki' }, rank.map(i => el('div', { class: i === rank[0] ? 'top' : '' }, stworek(S.gracze[i]), el('span', { class: 'slup', style: `--h:${(s[i] || 0) / max}` }, s[i] || 0), el('b', { class: 'im' }, a.im(i))))),
         el('div', { class: 'dol' }, a.duzy('Następna runda', a.start), a.link('Ustawienia', () => { S.runda = null; a.zmiana(); }))];
     },
     telefon(v, a) {
