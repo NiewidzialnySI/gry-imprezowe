@@ -606,3 +606,6 @@ body[data-gra=kolory]{overscroll-behavior:none}
 [data-gra=teleturniej] .scena .kahoot .ka{min-height:clamp(52px,8.5vh,84px);flex:none}
 [data-gra=teleturniej] .scena .ekipa .stworek{height:clamp(56px,11vh,100px)}
 [data-gra=teleturniej] .scena .pyt{font-size:clamp(22px,min(2.8vw,5vh),40px)}
+.zep-tel{width:auto;max-width:100%;box-sizing:border-box}
+.zep-drazek{width:min(48vw,34dvh);min-width:150px}
+.zep-ster{gap:12px}
