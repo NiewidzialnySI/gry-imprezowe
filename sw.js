@@ -1,5 +1,5 @@
 // Najpierw sieć, żeby zawsze była nowa wersja. Bez sieci ostatnio zapisana.
-const PAMIEC = 'gry-imprezowe-5';
+const PAMIEC = 'gry-imprezowe-6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('gry-imprezowe-') && k !== PAMIEC).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

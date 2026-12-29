@@ -47,6 +47,11 @@ async function ekran() {
     else if (G().odbierz(S(), id, m, api)) zmiana();
   }
   function start() { const ids = Object.keys(stan.gracze); if (ids.length < G().min) return; G().start(S(), ids, api); zmiana(); }
+  // Tryb testowy: boty to gracze z dev „bot…”, które same odpowiadają (G().bot zwraca wiadomość albo null).
+  const jestBot = g => g?.dev?.startsWith('bot');
+  function boty(n) { let i = 0; while (Object.keys(stan.gracze).length < n && i < 20) { i++; const dev = 'bot' + String(i).padStart(9, '0'); if (Object.values(stan.gracze).some(g => g.dev === dev)) continue; zaloguj(stan, dev, 'Bot ' + i, zywy); slad[dev] = Date.now(); } rozeslij(); gracze(); }
+  setInterval(() => { for (const g of Object.values(stan.gracze)) if (jestBot(g)) slad[g.dev] = Date.now(); const s = S(); if (!s?.runda || !G().bot) return;
+    for (const [id, g] of Object.entries(stan.gracze)) { if (!jestBot(g)) continue; const m = G().bot(s, id, api); if (m && G().odbierz(s, id, { ...m, gra: stan.ktora, nr: s.nr }, api)) zmiana(); } }, 900);
   function usun(id) {
     const r = S()?.runda, wGrze = r && r.faza !== 'koniec' && r.gracze.includes(id);
     if (!confirm(`Usunąć gracza ${stan.gracze[id].imie}?` + (wGrze ? ' Ta runda zostanie przerwana.' : ''))) return;
@@ -85,7 +90,7 @@ async function ekran() {
     document.body.dataset.gra = stan.ktora || '';
     if (!stan.ktora) return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
       el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),
-      el('nav', { class: 'stopka' }, api.duzy('Odliczanie do północy', () => { stan.odl = ODL.nowe('polnoc', Date.now()); zmiana(); }, { class: 'duzy drugi sredni' }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), wejscie(), podloga()));
+      el('nav', { class: 'stopka' }, api.duzy('Odliczanie do północy', () => { stan.odl = ODL.nowe('polnoc', Date.now()); zmiana(); }, { class: 'duzy drugi sredni' }), tablicaDom() && api.link('Tablica wieczoru', () => { const d = el('dialog', { class: 'szeroki', onclick: () => d.close(), onclose: () => d.remove() }, tablicaDom(), el('p', {}, 'Dotknij, żeby zamknąć.')); document.body.append(d); d.showModal(); }), el('span', { class: 'testowy' }, 'Tryb testowy z botami: ', [4, 5, 6].map(n => api.link('do ' + n, () => boty(n)))), pelny(), przyciskInstaluj(), Object.keys(stan.gracze).length > 0 && api.link('Nowa impreza', () => { if (confirm('Usunąć graczy i wyzerować wygrane?')) { localStorage.removeItem('gry-ekran'); location.reload(); } }))), wejscie(), podloga()));
     if (!S().runda) { const b = el('button', { class: 'duzy', id: 'start', onclick: start }); napisStart(b);
       return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, api.link('Menu gier', doMenu), el('h1', {}, G().nazwa), el('ol', { class: 'jak' }, G().jak.map(x => el('li', {}, x))), b, el('div', { class: 'ustawienia' }, G().ustawienia(S(), api))), wejscie(), podloga())); }
     app.replaceChildren(el('div', { class: 'gra' }, el('header', {}, api.link('Menu gier', doMenu), el('b', {}, G().nazwa), G().naglowek?.(S()),

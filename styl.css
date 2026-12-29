@@ -128,3 +128,10 @@ dialog.szeroki{width:min(92vw,820px);text-align:left}
 [data-gra=odl] .odlt{display:grid;gap:14px;text-align:center}.odlt-nad{font-weight:700}.odlt-czas{font:400 clamp(44px,15vw,92px)/1 Dela;color:var(--akc);font-variant-numeric:tabular-nums}
 .odlt[data-f=min] .odlt-czas,.odlt[data-f=fin] .odlt-czas{font-size:min(60vw,38dvh)}.odlt-pad{display:none}
 .odlt[data-f=polnoc] .odlt-pad{display:grid;place-content:center;gap:10px;min-height:56dvh;background:var(--papier);color:var(--tusz);border:var(--k);touch-action:manipulation;user-select:none;-webkit-user-select:none}.odlt-pad b{font:400 52px Dela}.odlt-pad span{font-weight:700;font-size:20px}.odlt-pad.bum{background:var(--akc)}
+
+/* Pixel Peek */
+[data-gra=pixel]{--tlo:#6a2fc2;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}[data-gra=pixel] .podloga{color:var(--tusz)}
+.pixel{display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,48px);align-items:center;min-height:0}.pxc{width:min(52vh,40vw);aspect-ratio:1;border:var(--k);background:var(--papier);image-rendering:pixelated}
+.telefon .ocena{font:400 30px Dela}.telefon .ocena.zle{color:var(--papier)}.telefon .ocena.blisko{color:var(--akc)}.telefon .ocena:empty{display:none}
+@media(max-width:820px){.pixel{grid-template-columns:1fr}}
+.testowy{font-size:14px;display:flex;gap:10px;align-items:center;opacity:.8}.testowy .link{padding:4px 0}

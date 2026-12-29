@@ -58,6 +58,13 @@
       }
       return false;
     },
+    bot(S, id) {
+      const r = S.runda, i = r.gracze.indexOf(id); if (i < 0 || Math.random() < .3) return null;
+      if (r.faza === 'haslo' && !r.zrobione[id]) return { typ: 'haslo', kol: 0, d: 'bot wymyśla hasło' };
+      if (r.faza === 'etap' && !r.zrobione[id]) return { typ: 'etap', kol: r.kol, d: L.rodzaj(r) === 'r' ? [[0, 100, 100, 600, 500]] : 'podpis bota' };
+      if (r.faza === 'glos' && !(r.glosy[id] || []).every(x => x != null)) { const o = r.gracze.map((_, c) => c).filter(c => c !== i), p = () => o[los(o.length)]; return { typ: 'glos', kol: r.kol, g: [p(), p(), p()] }; }
+      return null;
+    },
     status(S, id) {
       const r = S.runda; if (!r.gracze.includes(id)) return 'od następnej';
       if (r.faza === 'haslo') return r.zrobione[id] ? 'gotowe' : 'pisze…';
