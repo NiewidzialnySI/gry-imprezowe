@@ -361,3 +361,20 @@ dialog{max-height:92dvh;overflow-y:auto}
 .telefon section.glos .wybor{gap:4px}
 .telefon section.glos .wybor .stworek{width:25px;height:28px}
 .telefon main:has(section.glos) header .stworek{width:31px;height:34px}
+/* Węże */
+[data-gra=weze]{--tlo:#0e5a3c;--grunt:#17130f;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+.weze-pasek{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center}
+.weze-chip{display:flex;align-items:center;gap:8px;background:var(--papier);color:var(--tusz);border:var(--k);padding:4px 14px 4px 8px;font-weight:700;font-size:clamp(15px,1.4vw,22px)}
+.weze-chip.out{opacity:.45}.weze-chip.out b{text-decoration:line-through}
+.weze-kropka{display:inline-block;flex:none;width:22px;height:22px;border:3px solid var(--tusz)}
+.weze-ramka{min-height:0;display:grid;place-items:center;overflow:hidden}
+.weze-plansza{display:block;height:100%;width:auto;max-width:100%;aspect-ratio:10/7;border:var(--k);background:var(--papier)}
+[data-gra=weze] .scena{grid-template-rows:auto 1fr auto;min-height:0}[data-gra=weze] .gra{height:100vh}
+.telefon section.start,.telefon section.gra,.telefon section.wynik{justify-content:stretch}
+.weze-twoj{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
+.weze-ster{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:52dvh}
+.weze-przycisk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--papier);color:var(--tusz);border:var(--k);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.weze-przycisk .weze-strzalka{font-size:26vw;line-height:1}
+.weze-przycisk small{font:400 22px Dela,Onest,sans-serif}
+.weze-przycisk.wcisniety{background:var(--akc)}
+.weze-przycisk:disabled{opacity:.45}
