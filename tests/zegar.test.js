@@ -13,3 +13,16 @@ test('niespójne próbki (skok zegara) nie wywracają wyniku, tylko dają median
   const pr = [probka(1.8e12 + 100, 5000), probka(1.8e12 + 900, 5000), probka(1.8e12 + 1700, 90000)]; const w = Z.przeciecie(pr); assert.equal(w.spojne, false); assert.ok(isFinite(w.offset));
   assert.equal(Z.przeciecie([]), null);
 });
+
+test('zapamiętana korekta starsza niż godzina albo z przyszłości jest ignorowana', () => {
+  const ladujPo = zapis => { // świeży moduł z podstawionym localStorage, bez sieci
+    delete require.cache[require.resolve('../js/zegar.js')];
+    global.localStorage = { getItem: () => JSON.stringify(zapis), setItem() {} }; global.addEventListener = () => {};
+    global.fetch = () => Promise.reject(new Error('brak sieci')); const T = global.setTimeout; global.setTimeout = () => 0;
+    const z = require('../js/zegar.js'); z.start(); global.setTimeout = T; return z.info();
+  };
+  const t = Date.now();
+  assert.equal(ladujPo({ offset: 3600e3, zapisano: t - 60e3 }).zrodlo, 'zapamietany', 'świeża korekta zostaje');
+  assert.equal(ladujPo({ offset: 3600e3, zapisano: t - 2 * 3600e3 }).zrodlo, 'urzadzenie', 'starsza niż godzina odrzucona');
+  assert.equal(ladujPo({ offset: 3600e3, zapisano: t + 5 * 3600e3 }).zrodlo, 'urzadzenie', 'zapis z przyszłości odrzucony');
+});

@@ -31,7 +31,7 @@ test('tryby: sylwester celuje w polską północ, proba trwa 5 minut', () => {
 });
 test('automatyczny start od 23:55 do końca okna, nie po zamknięciu przez hosta', () => {
   const c = Date.UTC(2026, 11, 31, 23), s = (t, o, w) => O.czyAutoStart(t, o, w);
-  assert.equal(s(c - 300001), null); assert.equal(s(c - 300000), c); assert.equal(s(c - 1), c); assert.equal(s(c + 30000), c); assert.equal(s(c + O.OKNO + 89999), c); assert.equal(s(c + O.OKNO + 90000), null);
+  assert.equal(s(c - 300001), null); assert.equal(s(c - 300000), c); assert.equal(s(c - 1), c); assert.equal(s(c + 30000), c); assert.equal(s(c + O.OKNO + 105000), c, '00:02:45 jeszcze włącza'); assert.equal(s(c + O.OKNO + 119999), c); assert.equal(s(c + O.OKNO + 120000), null, 'okno startu = okno zamykania');
   assert.equal(s(c - 100000, null, c), null, 'host zamknął'); assert.equal(s(c - 100000, { tryb: 'sylwester' }), null, 'już trwa');
   assert.equal(s(c - 100000, { tryb: 'test' }), c, 'próba ustępuje prawdziwej północy');
   assert.ok(O.czyKoniecAuto({ tryb: 'sylwester', cel: c, korekta: 0 }, c + O.OKNO + 120001)); assert.ok(!O.czyKoniecAuto({ tryb: 'test', cel: c, korekta: 0 }, c + 999999));

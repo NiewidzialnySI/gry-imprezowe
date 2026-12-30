@@ -30,7 +30,7 @@ const ZEGAR = (() => {
   // Seria próbek w różnych ułamkach sekundy (to je zawęża), potem co 30 s (blisko północy) albo co 3 min.
   function start(blisko = () => false) {
     if (dziala) return; dziala = true;
-    try { const z = JSON.parse(localStorage.getItem('gry-zegar') || 'null'); if (z && isFinite(z.offset) && Math.abs(z.offset) < MAX) Object.assign(wyn, { offset: z.offset, zrodlo: 'zapamietany' }); } catch {}
+    try { const z = JSON.parse(localStorage.getItem('gry-zegar') || 'null'); if (z && isFinite(z.offset) && Math.abs(z.offset) < MAX && Date.now() - z.zapisano >= 0 && Date.now() - z.zapisano < 3600e3) Object.assign(wyn, { offset: z.offset, zrodlo: 'zapamietany' }); } catch {}
     (async () => { for (let i = 0; i < 7; i++) { await probka(); await new Promise(r => setTimeout(r, 650 + i * 137)); } })();
     const kolo = () => { tm = setTimeout(async () => { await probka(); kolo(); }, blisko() ? 30e3 : 180e3); }; kolo();
     addEventListener('online', probka);
