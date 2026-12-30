@@ -82,6 +82,7 @@ async function ekran() {
       for (const g of Object.values(stan.gracze)) if (g.dev) siec.wyslij('t/' + g.dev, { faza: 'brak', wer: (werTelefonu[g.dev] ?? stan.wer) + 1 });
       transport.zamknijWszystkie();
       stan.gracze = {}; stan.ktora = null; stan.odl = null; stan.tab = TABLICA.nowa();
+      if (stan.odlWylaczony && teraz() < stan.odlWylaczony) stan.odlWylaczony = null; // przed północą reset przywraca auto-start (po północy zostaje wyłączony)
       for (const [id, g] of Object.entries(GRY)) { stan.gry[id] = g.nowy(); Object.defineProperty(stan.gry[id], 'gracze', { get: () => stan.gracze }); }
       for (const k of Object.keys(slad)) delete slad[k];
       for (const k of Object.keys(prosby)) delete prosby[k];
@@ -103,6 +104,8 @@ async function ekran() {
       let w = zaloguj(stan, m.dev, imie, zywy, undefined, postac);
       // Stary ślad jeszcze „żyje” (karta dopiero co zamknięta): zamiast „poczekaj” od razu baner zgody dla hosta.
       if (w.zajete && przed && !tenSam && przed.dev !== m.dev) w = { przejecie: true, id: Object.keys(stan.gracze).find(i => stan.gracze[i] === przed) };
+      // W trakcie odliczania nikt nie podejdzie do laptopa: powrót tą samą nazwą z innej karty przechodzi bez „Zezwól”.
+      if (stan.odl && (w.przejecie || w.zajete) && przed) w = zaloguj(stan, m.dev, imie, zywy, true, postac);
       // Powiadomienia też z wersją o jeden wyższą od znanej telefonowi, żeby przeszły regułę wersji.
       const powiadom = faza => siec.wyslij('t/' + m.dev, { faza, wer: (werTelefonu[m.dev] ?? 0) + 1 });
       if (w.przejecie) {
@@ -179,7 +182,7 @@ async function ekran() {
     // Ten sam ekran odliczania zostaje (przerysowanie przez grę w tle powtarzałoby dźwięki i fajerwerki).
     if (stan.odl && odlK && odlK.o === stan.odl && odlK.dom.isConnected) return;
     odlK?.stop(); odlK = null;
-    if (stan.odl) { document.body.dataset.gra = 'odl'; odlK = ODL.ekran(stan, api, { teraz, wyjdz: () => { if (stan.odl.tryb === 'sylwester') stan.odlWylaczony = stan.odl.cel; stan.odl = null; zmiana(); }, nagrody: () => tablicaDom(), zegarOpis: ZEGAR.opis, ekranNieGasnie }); return app.replaceChildren(odlK.dom); }
+    if (stan.odl) { document.body.dataset.gra = 'odl'; odlK = ODL.ekran(stan, api, { teraz, wyjdz: () => { const zakoncz = () => { if (stan.odl?.tryb === 'sylwester') stan.odlWylaczony = stan.odl.cel; stan.odl = null; zmiana(); }; if (stan.odl?.tryb === 'sylwester') potwierdz('Zakończyć odliczanie?', 'Odliczanie nie włączy się już samo tej nocy.', 'Zakończ odliczanie', zakoncz); else zakoncz(); }, nagrody: () => tablicaDom(), zegarOpis: ZEGAR.opis, ekranNieGasnie }); return app.replaceChildren(odlK.dom); }
     document.body.dataset.gra = stan.ktora || '';
     if (!stan.ktora) return app.replaceChildren(el('div', { class: 'hol' }, el('section', { class: 'lewa' }, el('h1', {}, 'W co gramy?'),
       el('div', { class: 'kafle' }, Object.entries(GRY).map(([id, g]) => { const k = el('button', { class: 'kafel', 'data-gra': id, onclick: () => { stan.ktora = id; S().runda = null; zmiana(); } }, el('span', { class: 'ryc', 'aria-hidden': 'true' }), el('b', {}, g.nazwa), el('span', {}, g.opis)); k.querySelector('.ryc').append(...g.rycina()); return k; })),

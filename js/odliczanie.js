@@ -34,7 +34,7 @@ const ODL = (() => {
   const komunikat = m => { let r = null; for (const c of PROGRAM) if (m <= c[0]) r = c; return r; };
   const postep = m => Math.max(0, Math.min(1, m / START));
   // Czy host ma sam wejść w odliczanie: od 5 minut przed północą polską do końca okna po niej, chyba że host je zamknął.
-  const czyAutoStart = (t, o, wylaczony) => { const c = nastepnyNowyRok(t); if (o && o.tryb === 'sylwester') return null; return t >= c - START && t < c + OKNO + 90000 && wylaczony !== c ? c : null; };
+  const czyAutoStart = (t, o, wylaczony) => { const c = nastepnyNowyRok(t); if (o && o.tryb === 'sylwester') return null; return t >= c - START && t < c + OKNO + 120000 && wylaczony !== c ? c : null; };
   const czyKoniecAuto = (o, t) => o.tryb === 'sylwester' && ms(o, t) < -(OKNO + 120000);
   // Co dzieje się o północy, w ms od północy: salwa, rok, potem ksywki co 3,2 s.
   const scenariusz = (ile, ksywki = 0) => { const z = [{ t: 0, co: 'salwa' }, { t: 1200, co: 'rok' }]; for (let i = 0; i < ksywki; i++) z.push({ t: 6800 + i * 3200, co: 'ksywka', i }); for (let t = 2500; t < OKNO; t += 2200) z.push({ t, co: 'salwa' }); return z.sort((a, b) => a.t - b.t); };
