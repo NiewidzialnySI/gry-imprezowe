@@ -736,3 +736,20 @@ body[data-gra=kolory]{overscroll-behavior:none}
 .telefon .pm-gora .zegar{font-size:56px}
 .pm-pole{display:grid;gap:2px;margin:8px 0;font-weight:700}
 .pm-pole input{font-size:20px;padding:10px;border:var(--k);background:var(--papier);color:var(--tusz);border-radius:0;width:100%;box-sizing:border-box}
+
+/* Gokarty */
+[data-gra=gokarty]{--tlo:#1264d6;--grunt:#17130f;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}
+[data-gra=gokarty] .scena.start,[data-gra=gokarty] .scena.gra{grid-template-rows:auto minmax(0,1fr) auto;min-height:0;height:auto}
+.gk-pasek{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;min-height:calc(clamp(15px,1.4vw,22px) * 2.6)}
+.gk-chip{display:flex;align-items:center;gap:6px;background:var(--papier);color:var(--tusz);border:var(--k);padding:2px 12px 2px 6px;font-weight:700;font-size:clamp(15px,1.3vw,21px)}
+.gk-chip .stworek{height:1.7em;width:auto;aspect-ratio:9/10}.gk-chip small{font-size:.85em}.gk-chip em{font-style:normal;background:var(--akc);color:var(--na);padding:0 6px}
+.gk-ramka{position:relative;min-height:0;overflow:hidden}
+.gk-plansza{position:absolute;inset:0;margin:auto;display:block;border:var(--k);background:var(--papier);box-sizing:border-box}
+.gk-ster{flex:1;display:grid;grid-template-rows:auto 1fr;gap:12px;min-height:60dvh}
+.gk-uzyj{font:400 24px Dela,Onest,sans-serif;padding:22px 8px;background:var(--akc);color:var(--na);border:var(--k);touch-action:none;user-select:none;-webkit-user-select:none}
+.gk-uzyj.wcisniety{background:var(--papier);color:var(--tusz)}.gk-uzyj:disabled{opacity:.45}
+.gk-kierownica{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+.gk-przycisk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--papier);color:var(--tusz);border:var(--k);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gk-przycisk .gk-strzalka{font-size:24vw;line-height:1}.gk-przycisk small{font:400 22px Dela,Onest,sans-serif}
+.gk-przycisk.wcisniety{background:var(--akc)}.gk-przycisk:disabled{opacity:.45}
+[data-gra=gokarty] .ranking.maly{font-size:clamp(20px,2.2vw,34px);gap:6px}[data-gra=gokarty] .ranking li{align-items:center;padding:4px 18px}[data-gra=gokarty] .ranking small{font-size:max(16px,.62em)}

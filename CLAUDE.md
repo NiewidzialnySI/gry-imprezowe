@@ -13,6 +13,7 @@ Duży ekran (laptop, TV) pokazuje kod QR, telefony są kontrolerami. Interfejs i
 - Nowsze gry: `gry/<gra>-logika.js` (czysta logika, testy w `tests/`) + `gry/<gra>.js` (ekran i telefon). Pytania: `gry/pytania.js` (Quiz, Teleturniej, Podłoga).
 - Zarezerwowane `faza` widoku: `menu`, `lobby`, `czekaj`, `odl`. Gra ma `bot(S,id)` dla trybu z botami.
 - `gry/impostor*.js`: gra Impostor. Hasła w `gry/impostor-hasla.js`, zapis `hasło|podpowiedź`.
+- `gry/gokarty-logika.js` (tory, fizyka, przedmioty, boty; testy `tests/gokarty.test.js`) i `gry/gokarty.js` (canvas na hoście, telefon to kierownica lewo/prawo + UŻYJ; widok telefonu stały w trakcie wyścigu, żeby nie przerywać dotyku).
 - `gry/kolory-logika.js` (logika), `gry/kolory-model.js` (postać kreatora → parametry modelu 3D) i `gry/kolory.js` (scena Three.js tylko na hoście, telefon nie pobiera `vendor/three.module.min.js`).
 
 ## Nowa gra
