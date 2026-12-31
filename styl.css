@@ -715,3 +715,24 @@ body[data-gra=kolory]{overscroll-behavior:none}
   .wys-ja .stworek{height:34px}.wys-status{font-size:18px;margin:2px 0}
   .wys-sciaga{font-size:13px;margin-top:4px}
 }
+
+/* Państwa-miasta */
+[data-gra=panstwa]{--tlo:#b8480a;--grunt:#ffc700;--napis:#fffdf5;--akc:#ffc700;--na:#17130f}[data-gra=panstwa] .podloga{color:var(--tusz)}
+.ekran .zegar.pm-litera{font-size:min(clamp(120px,18vw,300px),32vh);background:var(--papier);color:var(--tusz);border:var(--k);padding:0 .22em;line-height:1.05}
+.ekran .zegar.pm-czas{font-size:min(clamp(56px,7vw,120px),14vh)}
+.pm-tab{border-collapse:collapse;width:100%;background:var(--papier);color:var(--tusz);border:4px solid #17130f;table-layout:fixed;font-size:clamp(16px,1.5vw,24px)}
+.pm-tab th,.pm-tab td{border:2px solid #17130f;padding:0;text-align:left;vertical-align:middle;height:clamp(36px,6.4vh,64px)}
+.pm-tab thead th{background:var(--akc);color:var(--na);font-family:Onest,sans-serif;font-weight:700;padding:4px 8px;height:auto}
+.pm-tab tbody th{padding:4px 8px;font-family:Dela,Onest,sans-serif;font-weight:400;width:12%;overflow-wrap:anywhere}
+.pm-tab td.razem{padding:4px 8px;font-family:Dela,Onest,sans-serif;width:8%}
+.pm-tab td.pusto{padding:4px 8px;text-align:center}
+.pm-tab td button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;width:100%;height:100%;padding:3px 8px;align-content:center;overflow-wrap:anywhere;font-weight:600}
+.pm-tab td button b{font-size:.72em}
+.pm-tab td button:focus-visible{outline:4px solid #17130f;outline-offset:-4px}
+.pm-tab td.zle{background:#e6e0d0}.pm-tab td.zle span{text-decoration:line-through}
+.pm-tab.gesta{font-size:clamp(16px,1.2vw,20px)}
+.pm-gora{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.telefon .pm-lit{font:400 72px/1 Dela,Onest,sans-serif;background:var(--papier);color:var(--tusz);border:var(--k);padding:0 16px}
+.telefon .pm-gora .zegar{font-size:56px}
+.pm-pole{display:grid;gap:2px;margin:8px 0;font-weight:700}
+.pm-pole input{font-size:20px;padding:10px;border:var(--k);background:var(--papier);color:var(--tusz);border-radius:0;width:100%;box-sizing:border-box}
